@@ -1,4 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAHO · QR-Заявки v3</title>
+<style>
+  :root{
+    --ink:#16283C; --ink2:#3D5573; --line:#DDE5EE; --bg:#F2F5F9;
+    --accent:#F07818; --accent2:#FFB067; --ok:#1E9E6A; --bad:#C93A3A;
+    --card:#FFFFFF; --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{font-family:"PT Sans", Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.45}
+  .wrap{max-width:980px; margin:0 auto; padding:16px}
+  header.top{background:var(--ink); color:#fff; padding:14px 0 16px}
+  header.top .wrap{display:flex; align-items:center; gap:14px; padding:16px}
+  .logo{width:46px; height:46px; border-radius:10px; background:var(--accent); color:#fff;
+        display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; letter-spacing:1px}
+  header.top h1{font-size:21px}
+  header.top .sub{color:#B9C7D8; font-size:14px}
+  .ver{margin-left:auto; color:#8FA3BC; font-size:12px; white-space:nowrap}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-top:16px}
+  h2{font-size:19px; margin-bottom:10px}
+  h3{font-size:16px; margin-bottom:8px}
+  .hint{color:var(--ink2); font-size:14px; margin-top:6px}
+  label{display:block; font-size:14px; font-weight:700; margin:12px 0 4px}
+  input[type=text]{width:100%; max-width:520px; padding:11px 12px; border:1px solid var(--line);
+      border-radius:10px; font-size:16px; font-family:inherit; background:#FBFCFE}
+  input:focus{outline:2px solid var(--accent2); border-color:var(--accent)}
+  .btn{display:inline-flex; align-items:center; gap:8px; border:none; border-radius:11px; padding:12px 18px;
+       font-size:16px; font-weight:700; font-family:inherit; cursor:pointer; margin-top:12px; transition:transform .12s, box-shadow .12s}
+  .btn:active{transform:scale(.97)}
+  .btn-main{background:var(--accent); color:#fff}
+  .btn-main:hover{box-shadow:0 4px 14px rgba(240,120,24,.35)}
+  .btn-ghost{background:#EDF2F8; color:var(--ink)}
+  .btn-ghost:hover{background:#E1EAF3}
+  .btn-red{background:#FDECEC; color:var(--bad)}
+  .rowflex{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
+  .rowflex > div{flex:1 1 220px}
+  .objlist{margin-top:6px}
+  .obj{display:flex; gap:12px; align-items:center; padding:12px; border:1px solid var(--line);
+       border-radius:12px; margin-top:10px; background:#FBFCFE; flex-wrap:wrap}
+  .obj .info{flex:1 1 220px}
+  .obj .name{font-weight:700}
+  .obj .cl{color:var(--ink2); font-size:14px}
+  .obj .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+  .pill{font-size:12px; padding:3px 10px; border-radius:999px; background:#E8F6EF; color:var(--ok); font-weight:700}
+  .pillid{font-size:12px; padding:3px 10px; border-radius:999px; background:#FFF3E4; color:var(--accent); font-weight:700; margin-right:6px}
+  .warn{background:#FFF6E8; border:1px solid #F4DCAE; border-radius:12px; padding:12px 14px; font-size:14px; margin-top:12px}
+  .binbox{display:flex; gap:10px; align-items:center; margin-top:8px; flex-wrap:wrap}
+  .binval{font-family:Consolas, monospace; background:#F3F6FA; border:1px dashed #B7C3D2; border-radius:8px; padding:8px 12px; font-size:14px}
+  textarea{width:100%; min-height:70px; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:14px; font-family:inherit; background:#FBFCFE}
+  .steps{font-size:14px; color:var(--ink2); line-height:1.6; margin-top:8px}
+  .steps b{color:var(--ink)}
+  .sticker{width:92mm; margin:0 auto; background:#fff; border:2px dashed #B7C3D2; border-radius:10px;
+           padding:9mm 8mm; text-align:center; color:#16283C}
+  .sticker .brandrow{display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:4mm}
+  .sticker .logo{width:12mm; height:12mm; font-size:5.5mm}
+  .sticker .brand{font-weight:700; font-size:7mm; letter-spacing:1.5px}
+  .sticker .tag{font-size:3.4mm; color:#5B6B80; letter-spacing:2px; text-transform:uppercase}
+  .sticker h2{font-size:8mm; margin:2mm 0 1.5mm}
+  .sticker .lead{font-size:4.2mm; color:#3D5573; line-height:1.35; margin-bottom:4mm}
+  .sticker .qr{width:64mm; height:64mm; display:block; margin:2mm auto 3mm; background:#fff; border:1px solid #E4EAF1; border-radius:6px}
+  .sticker .objline{font-size:4.6mm; font-weight:700; border-top:1px solid #E4EAF1; padding-top:3mm}
+  .sticker .objline span{font-weight:400; color:#3D5573; font-size:4mm}
+  .sticker .idline{font-size:4mm; font-weight:700; letter-spacing:1px; color:#F07818; margin-top:1.5mm}
+  .sticker .foot{font-size:3.6mm; color:#5B6B80; margin-top:2.5mm}
+  .prevbox{display:flex; justify-content:center; margin-top:14px}
+  #printArea{display:none}
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    #printArea{display:block}
+    .sticker{page-break-after:always; border-style:solid; border-color:#D8DEE6}
+    .sticker:last-child{page-break-after:auto}
+  }
+</style>
+</head>
+<body>
 
+<div id="admin" class="no-print">
+<header class="top">
+  <div class="wrap">
+    <div class="logo">D</div>
+    <div>
+      <h1>DAHO · QR-Заявки</h1>
+      <div class="sub">Один QR — один объект навсегда · заявки и заказы в приложение, уведомления в WhatsApp и Telegram</div>
+    </div>
+    <div class="ver">v QR 3.0</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>1. Настройка</h2>
+    <label for="baseurl">Адрес размещённой страницы заявки</label>
+    <input type="text" id="baseurl" placeholder="https://ваш-проект.netlify.app" autocomplete="off">
+    <div class="hint">Сюда ведёт каждый QR. Когда страница в интернете получит адрес — впишите его сюда (раздел 4 подскажет, как).</div>
+
+    <label for="token">Токен Telegram-бота (для уведомлений вам в Telegram)</label>
+    <input type="text" id="token" placeholder="123456789:AA… от @BotFather" autocomplete="off">
+    <div class="rowflex">
+      <div>
+        <label for="chat">Ваш chat_id</label>
+        <input type="text" id="chat" placeholder="Например: 123456789" autocomplete="off">
+      </div>
+      <div>
+        <label style="visibility:hidden">.</label>
+        <button class="btn btn-ghost" id="chatBtn" style="margin-top:0">🔎 Определить chat_id</button>
+      </div>
+    </div>
+    <div class="hint" id="chatHint">Нажмите кнопку, затем отправьте боту любое сообщение в Telegram — ID появится в поле.</div>
+
+    <label for="wa">Номер WhatsApp для уведомлений (CallMeBot)</label>
+    <input type="text" id="wa" placeholder="+7XXXXXXXXXX — ваш номер" autocomplete="off">
+    <label for="wak">API-ключ CallMeBot</label>
+    <input type="text" id="wak" placeholder="Ключ после активации у бота CallMeBot" autocomplete="off">
+    <div class="hint">Активация один раз: сохраните контакт <b>+34 621 70 74 45</b>, отправьте ему в WhatsApp сообщение «I allow callmebot to send me messages» — в ответ придёт ключ вида apikey. Впишите ключ сюда. Каждая заявка и заказ будут дублироваться вам в WhatsApp.</div>
+
+    <label>Хранилище заявок (чтобы заявки приходили в приложение «Сиропы Dahua»)</label>
+    <button class="btn btn-main" id="binBtn" style="margin-top:4px">🗄 Создать хранилище заявок</button>
+    <div class="binbox" id="binBox" style="display:none">
+      <span class="pill">создано</span>
+      <span class="binval" id="binVal"></span>
+      <button class="btn btn-ghost" id="binCopyBtn" style="margin-top:0">📋 Копировать ID</button>
+    </div>
+    <div class="hint" id="binHint">Скопируйте этот ID один раз и вставьте в приложении «Сиропы Dahua» → вкладка 📨 Заявки → «Подключение хранилища». Хранилище одно на все объекты.</div>
+    <div class="hint" id="binStatus"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Объекты (холодильники)</h2>
+    <div class="rowflex">
+      <div>
+        <label for="objName">Название / номер холодильника</label>
+        <input type="text" id="objName" placeholder="Например: Холодильник №1">
+      </div>
+      <div>
+        <label for="objClient">Клиент / адрес</label>
+        <input type="text" id="objClient" placeholder="Например: Магазин «Восток», ул. Жуковского 7">
+      </div>
+    </div>
+    <button class="btn btn-main" id="addBtn">＋ Добавить объект</button>
+    <div class="hint">Каждому объекту присваивается уникальный ID вида DH-0001 — он живёт вечно. Один QR — один объект: переезды, смена номера и названия не требуют новой наклейки.</div>
+    <div id="objList" class="objlist"></div>
+    <label for="menuList">Меню заказа — названия сиропов (по одному в строке)</label>
+    <textarea id="menuList" rows="9" placeholder="Сироп Кола 10л."></textarea>
+    <div class="hint">На странице клиент увидит только эти названия и выберет количество — <b>без цен</b>. Цены подставит приложение «Сиропы Dahua» по индивидуальному прайсу клиента при сборке накладной.</div>
+    <button class="btn btn-ghost" id="exportBtn">📄 Экспорт реестра (для приложения)</button>
+    <textarea id="exportArea" style="display:none; margin-top:8px" readonly></textarea>
+  </section>
+
+  <section class="card">
+    <h2>3. Наклейки</h2>
+    <div class="rowflex">
+      <button class="btn btn-ghost" id="printAllBtn">🖨 Печать всех наклеек</button>
+    </div>
+    <div id="warnBox"></div>
+    <div class="prevbox" id="stickerBox"></div>
+    <div class="hint" style="text-align:center">Один стикер на страницу А4. QR-код требует интернета при создании и печати.</div>
+  </section>
+
+  <section class="card">
+    <h2>4. Файл для хостинга</h2>
+    <p class="hint">Заявочная страница должна лежать в интернете — только тогда она сможет брать GPS с телефона. Соберите файл со всем встроенным (реестр, хранилище, бот) и разместите его:</p>
+    <div class="steps">
+      <b>1)</b> Нажмите «Собрать файл для хостинга» — скачается <b>DAHO-заявка.html</b>.<br>
+      <b>2)</b> Откройте <b>app.netlify.com/drop</b> (или github.io), перетащите файл мышкой.<br>
+      <b>3)</b> Скопируйте выданный адрес вида https://…netlify.app и вставьте его в раздел 1 «Адрес страницы».<br>
+      <b>4)</b> Печатайте наклейки — и заявки пойдут прямо в приложение и в Telegram.
+    </div>
+    <button class="btn btn-main" id="buildBtn">🌐 Собрать файл для хостинга</button>
+    <div id="buildWarn"></div>
+  </section>
+
+  <section class="card">
+    <h2>Как это работает</h2>
+    <div style="display:flex; gap:14px; flex-wrap:wrap">
+      <div style="flex:1 1 220px">
+        <h3>1. Наклейка</h3>
+        <p class="hint">QR ведёт на страницу с ID объекта: адрес страницы + ?id=DH-0001. ID неизменен — наклейку не пересоздаём никогда.</p>
+      </div>
+      <div style="flex:1 1 220px">
+        <h3>2. Скан камеры</h3>
+        <p class="hint">Человек наводит камеру и выбирает: ремонт или заказ. Меню заказа — только названия и количество, без цен. Без координат ничего не уйдёт.</p>
+      </div>
+      <div style="flex:1 1 220px">
+        <h3>3. Заявка вам</h3>
+        <p class="hint">Заявка падает в хранилище → приложение «Сиропы Dahua» показывает её во вкладке «Заявки» с точкой на карте. Копия уходит вам в Telegram для страховки. Заявители друг друга не видят.</p>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="printArea"></div>
+</div>
+
+<script type="text/x-template" id="pageTpl">
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,26 +208,25 @@
   body{background:#16283C;color:#fff;font-family:"PT Sans",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}
   .card{width:min(94vw,430px);background:#1E3252;border-radius:20px;padding:26px 22px;box-shadow:0 14px 44px rgba(0,0,0,.5);text-align:center;max-height:92vh;overflow-y:auto}
   .logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:#F07818;color:#fff;font-weight:700;font-size:20px;letter-spacing:1px;margin-bottom:12px}
-  h1{font-size:27px;margin-bottom:8px}
-  .robj{color:#B9C7D8;font-size:17px;margin-bottom:18px;line-height:1.5}
+  h1{font-size:21px;margin-bottom:6px}
+  .robj{color:#B9C7D8;font-size:15px;margin-bottom:18px;line-height:1.5}
   .robj b{color:#fff}
   .idpill{display:inline-block;font-size:12px;font-weight:700;color:#FFB067;border:1px solid rgba(255,176,103,.4);border-radius:999px;padding:2px 10px;margin-top:6px}
-  .bigbtn{background:#F07818;color:#fff;border:none;font-size:22px;font-weight:700;font-family:inherit;padding:20px 30px;border-radius:16px;cursor:pointer;transition:transform .12s,box-shadow .12s;width:100%}
+  .bigbtn{background:#F07818;color:#fff;border:none;font-size:19px;font-weight:700;font-family:inherit;padding:18px 30px;border-radius:14px;cursor:pointer;transition:transform .12s,box-shadow .12s;width:100%}
   .bigbtn:active{transform:scale(.97)}
   .bigbtn:disabled{opacity:.55}
   .bigbtn.blue{background:#2AA0E0}
-  .status{margin-top:16px;font-size:18px;color:#CBD7E4;min-height:44px;line-height:1.5}
-  .bigok{margin-top:18px;font-size:26px;font-weight:700;color:#7BE0AE;line-height:1.4}
+  .status{margin-top:16px;font-size:15px;color:#CBD7E4;min-height:44px;line-height:1.5}
   .status.ok{color:#7BE0AE}
   .status.err{color:#FF9D9D}
   .foot{margin-top:18px;color:#5E7391;font-size:12px}
   .item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16283C;border-radius:12px;padding:9px 12px;margin-top:8px;text-align:left}
-  .item-name{font-size:17px;font-weight:700;line-height:1.3;flex:1}
+  .item-name{font-size:14px;font-weight:700;line-height:1.3;flex:1}
   .qty-box{display:flex;align-items:center;gap:6px;flex-shrink:0}
-  .qty-btn{width:52px;height:52px;border:none;border-radius:12px;background:#2A4063;color:#fff;font-size:28px;font-weight:700;cursor:pointer;font-family:inherit}
+  .qty-btn{width:34px;height:34px;border:none;border-radius:9px;background:#2A4063;color:#fff;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
   .qty-btn:active{transform:scale(.94)}
-  .qty-input{width:64px;height:52px;text-align:center;border:none;border-radius:12px;background:#0F1E33;color:#fff;font-size:24px;font-weight:700}
-  .back{background:none;border:none;color:#7E93B4;font-size:15px;margin-top:14px;cursor:pointer;font-family:inherit;padding:8px 10px}
+  .qty-input{width:46px;height:34px;text-align:center;border:none;border-radius:9px;background:#0F1E33;color:#fff;font-size:16px;font-weight:700}
+  .back{background:none;border:none;color:#7E93B4;font-size:13px;margin-top:14px;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -61,13 +257,13 @@
 </div>
 <script>
 (function(){
-  var REG=[{"id":"DH-0001","name":"KFC","client":"Лорсанова 1"}];
-  var BIN='';
-  var TOKEN='';
-  var CHAT='';
-  var WA='';
-  var WAK='';
-  var PRODS=["Сироп Кола 10л.","Сироп Пепси 10л.","Сироп Миринда 10л.","Сироп Севен-Ап 10л.","Сироп Мохито 10л.","Сироп Гранат 10л.","Сироп Кола Зеро без сах. 10л.","Сироп Энергетик 10л.","Сироп Чай Чёрный Липтон Персик 10л."];
+  var REG=__REG__;
+  var BIN='__BIN__';
+  var TOKEN='__TOKEN__';
+  var CHAT='__CHAT__';
+  var WA='__WA__';
+  var WAK='__WAK__';
+  var PRODS=__PRODS__;
   function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function view(n){
     document.getElementById('view-menu').style.display=(n==='menu')?'block':'none';
@@ -121,44 +317,40 @@
     if(!WA||!WAK) return Promise.reject(new Error('wa-off'));
     return fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA)+'&apikey='+encodeURIComponent(WAK)+'&text='+encodeURIComponent(text)).then(function(r){ if(!r.ok) throw new Error('whatsapp '+r.status); });
   }
-  function bestGPS(cb){
-    if(!navigator.geolocation){ cb(null); return; }
-    var fin=false;
-    navigator.geolocation.getCurrentPosition(function(p){ if(!fin){ fin=true; cb(p);} },function(){ if(!fin){ fin=true; cb(null);} },{enableHighAccuracy:true,timeout:6000,maximumAge:60000});
-    setTimeout(function(){ if(!fin){ fin=true; cb(null);} },7000);
+  function getGPS(statusEl,ok){
+    if(!navigator.geolocation){ statusEl.className='status err'; statusEl.textContent='Геолокация не поддерживается этим браузером. Заявка не отправлена.'; return; }
+    statusEl.className='status'; statusEl.textContent='Определяю местоположение…';
+    navigator.geolocation.getCurrentPosition(ok,function(err){
+      var msgs={1:'Доступ к местоположению запрещён. Разрешите геолокацию в настройках браузера — без координат заявка не уйдёт.',2:'Местоположение недоступно: нет сигнала GPS. Подойдите к окну или на улицу и попробуйте ещё раз.',3:'Не удалось определить место за 15 секунд. Проверьте, включена ли геолокация, и попробуйте ещё раз.'};
+      statusEl.className='status err';
+      statusEl.textContent=(err&&msgs[err.code])||'Не удалось определить местоположение. Заявка не отправлена.';
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
   }
-  function done(st,repair){
-    st.className='bigok';
-    st.innerHTML='✅ '+(repair?'Заявка':'Заказ')+' отправлена!'+'<br><span style="font-size:16px;font-weight:400;color:#CBD7E4">Можете закрыть страницу.</span>';
+  function done(st,z,okQ,okT,okW,repair){
+    var mapUrl='https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map';
+    st.className='status ok';
+    var ch=[]; if(okQ) ch.push('в приложение'); if(okW) ch.push('WhatsApp'); if(okT) ch.push('Telegram');
+    st.innerHTML='✅ '+(repair?'Заявка':'Заказ')+' отправлена! Мастер получил точку на карте'+(ch.length?' ('+ch.join(', ')+')':'')+'.<br><span style="font-size:13px">Можете закрыть страницу.</span>';
   }
-  function deliver(st,z,tgText,repair,btn){
-    var jobs=[
-      pushBin(z).then(function(){return true;},function(){return false;}),
-      sendTg(tgText).then(function(){return true;},function(){return false;}),
-      sendWa(tgText.replace(/<[^>]+>/g,'')).then(function(){return true;},function(){return false;})
-    ];
+  function deliver(st,z,tgText,repair){
+    var jobs=[pushBin(z),sendTg(tgText).catch(function(){return null;}),sendWa(tgText.replace(/<[^>]+>/g,'')).catch(function(){return null;})];
     Promise.all(jobs).then(function(rs){
-      var okQ=rs[0]===true, okT=rs[1]===true, okW=rs[2]===true;
-      if(!okQ&&!okT&&!okW){
-        st.className='status err';
-        st.textContent=(BIN?'Не удалось отправить: нет интернета. Проверьте связь и нажмите кнопку ещё раз.':'Не удалось отправить: хранилище заявок не подключено.');
-        btn.disabled=false; return;
-      }
-      done(st,repair);
+      var okQ=jobs[0].status==='fulfilled'&&rs[0]!==null&&rs[0]!==undefined&&jobs[0].status!=='rejected';
+      var okT=jobs[1].status==='fulfilled', okW=jobs[2].status==='fulfilled';
+      if(!okQ&&!okT&&!okW){ st.className='status err'; st.textContent='Не удалось отправить: нет интернета. Проверьте связь и нажмите кнопку ещё раз. '+ (repair?'Заявка':'Заказ')+' не отправлен.'; return; }
+      done(st,z,okQ,okT,okW,repair);
     });
   }
   function doRepair(st,btn){
     btn.disabled=true;
-    if(!obj){ st.className='status err'; st.textContent='Объект не найден: заявка не может быть отправлена. Покажите эту страницу мастеру.'; btn.disabled=false; return; }
-    st.className='status'; st.textContent='Отправляю заявку…';
-    bestGPS(function(p){
-      var z={ kind:'repair', id:id, obj:obj.name, client:obj.client||'', ts:new Date().toISOString() };
-      if(p){ z.lat=+p.coords.latitude.toFixed(6); z.lng=+p.coords.longitude.toFixed(6); z.acc=Math.round(p.coords.accuracy); }
+    getGPS(st,function(p){
+      var z={ kind:'repair', id:id, obj:obj.name, client:obj.client||'', lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy), ts:new Date().toISOString() };
+      st.textContent='Место определено (±'+z.acc+' м). Отправляю заявку…';
+      var mapUrl='https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map';
       var h=['🧰 <b>НОВАЯ ЗАЯВКА НА РЕМОНТ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
       if(z.client) h.push('Клиент: '+esc(z.client));
-      if(p){ h.push('📍 <a href="https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map">Открыть на карте</a>','Точность: ±'+z.acc+' м'); }
-      h.push('Время: '+new Date(z.ts).toLocaleString('ru-RU'));
-      deliver(st,z,h.join('\n'),true,btn);
+      h.push('📍 <a href="'+mapUrl+'">Открыть на карте</a>','Точность: ±'+z.acc+' м','Время: '+new Date(z.ts).toLocaleString('ru-RU'));
+      deliver(st,z,h.join('\n'),true);
     });
   }
   document.getElementById('sendBtn').addEventListener('click',function(){ doRepair(document.getElementById('rStatus'),this); });
@@ -167,17 +359,242 @@
     PRODS.forEach(function(n){ if(orders[n]>0){ items.push({n:n,q:orders[n]}); any=true; } });
     var st=document.getElementById('oStatus'), btn=this;
     if(!any){ st.className='status err'; st.textContent='Выберите хотя бы одну позицию и количество.'; return; }
-    if(!obj){ st.className='status err'; st.textContent='Объект не найден: заказ не может быть отправлен. Покажите эту страницу мастеру.'; return; }
     btn.disabled=true;
-    var z={ kind:'order', id:id, obj:obj.name, client:obj.client||'', items:items, ts:new Date().toISOString() };
-    st.className='status'; st.textContent='Отправляю заказ…';
-    var lines=items.map(function(it){ return '• '+it.n+' — '+it.q+' шт'; }).join('\n');
-    var h=['🛒 <b>НОВЫЙ ЗАКАЗ СИРОПОВ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
-    if(z.client) h.push('Клиент: '+esc(z.client));
-    h.push(lines,'Время: '+new Date(z.ts).toLocaleString('ru-RU'));
-    deliver(st,z,h.join('\n'),false,btn);
+    getGPS(st,function(p){
+      var z={ kind:'order', id:id, obj:obj.name, client:obj.client||'', items:items, lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy), ts:new Date().toISOString() };
+      st.textContent='Место определено (±'+z.acc+' м). Отправляю заказ…';
+      var mapUrl='https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map';
+      var lines=items.map(function(it){ return '• '+it.n+' — '+it.q+' шт'; }).join('\n');
+      var h=['🛒 <b>НОВЫЙ ЗАКАЗ СИРОПОВ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
+      if(z.client) h.push('Клиент: '+esc(z.client));
+      h.push(lines,'📍 <a href="'+mapUrl+'">Открыть на карте</a>','Время: '+new Date(z.ts).toLocaleString('ru-RU'));
+      deliver(st,z,h.join('\n'),false);
+    });
   });
   view('menu');
+})();
+<\/script>
+</body>
+</html>
+</script>
+
+<script>
+(function(){
+  var LS_OBJ='daho_qr_objs2', LS_CFG='daho_qr_cfg2';
+  function loadJSON(k,d){ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } }
+  function saveJSON(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+  var DEFAULT_MENU=['Сироп Кола 10л.','Сироп Пепси 10л.','Сироп Миринда 10л.','Сироп Севен-Ап 10л.','Сироп Мохито 10л.','Сироп Гранат 10л.','Сироп Кола Зеро без сах. 10л.','Сироп Энергетик 10л.','Сироп Чай Чёрный Липтон Персик 10л.'].join('\n');
+  var objs=loadJSON(LS_OBJ,[]);
+  var cfg=loadJSON(LS_CFG,{base:'', token:'', chat:'', bin:'', wa:'', wak:'', menu:''});
+  var selected=-1;
+
+  function $id(x){ return document.getElementById(x); }
+
+  /* ---------- Настройка ---------- */
+  function fillCfg(){
+    $id('baseurl').value=cfg.base||''; $id('token').value=cfg.token||''; $id('chat').value=cfg.chat||''; $id('wa').value=cfg.wa||''; $id('wak').value=cfg.wak||''; $id('menuList').value=cfg.menu||DEFAULT_MENU;
+    if(cfg.bin){ $id('binBox').style.display='flex'; $id('binVal').textContent=cfg.bin; }
+    showWarn(); showBuildWarn();
+  }
+  function saveCfg(){
+    cfg.base=$id('baseurl').value.trim().replace(/\/+$/,'');
+    cfg.token=$id('token').value.trim();
+    cfg.chat=$id('chat').value.trim();
+    cfg.wa=$id('wa').value.trim();
+    if(cfg.wa && /^\d/.test(cfg.wa)) cfg.wa='+'+cfg.wa.replace(/[^\d]/g,'');
+    cfg.wak=$id('wak').value.trim();
+    cfg.menu=$id('menuList').value;
+    saveJSON(LS_CFG,cfg); showWarn(); showBuildWarn();
+  }
+  ['baseurl','token','chat','wa','wak'].forEach(function(id){ $id(id).addEventListener('input', saveCfg); });
+
+  $id('chatBtn').addEventListener('click', function(){
+    if(!cfg.token){ $id('chatHint').textContent='Сначала вставьте токен бота — без него не с кем связаться.'; return; }
+    var hint=$id('chatHint');
+    hint.textContent='Слушаю бот… отправьте ему ЛЮБОЕ сообщение в Telegram и нажмите кнопку ещё раз.';
+    fetch('https://api.telegram.org/bot'+cfg.token+'/getUpdates?timeout=0')
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var ups=(d.result||[]).filter(function(u){ return u.message && u.message.chat; });
+        if(!ups.length){ hint.textContent='Пока никого. Отправьте боту сообщение в Telegram и нажмите кнопку ещё раз.'; return; }
+        cfg.chat=String(ups[ups.length-1].message.chat.id);
+        saveJSON(LS_CFG,cfg); fillCfg();
+        hint.textContent='Готово! Ваш chat_id: '+cfg.chat+'. Сюда будут приходить копии заявок.';
+      })
+      .catch(function(){ hint.textContent='Ошибка связи с Telegram — проверьте токен и интернет.'; });
+  });
+
+  $id('binBtn').addEventListener('click', function(){
+    var st=$id('binStatus');
+    st.textContent='Создаю хранилище…';
+    fetch('https://jsonblob.com/api/jsonBlob',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:'[]'})
+      .then(function(r){
+        var loc=r.headers.get('Location')||r.headers.get('location')||'';
+        if(!loc) throw new Error('no-location');
+        cfg.bin=loc.split('/api/jsonBlob/')[1]||loc.split('/').pop();
+        saveJSON(LS_CFG,cfg); fillCfg();
+        st.textContent='Хранилище создано ✅ ID выше — скопируйте его в приложение.';
+      })
+      .catch(function(){
+        st.innerHTML='Не удалось создать автоматически. Сделайте вручную: откройте <b>jsonblob.com</b> → Create → в поле введите <b>[]</b> → скопируйте ID из адресной строки и вставьте его в приложение «Сиропы Dahua» (вкладка 📨 Заявки). Тот же ID можно вписать здесь вручную.';
+      });
+  });
+  $id('binCopyBtn').addEventListener('click', function(){
+    if(!cfg.bin) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(cfg.bin); $id('binStatus').textContent='ID скопирован в буфер обмена ✅'; }
+    else { prompt('Скопируйте ID хранилища:', cfg.bin); }
+  });
+
+  /* ---------- Объекты ---------- */
+  function nextId(){
+    var n=1;
+    objs.forEach(function(o){ var m=/^DH-(\d+)$/.exec(o.id||''); if(m) n=Math.max(n, +m[1]+1); });
+    return 'DH-'+('0000'+n).slice(-4);
+  }
+  function qrSrc(data){ return 'https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=2&data='+encodeURIComponent(data); }
+  function buildLink(o){ return (cfg.base||'').replace(/\/+$/,'')+'?id='+encodeURIComponent(o.id); }
+
+  function buildSticker(o){
+    var card=document.createElement('div'); card.className='sticker';
+    var br=document.createElement('div'); br.className='brandrow';
+    var lg=document.createElement('div'); lg.className='logo'; lg.textContent='D';
+    var bc=document.createElement('div');
+    var b1=document.createElement('div'); b1.className='brand'; b1.textContent='DAHO';
+    var b2=document.createElement('div'); b2.className='tag'; b2.textContent='ремонт · заказ';
+    bc.appendChild(b1); bc.appendChild(b2); br.appendChild(lg); br.appendChild(bc);
+    var h=document.createElement('h2'); h.textContent='Неисправность или заказ?';
+    var lead=document.createElement('div'); lead.className='lead';
+    lead.textContent='Наведите камеру — выберите ремонт или заказ сиропов. Место подхватится автоматически.';
+    var img=document.createElement('img'); img.className='qr'; img.alt='QR-код заявки'; img.src=qrSrc(buildLink(o));
+    var line=document.createElement('div'); line.className='objline';
+    var s1=document.createElement('span'); s1.textContent='Объект: '; line.appendChild(s1);
+    line.appendChild(document.createTextNode(o.name));
+    if(o.client){ line.appendChild(document.createElement('br'));
+      var s2=document.createElement('span'); s2.textContent='Клиент: '; line.appendChild(s2);
+      line.appendChild(document.createTextNode(o.client)); }
+    var idl=document.createElement('div'); idl.className='idline'; idl.textContent='ID: '+o.id;
+    var foot=document.createElement('div'); foot.className='foot'; foot.textContent='Без звонков · Без приложений · Одно касание';
+    card.appendChild(br); card.appendChild(h); card.appendChild(lead); card.appendChild(img); card.appendChild(line); card.appendChild(idl); card.appendChild(foot);
+    return card;
+  }
+
+  function renderList(){
+    var list=$id('objList'); list.textContent='';
+    if(!objs.length){
+      var p=document.createElement('p'); p.className='hint'; p.textContent='Пока пусто — добавьте первый объект выше.';
+      list.appendChild(p); return;
+    }
+    objs.forEach(function(o,i){
+      var row=document.createElement('div'); row.className='obj';
+      var info=document.createElement('div'); info.className='info';
+      var n=document.createElement('div'); n.className='name';
+      var pill=document.createElement('span'); pill.className='pillid'; pill.textContent=o.id;
+      n.appendChild(pill); n.appendChild(document.createTextNode(o.name));
+      var c=document.createElement('div'); c.className='cl'; c.textContent=o.client||'Клиент не указан';
+      info.appendChild(n); info.appendChild(c);
+      var acts=document.createElement('div'); acts.className='actions';
+      if(i===selected){
+        var pill2=document.createElement('span'); pill2.className='pill'; pill2.textContent='выбрано'; acts.appendChild(pill2);
+      }
+      var bShow=document.createElement('button'); bShow.className='btn btn-ghost';
+      bShow.style.marginTop='0'; bShow.textContent='Показать наклейку';
+      bShow.addEventListener('click', function(){ selected=i; showSticker(); renderList(); });
+      var bDel=document.createElement('button'); bDel.className='btn btn-red';
+      bDel.style.marginTop='0'; bDel.textContent='Удалить';
+      bDel.addEventListener('click', function(){
+        objs.splice(i,1); if(selected===i) selected=-1; else if(selected>i) selected--;
+        saveJSON(LS_OBJ,objs); renderList(); showSticker();
+      });
+      acts.appendChild(bShow); acts.appendChild(bDel);
+      row.appendChild(info); row.appendChild(acts);
+      list.appendChild(row);
+    });
+  }
+
+  function showWarn(){
+    var box=$id('warnBox'); box.textContent='';
+    var missing=[];
+    if(!cfg.base) missing.push('адрес размещённой страницы');
+    if(!cfg.bin) missing.push('хранилище заявок');
+    if(missing.length){
+      var w=document.createElement('div'); w.className='warn';
+      w.textContent='QR пока не готов к печати: '+missing.join(', ')+'. Без адреса страницы заявка не откроется; без хранилища заявки не попадут в приложение «Сиропы Dahua» (только уведомления в Telegram).';
+      box.appendChild(w);
+    } else if(!cfg.token || !cfg.chat){
+      var w2=document.createElement('div'); w2.className='warn';
+      w2.textContent='Совет: добавьте токен бота и chat_id — тогда каждая заявка будет дублироваться уведомлением вам в Telegram.';
+      box.appendChild(w2);
+    }
+  }
+
+  function showSticker(){
+    var box=$id('stickerBox'); box.textContent='';
+    if(selected<0 || !objs[selected]) return;
+    box.appendChild(buildSticker(objs[selected]));
+    showWarn();
+  }
+  function syncPrint(){
+    var area=$id('printArea'); area.textContent='';
+    objs.forEach(function(o){ area.appendChild(buildSticker(o)); });
+  }
+
+  $id('addBtn').addEventListener('click', function(){
+    var name=$id('objName').value.trim(), client=$id('objClient').value.trim();
+    if(!name){ $id('objName').focus(); return; }
+    objs.push({id:nextId(), name:name, client:client});
+    saveJSON(LS_OBJ,objs);
+    selected=objs.length-1;
+    $id('objName').value=''; $id('objClient').value='';
+    renderList(); showSticker(); syncPrint(); showBuildWarn();
+  });
+
+  $id('printAllBtn').addEventListener('click', function(){ syncPrint(); window.print(); });
+
+  $id('exportBtn').addEventListener('click', function(){
+    var ta=$id('exportArea');
+    if(ta.style.display==='none'){
+      ta.value=JSON.stringify(objs);
+      ta.style.display='block'; ta.focus(); ta.select();
+      $id('exportBtn').textContent='📄 Скрыть реестр';
+    } else { ta.style.display='none'; $id('exportBtn').textContent='📄 Экспорт реестра (для приложения)'; }
+  });
+
+  /* ---------- Файл для хостинга ---------- */
+  function showBuildWarn(){
+    var box=$id('buildWarn'); box.textContent='';
+    var warns=[];
+    if(!cfg.bin) warns.push('хранилище заявок не создано — заявки не попадут в приложение');
+    if(!cfg.token || !cfg.chat) warns.push('токен бота / chat_id не заполнены — не будет уведомлений в Telegram');
+    if(!objs.length) warns.push('реестр объектов пуст — страница не найдёт ни один объект');
+    if(warns.length){
+      var w=document.createElement('div'); w.className='warn';
+      w.textContent='Обратите внимание: '+warns.join('; ')+'. Файл можно собрать, но лучше заполнить разделы 1–2.';
+      box.appendChild(w);
+    }
+  }
+  $id('buildBtn').addEventListener('click', function(){
+    var tpl=$id('pageTpl').textContent;
+    var reg=objs.map(function(o){ return {id:o.id, name:o.name, client:o.client}; });
+    var html=tpl
+      .replace('__REG__', JSON.stringify(reg))
+      .replace('__BIN__', cfg.bin||'')
+      .replace('__TOKEN__', cfg.token||'')
+      .replace('__CHAT__', cfg.chat||'')
+      .replace('__WA__', cfg.wa||'')
+      .replace('__WAK__', cfg.wak||'')
+      .replace('__PRODS__', JSON.stringify((cfg.menu||DEFAULT_MENU).split('\n').map(function(s){return s.trim();}).filter(Boolean)))
+      .split('<\\/script>').join('</script>');
+    var blob=new Blob([html], {type:'text/html'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='DAHO-\u0437\u0430\u044f\u0432\u043a\u0430.html';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(a.href); }, 3000);
+    showBuildWarn();
+  });
+
+  /* ---------- Запуск ---------- */
+  fillCfg(); renderList(); showSticker();
 })();
 </script>
 </body>
