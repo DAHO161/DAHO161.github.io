@@ -163,7 +163,7 @@
 
   <section class="card">
     <h2>4. Файл для хостинга</h2>
-    <p class="hint">Заявочная страница должна лежать в интернете — только тогда она сможет брать GPS с телефона. Соберите файл со всем встроенным (реестр, хранилище, бот) и разместите его:</p>
+    <p class="hint">Заявочная страница должна лежать в интернете — тогда заявки будут падать в хранилище. Соберите файл со всем встроенным (реестр, хранилище, бот) и разместите его:</p>
     <div class="steps">
       <b>1)</b> Нажмите «Собрать файл для хостинга» — скачается <b>DAHO-заявка.html</b>.<br>
       <b>2)</b> Откройте <b>app.netlify.com/drop</b> (или github.io), перетащите файл мышкой.<br>
@@ -183,11 +183,11 @@
       </div>
       <div style="flex:1 1 220px">
         <h3>2. Скан камеры</h3>
-        <p class="hint">Человек наводит камеру и выбирает: ремонт или заказ. Меню заказа — только названия и количество, без цен. Без координат ничего не уйдёт.</p>
+        <p class="hint">Человек наводит камеру и выбирает: ремонт или заказ. Меню заказа — только названия и количество, без цен. Заявка уходит одним нажатием — координаты не нужны.</p>
       </div>
       <div style="flex:1 1 220px">
         <h3>3. Заявка вам</h3>
-        <p class="hint">Заявка падает в хранилище → приложение «Сиропы Dahua» показывает её во вкладке «Заявки» с точкой на карте. Копия уходит вам в Telegram для страховки. Заявители друг друга не видят.</p>
+        <p class="hint">Заявка падает в хранилище → приложение «Сиропы Dahua» показывает её во вкладке «Заявки». Копия уходит вам в Telegram для страховки. Заявители друг друга не видят.</p>
       </div>
     </div>
   </section>
@@ -208,25 +208,26 @@
   body{background:#16283C;color:#fff;font-family:"PT Sans",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}
   .card{width:min(94vw,430px);background:#1E3252;border-radius:20px;padding:26px 22px;box-shadow:0 14px 44px rgba(0,0,0,.5);text-align:center;max-height:92vh;overflow-y:auto}
   .logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:#F07818;color:#fff;font-weight:700;font-size:20px;letter-spacing:1px;margin-bottom:12px}
-  h1{font-size:21px;margin-bottom:6px}
-  .robj{color:#B9C7D8;font-size:15px;margin-bottom:18px;line-height:1.5}
+  h1{font-size:27px;margin-bottom:8px}
+  .robj{color:#B9C7D8;font-size:17px;margin-bottom:18px;line-height:1.5}
   .robj b{color:#fff}
   .idpill{display:inline-block;font-size:12px;font-weight:700;color:#FFB067;border:1px solid rgba(255,176,103,.4);border-radius:999px;padding:2px 10px;margin-top:6px}
-  .bigbtn{background:#F07818;color:#fff;border:none;font-size:19px;font-weight:700;font-family:inherit;padding:18px 30px;border-radius:14px;cursor:pointer;transition:transform .12s,box-shadow .12s;width:100%}
+  .bigbtn{background:#F07818;color:#fff;border:none;font-size:22px;font-weight:700;font-family:inherit;padding:20px 30px;border-radius:16px;cursor:pointer;transition:transform .12s,box-shadow .12s;width:100%}
   .bigbtn:active{transform:scale(.97)}
   .bigbtn:disabled{opacity:.55}
   .bigbtn.blue{background:#2AA0E0}
-  .status{margin-top:16px;font-size:15px;color:#CBD7E4;min-height:44px;line-height:1.5}
+  .status{margin-top:16px;font-size:18px;color:#CBD7E4;min-height:44px;line-height:1.5}
+  .bigok{margin-top:18px;font-size:26px;font-weight:700;color:#7BE0AE;line-height:1.4}
   .status.ok{color:#7BE0AE}
   .status.err{color:#FF9D9D}
   .foot{margin-top:18px;color:#5E7391;font-size:12px}
   .item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16283C;border-radius:12px;padding:9px 12px;margin-top:8px;text-align:left}
-  .item-name{font-size:14px;font-weight:700;line-height:1.3;flex:1}
+  .item-name{font-size:17px;font-weight:700;line-height:1.3;flex:1}
   .qty-box{display:flex;align-items:center;gap:6px;flex-shrink:0}
-  .qty-btn{width:34px;height:34px;border:none;border-radius:9px;background:#2A4063;color:#fff;font-size:18px;font-weight:700;cursor:pointer;font-family:inherit}
+  .qty-btn{width:52px;height:52px;border:none;border-radius:12px;background:#2A4063;color:#fff;font-size:28px;font-weight:700;cursor:pointer;font-family:inherit}
   .qty-btn:active{transform:scale(.94)}
-  .qty-input{width:46px;height:34px;text-align:center;border:none;border-radius:9px;background:#0F1E33;color:#fff;font-size:16px;font-weight:700}
-  .back{background:none;border:none;color:#7E93B4;font-size:13px;margin-top:14px;cursor:pointer;font-family:inherit}
+  .qty-input{width:64px;height:52px;text-align:center;border:none;border-radius:12px;background:#0F1E33;color:#fff;font-size:24px;font-weight:700}
+  .back{background:none;border:none;color:#7E93B4;font-size:15px;margin-top:14px;cursor:pointer;font-family:inherit;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -317,40 +318,44 @@
     if(!WA||!WAK) return Promise.reject(new Error('wa-off'));
     return fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA)+'&apikey='+encodeURIComponent(WAK)+'&text='+encodeURIComponent(text)).then(function(r){ if(!r.ok) throw new Error('whatsapp '+r.status); });
   }
-  function getGPS(statusEl,ok){
-    if(!navigator.geolocation){ statusEl.className='status err'; statusEl.textContent='Геолокация не поддерживается этим браузером. Заявка не отправлена.'; return; }
-    statusEl.className='status'; statusEl.textContent='Определяю местоположение…';
-    navigator.geolocation.getCurrentPosition(ok,function(err){
-      var msgs={1:'Доступ к местоположению запрещён. Разрешите геолокацию в настройках браузера — без координат заявка не уйдёт.',2:'Местоположение недоступно: нет сигнала GPS. Подойдите к окну или на улицу и попробуйте ещё раз.',3:'Не удалось определить место за 15 секунд. Проверьте, включена ли геолокация, и попробуйте ещё раз.'};
-      statusEl.className='status err';
-      statusEl.textContent=(err&&msgs[err.code])||'Не удалось определить местоположение. Заявка не отправлена.';
-    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  function bestGPS(cb){
+    if(!navigator.geolocation){ cb(null); return; }
+    var fin=false;
+    navigator.geolocation.getCurrentPosition(function(p){ if(!fin){ fin=true; cb(p);} },function(){ if(!fin){ fin=true; cb(null);} },{enableHighAccuracy:true,timeout:6000,maximumAge:60000});
+    setTimeout(function(){ if(!fin){ fin=true; cb(null);} },7000);
   }
-  function done(st,z,okQ,okT,okW,repair){
-    var mapUrl='https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map';
-    st.className='status ok';
-    var ch=[]; if(okQ) ch.push('в приложение'); if(okW) ch.push('WhatsApp'); if(okT) ch.push('Telegram');
-    st.innerHTML='✅ '+(repair?'Заявка':'Заказ')+' отправлена! Мастер получил точку на карте'+(ch.length?' ('+ch.join(', ')+')':'')+'.<br><span style="font-size:13px">Можете закрыть страницу.</span>';
+  function done(st,repair){
+    st.className='bigok';
+    st.innerHTML='✅ '+(repair?'Заявка':'Заказ')+' отправлена!'+'<br><span style="font-size:16px;font-weight:400;color:#CBD7E4">Можете закрыть страницу.</span>';
   }
-  function deliver(st,z,tgText,repair){
-    var jobs=[pushBin(z),sendTg(tgText).catch(function(){return null;}),sendWa(tgText.replace(/<[^>]+>/g,'')).catch(function(){return null;})];
+  function deliver(st,z,tgText,repair,btn){
+    var jobs=[
+      pushBin(z).then(function(){return true;},function(){return false;}),
+      sendTg(tgText).then(function(){return true;},function(){return false;}),
+      sendWa(tgText.replace(/<[^>]+>/g,'')).then(function(){return true;},function(){return false;})
+    ];
     Promise.all(jobs).then(function(rs){
-      var okQ=jobs[0].status==='fulfilled'&&rs[0]!==null&&rs[0]!==undefined&&jobs[0].status!=='rejected';
-      var okT=jobs[1].status==='fulfilled', okW=jobs[2].status==='fulfilled';
-      if(!okQ&&!okT&&!okW){ st.className='status err'; st.textContent='Не удалось отправить: нет интернета. Проверьте связь и нажмите кнопку ещё раз. '+ (repair?'Заявка':'Заказ')+' не отправлен.'; return; }
-      done(st,z,okQ,okT,okW,repair);
+      var okQ=rs[0]===true, okT=rs[1]===true, okW=rs[2]===true;
+      if(!okQ&&!okT&&!okW){
+        st.className='status err';
+        st.textContent=(BIN?'Не удалось отправить: нет интернета. Проверьте связь и нажмите кнопку ещё раз.':'Не удалось отправить: хранилище заявок не подключено.');
+        btn.disabled=false; return;
+      }
+      done(st,repair);
     });
   }
   function doRepair(st,btn){
     btn.disabled=true;
-    getGPS(st,function(p){
-      var z={ kind:'repair', id:id, obj:obj.name, client:obj.client||'', lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy), ts:new Date().toISOString() };
-      st.textContent='Место определено (±'+z.acc+' м). Отправляю заявку…';
-      var mapUrl='https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map';
+    if(!obj){ st.className='status err'; st.textContent='Объект не найден: заявка не может быть отправлена. Покажите эту страницу мастеру.'; btn.disabled=false; return; }
+    st.className='status'; st.textContent='Отправляю заявку…';
+    bestGPS(function(p){
+      var z={ kind:'repair', id:id, obj:obj.name, client:obj.client||'', ts:new Date().toISOString() };
+      if(p){ z.lat=+p.coords.latitude.toFixed(6); z.lng=+p.coords.longitude.toFixed(6); z.acc=Math.round(p.coords.accuracy); }
       var h=['🧰 <b>НОВАЯ ЗАЯВКА НА РЕМОНТ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
       if(z.client) h.push('Клиент: '+esc(z.client));
-      h.push('📍 <a href="'+mapUrl+'">Открыть на карте</a>','Точность: ±'+z.acc+' м','Время: '+new Date(z.ts).toLocaleString('ru-RU'));
-      deliver(st,z,h.join('\n'),true);
+      if(p){ h.push('📍 <a href="https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map">Открыть на карте</a>','Точность: ±'+z.acc+' м'); }
+      h.push('Время: '+new Date(z.ts).toLocaleString('ru-RU'));
+      deliver(st,z,h.join('\n'),true,btn);
     });
   }
   document.getElementById('sendBtn').addEventListener('click',function(){ doRepair(document.getElementById('rStatus'),this); });
@@ -359,17 +364,15 @@
     PRODS.forEach(function(n){ if(orders[n]>0){ items.push({n:n,q:orders[n]}); any=true; } });
     var st=document.getElementById('oStatus'), btn=this;
     if(!any){ st.className='status err'; st.textContent='Выберите хотя бы одну позицию и количество.'; return; }
+    if(!obj){ st.className='status err'; st.textContent='Объект не найден: заказ не может быть отправлен. Покажите эту страницу мастеру.'; return; }
     btn.disabled=true;
-    getGPS(st,function(p){
-      var z={ kind:'order', id:id, obj:obj.name, client:obj.client||'', items:items, lat:+p.coords.latitude.toFixed(6), lng:+p.coords.longitude.toFixed(6), acc:Math.round(p.coords.accuracy), ts:new Date().toISOString() };
-      st.textContent='Место определено (±'+z.acc+' м). Отправляю заказ…';
-      var mapUrl='https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map';
-      var lines=items.map(function(it){ return '• '+it.n+' — '+it.q+' шт'; }).join('\n');
-      var h=['🛒 <b>НОВЫЙ ЗАКАЗ СИРОПОВ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
-      if(z.client) h.push('Клиент: '+esc(z.client));
-      h.push(lines,'📍 <a href="'+mapUrl+'">Открыть на карте</a>','Время: '+new Date(z.ts).toLocaleString('ru-RU'));
-      deliver(st,z,h.join('\n'),false);
-    });
+    var z={ kind:'order', id:id, obj:obj.name, client:obj.client||'', items:items, ts:new Date().toISOString() };
+    st.className='status'; st.textContent='Отправляю заказ…';
+    var lines=items.map(function(it){ return '• '+it.n+' — '+it.q+' шт'; }).join('\n');
+    var h=['🛒 <b>НОВЫЙ ЗАКАЗ СИРОПОВ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
+    if(z.client) h.push('Клиент: '+esc(z.client));
+    h.push(lines,'Время: '+new Date(z.ts).toLocaleString('ru-RU'));
+    deliver(st,z,h.join('\n'),false,btn);
   });
   view('menu');
 })();
@@ -584,7 +587,7 @@
       .replace('__WA__', cfg.wa||'')
       .replace('__WAK__', cfg.wak||'')
       .replace('__PRODS__', JSON.stringify((cfg.menu||DEFAULT_MENU).split('\n').map(function(s){return s.trim();}).filter(Boolean)))
-      .split('<\\/script>').join('</script>');
+      .split('<\\/script>').join('</scr' + 'ipt>');
     var blob=new Blob([html], {type:'text/html'});
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
     a.download='DAHO-\u0437\u0430\u044f\u0432\u043a\u0430.html';
