@@ -107,6 +107,18 @@
     </div>
   </div>
 
+  <div class="card" id="lockCard" style="text-align:center;">
+    <div style="font-size:30px;">🔐</div>
+    <div style="font-size:16px;font-weight:800;margin-top:6px;">Код доступа</div>
+    <div style="color:#9fb6d8;font-size:13px;margin-top:4px;line-height:1.5;">Введите четырёхзначный код объекта,<br>чтобы отправлять заявки.</div>
+    <input id="codeInput" inputmode="numeric" maxlength="4" autocomplete="off"
+      style="width:170px;text-align:center;letter-spacing:10px;font-size:26px;font-weight:800;background:#0c1930;border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#fff;padding:12px;margin-top:14px;"
+      placeholder="••••">
+    <button id="unlockBtn" class="send" style="margin-top:12px;padding:14px;">🔓 Открыть</button>
+    <div class="status" id="lockStatus"></div>
+  </div>
+
+<div id="appBody" style="display:none;">
   <div class="tabs">
     <div class="tab on" id="tabS" onclick="showPane('s')">🧴 Сиропы</div>
     <div class="tab" id="tabR" onclick="showPane('r')">🛠 Ремонт</div>
@@ -164,65 +176,114 @@
     </div>
   </div>
 
-  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.16</div>
+  </div>
+
+  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.17</div>
 </div>
 
 <script>
 const API   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
 
-/* ==== ДОСТУП ПО QR-НАКЛЕЙКЕ: ссылка вида ?id=DH-XXXX&k=КЛЮЧ ==== */
+/* ==== РЕЕСТР ОБЪЕКТОВ: ссылка вида ?id=DH-XXXX (без ключей) ==== */
 const REGISTRY = {
-  'DH-0001':{k:'X88WCS', n:'KFC (Лорсанова 1)'},
-  'DH-0002':{k:'5KMGC3', n:''},
-  'DH-0003':{k:'HUMW46', n:''},
-  'DH-0004':{k:'HS2XYG', n:''},
-  'DH-0005':{k:'WSXD6L', n:''},
-  'DH-0006':{k:'4RZ38Z', n:''},
-  'DH-0007':{k:'6JEG3Z', n:''},
-  'DH-0008':{k:'7WRKX4', n:''},
-  'DH-0009':{k:'3K55KB', n:''},
-  'DH-0010':{k:'XCL79K', n:''},
-  'DH-0011':{k:'TCKPSS', n:''},
-  'DH-0012':{k:'C2NXZY', n:''},
-  'DH-0013':{k:'XDH9Z8', n:''},
-  'DH-0014':{k:'HNDUP8', n:''},
-  'DH-0015':{k:'TF2GP5', n:''},
-  'DH-0016':{k:'HTTJBE', n:''},
-  'DH-0017':{k:'365XSA', n:''},
-  'DH-0018':{k:'AU2VC8', n:''},
-  'DH-0019':{k:'FT2WUK', n:''},
-  'DH-0020':{k:'CSNZCW', n:''},
-  'DH-0021':{k:'3MW4WP', n:''},
-  'DH-0022':{k:'UT4RA3', n:''},
-  'DH-0023':{k:'4XHKXJ', n:''},
-  'DH-0024':{k:'KGJU67', n:''},
-  'DH-0025':{k:'WDA5JH', n:''},
-  'DH-0026':{k:'Z5DJ3G', n:''}
+  'DH-0001':{n:'KFC (Лорсанова 1)'},
+  'DH-0002':{n:''},
+  'DH-0003':{n:''},
+  'DH-0004':{n:''},
+  'DH-0005':{n:''},
+  'DH-0006':{n:''},
+  'DH-0007':{n:''},
+  'DH-0008':{n:''},
+  'DH-0009':{n:''},
+  'DH-0010':{n:''},
+  'DH-0011':{n:''},
+  'DH-0012':{n:''},
+  'DH-0013':{n:''},
+  'DH-0014':{n:''},
+  'DH-0015':{n:''},
+  'DH-0016':{n:''},
+  'DH-0017':{n:''},
+  'DH-0018':{n:''},
+  'DH-0019':{n:''},
+  'DH-0020':{n:''},
+  'DH-0021':{n:''},
+  'DH-0022':{n:''},
+  'DH-0023':{n:''},
+  'DH-0024':{n:''},
+  'DH-0025':{n:''},
+  'DH-0026':{n:''}
 };
+const OBJECT_ID = (new URLSearchParams(location.search).get('id') || '').trim().toUpperCase();
+if (!REGISTRY[OBJECT_ID]) {
+  document.body.innerHTML =
+    '<div class="wrap">' +
+      '<div class="header"><div class="logo">DAHO</div><div class="sub">Заказ сиропов и ремонт оборудования</div></div>' +
+      '<div class="card" style="text-align:center;">' +
+        '<div style="font-size:46px;">🔒</div>' +
+        '<div style="font-size:20px;font-weight:800;margin-top:8px;">Объект не определён</div>' +
+        '<div style="color:#9fb6d8;font-size:14px;margin-top:8px;line-height:1.6;">Страница открывается по QR-наклейке объекта.<br>Отсканируйте наклейку ещё раз — и заявка уйдёт на склад DAHO.</div>' +
+      '</div>' +
+    '</div>';
+  throw new Error('no object');
+}
+let OBJECT = REGISTRY[OBJECT_ID].n || ('Объект ' + OBJECT_ID);
+document.getElementById('objName').textContent = OBJECT;
+document.getElementById('objSub').textContent  = 'объект ' + OBJECT_ID;
+/* ==== КОД ДОСТУПА 8888 ==== */
+const CODE = '8888';
+const BLK_KEY = 'daho_block_until';
+const SES_KEY = 'daho_unlocked';
+let failCnt = 0;
 
-(function accessGate(){
-  const q   = new URLSearchParams(location.search);
-  const qid = (q.get('id') || '').trim().toUpperCase();
-  const qk  = (q.get('k')  || '').trim().toUpperCase();
-  const reg = REGISTRY[qid];
-  if (!(reg && qk && qk === reg.k.toUpperCase())) {
-    document.body.innerHTML =
-      '<div class="wrap">' +
-        '<div class="header"><div class="logo">DAHO</div><div class="sub">Заказ сиропов и ремонт оборудования</div></div>' +
-        '<div class="card" style="text-align:center;">' +
-          '<div style="font-size:46px;">🔒</div>' +
-          '<div style="font-size:20px;font-weight:800;margin-top:8px;">Нет доступа</div>' +
-          '<div style="color:#9fb6d8;font-size:14px;margin-top:8px;line-height:1.6;">Страница открывается только по QR-наклейке объекта.<br>Отсканируйте наклейку ещё раз — и заявка уйдёт на склад DAHO.</div>' +
-        '</div>' +
-      '</div>';
-    throw new Error('access denied');
+function openApp() {
+  document.getElementById('lockCard').style.display = 'none';
+  document.getElementById('appBody').style.display = 'block';
+}
+
+function tryUnlock() {
+  const st = document.getElementById('lockStatus');
+  const until = parseInt(localStorage.getItem(BLK_KEY) || '0', 10);
+  if (until > Date.now()) {
+    const m = Math.ceil((until - Date.now()) / 60000);
+    st.textContent = '🔒 Слишком много попыток — подождите ' + m + ' мин.';
+    st.className = 'status err';
+    return;
+  }
+  const v = (document.getElementById('codeInput').value || '').trim();
+  if (v === CODE) {
+    sessionStorage.setItem(SES_KEY, '1');
+    openApp();
+    return;
+  }
+  failCnt++;
+  if (failCnt >= 3) {
+    localStorage.setItem(BLK_KEY, String(Date.now() + 30 * 60 * 1000));
+    st.textContent = '🔒 Неверный код. Блокировка на 30 минут.';
+    st.className = 'status err';
+    document.getElementById('unlockBtn').disabled = true;
+  } else {
+    st.textContent = 'Неверный код — попыток осталось: ' + (3 - failCnt);
+    st.className = 'status err';
+    document.getElementById('codeInput').value = '';
+  }
+}
+
+document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+document.getElementById('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+
+(function initLock() {
+  const until = parseInt(localStorage.getItem(BLK_KEY) || '0', 10);
+  const st = document.getElementById('lockStatus');
+  if (until > Date.now()) {
+    const m = Math.ceil((until - Date.now()) / 60000);
+    st.textContent = '🔒 Блокировка ещё ' + m + ' мин. Повторите позже.';
+    st.className = 'status err';
+    document.getElementById('unlockBtn').disabled = true;
+  } else if (sessionStorage.getItem(SES_KEY) === '1') {
+    openApp();
   }
 })();
 
-let OBJECT_ID = (new URLSearchParams(location.search).get('id') || '').trim().toUpperCase();
-let OBJECT    = REGISTRY[OBJECT_ID].n || ('Объект ' + OBJECT_ID);
-document.getElementById('objName').textContent = OBJECT;
-document.getElementById('objSub').textContent  = 'объект ' + OBJECT_ID;
 const PHONE     = '79637055581';
 const CALLMEBOT_KEY = ''; // ключ CallMeBot (если пусто — открывается WhatsApp)
 
