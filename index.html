@@ -2,382 +2,346 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ДАНО · Заявка</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ДАНО · Ремонт · Заказ сиропов</title>
 <style>
-  :root{ --navy:#0d1b3d; --navy2:#16295c; --orange:#f2542d; --green:#16a34a; --line:#e5e7eb; --muted:#6b7280;}
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{margin:0; font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; background:#eef1f6; color:#111827; padding-bottom:120px;}
-  header{background:var(--navy); color:#fff; padding:16px 16px 14px;}
-  .hrow{display:flex; align-items:center; gap:12px;}
-  .logo{width:48px;height:48px;border-radius:12px;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;}
-  .hname{font-size:26px;font-weight:800;letter-spacing:.5px;}
-  .hsub{font-size:13px;color:#a9b4cf;margin-top:2px;}
-  .objbox{margin:14px 12px 0; background:var(--navy2); border:1px solid #2c3f7d; border-radius:14px; padding:14px 16px; color:#fff; font-size:17px; font-weight:600; cursor:pointer;}
-  .objbox small{display:block; font-weight:400; color:#a9b4cf; font-size:13px; margin-top:3px;}
-  .warnbox{margin:10px 12px 0; background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:12px; padding:10px 14px; font-size:14px; display:none;}
-  .tabs{display:flex; gap:10px; padding:14px 12px 4px;}
-  .tab{flex:1; text-align:center; padding:12px 8px; border-radius:999px; background:#dbe3f0; color:#33415c; font-weight:700; font-size:16px; border:none;}
-  .tab.on{background:var(--navy); color:#fff;}
-  .card{background:#fff; border-radius:16px; margin:12px; padding:6px 16px; box-shadow:0 1px 3px rgba(13,27,61,.08);}
-  .prow{display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line);}
-  .prow:last-child{border-bottom:none;}
-  .pname{font-size:16.5px; font-weight:700;}
-  .pprice{font-size:13.5px; color:var(--muted); margin-top:2px;}
-  .ctl{display:flex; align-items:center; gap:12px;}
-  .btnm{width:44px;height:44px;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-size:22px;font-weight:800;color:#111827;}
-  .cnt{min-width:28px; text-align:center; font-size:19px; font-weight:800;}
-  .fld{width:100%; padding:13px 14px; border:1.5px solid #cbd5e1; border-radius:12px; font-size:16px; margin:6px 0; font-family:inherit; background:#fff;}
-  .seg{display:flex; gap:8px; margin:8px 0;}
-  .seg button{flex:1; padding:11px; border-radius:12px; border:1.5px solid #cbd5e1; background:#fff; font-size:15px; font-weight:600; color:#334155;}
-  .seg button.on{border-color:var(--navy); background:#eef2ff;}
-  .lbl{font-size:14px; font-weight:700; margin:12px 0 2px; color:#334155;}
-  .status{margin:12px; padding:13px 16px; border-radius:12px; font-size:15.5px; font-weight:600; line-height:1.45; display:none;}
-  .st-ok{background:#ecfdf5; color:#065f46; border:1px solid #6ee7b7;}
-  .st-warn{background:#fef2f2; color:#991b1b; border:1px solid #fecaca;}
-  .bottom{position:fixed; left:0; right:0; bottom:0; background:#fff; box-shadow:0 -2px 12px rgba(13,27,61,.12); padding:10px 14px calc(10px + env(safe-area-inset-bottom));}
-  .sum{font-size:15.5px; color:#334155; text-align:center; margin-bottom:8px;}
-  .sum b{font-size:18px;}
-  .bigbtn{width:100%; padding:16px; border:none; border-radius:16px; background:var(--green); color:#fff; font-size:19px; font-weight:800;}
-  .bigbtn:disabled{opacity:.55;}
-  .foot{color:#64748b; font-size:12.5px; text-align:center; padding:14px 20px 26px;}
-  .spin{display:inline-block;width:16px;height:16px;border:2.5px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px;}
-  @keyframes sp{to{transform:rotate(360deg)}}
+  :root{ --navy:#13223c; --orange:#f4501e; --green:#219653; --bg:#f2f4f8; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; background:var(--bg); font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; color:#1b2740; }
+  header{ background:var(--navy); color:#fff; padding:14px 16px 16px; }
+  .hrow{ display:flex; align-items:center; gap:12px; }
+  .dbadge{ width:46px; height:46px; border-radius:12px; background:var(--orange); color:#fff; font-size:26px; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; }
+  .hname{ font-size:24px; font-weight:800; letter-spacing:.5px; }
+  .hsub{ font-size:13px; color:#b9c6dd; margin-top:2px; }
+  #objBanner{ margin:14px 12px 0; background:#e9eef7; border:1px solid #c9d4e6; border-radius:14px; padding:12px 14px; font-size:15px; cursor:pointer; }
+  #objBanner .lb{ font-size:12.5px; color:#6d7c96; }
+  #objBanner .vl{ font-size:16px; font-weight:700; margin-top:2px; line-height:1.3; }
+  #objBanner .vid{ color:#e07b39; font-weight:700; font-size:14px; margin-top:3px; }
+  #warnBanner{ margin:10px 12px 0; background:#fff3e0; border:1px solid #f0c48a; color:#8a5300; border-radius:12px; padding:10px 14px; font-size:13.5px; display:none; }
+  .tabs{ display:flex; gap:10px; margin:14px 12px 0; }
+  .tab{ flex:1; border:0; border-radius:999px; padding:12px 0; font-size:16px; font-weight:700; background:#dfe6f1; color:#3a4a66; }
+  .tab.on{ background:var(--navy); color:#fff; }
+  main{ padding:12px 12px 150px; }
+  .card{ background:#fff; border-radius:16px; box-shadow:0 1px 3px rgba(19,34,60,.08); padding:4px 14px; margin-top:10px; }
+  .prow{ display:flex; align-items:center; gap:10px; padding:12px 0; border-bottom:1px solid #eef1f6; }
+  .prow:last-child{ border-bottom:0; }
+  .pinfo{ flex:1; min-width:0; }
+  .pname{ font-size:15.5px; font-weight:700; line-height:1.25; }
+  .pprice{ font-size:13px; color:#7b8aa3; margin-top:2px; }
+  .cnt{ display:flex; align-items:center; gap:10px; }
+  .cb{ width:44px; height:44px; border-radius:12px; border:1.5px solid #cfd8e6; background:#fff; font-size:22px; font-weight:700; color:#22335a; }
+  .cq{ min-width:28px; text-align:center; font-size:18px; font-weight:800; }
+  .rfield{ padding:10px 0; border-bottom:1px solid #eef1f6; }
+  .rfield:last-child{ border-bottom:0; }
+  .rlabel{ font-size:13px; color:#6d7c96; margin-bottom:6px; }
+  .rfield select, .rfield textarea{ width:100%; font-size:15px; padding:10px; border:1.5px solid #cfd8e6; border-radius:10px; background:#fff; font-family:inherit; }
+  .rurg{ display:flex; gap:8px; }
+  .rurg label{ flex:1; text-align:center; border:1.5px solid #cfd8e6; border-radius:10px; padding:10px 0; font-size:14.5px; font-weight:600; }
+  .rurg input{ display:none; }
+  .rurg input:checked + span{ color:#fff; }
+  .rurg label:has(input:checked){ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .foot{ position:fixed; left:0; right:0; bottom:0; background:#fff; box-shadow:0 -2px 10px rgba(19,34,60,.10); padding:10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .sumline{ text-align:center; font-size:14.5px; color:#3a4a66; margin-bottom:8px; }
+  .sumline b{ font-size:16px; }
+  .send{ width:100%; border:0; border-radius:14px; background:var(--green); color:#fff; font-size:19px; font-weight:800; padding:16px 0; }
+  #status{ margin:12px 12px 0; border-radius:12px; padding:12px 14px; font-size:14.5px; line-height:1.45; display:none; font-weight:600; }
+  #status.ok{ background:#e6f6ec; border:1px solid #9ad7b3; color:#1d6b40; display:block; }
+  #status.err{ background:#fdecec; border:1px solid #f2b8b5; color:#a03028; display:block; }
+  footer{ text-align:center; color:#8b99b3; font-size:12.5px; padding:16px 20px 28px; line-height:1.5; }
+  .modal{ position:fixed; inset:0; background:rgba(15,25,45,.55); display:none; align-items:flex-end; z-index:50; }
+  .modal.open{ display:flex; }
+  .sheet{ background:#fff; border-radius:18px 18px 0 0; width:100%; max-height:80vh; display:flex; flex-direction:column; }
+  .shead{ padding:14px 16px; font-weight:800; font-size:17px; border-bottom:1px solid #eef1f6; display:flex; justify-content:space-between; align-items:center; }
+  .slist{ overflow-y:auto; padding:6px 0 20px; }
+  .sitem{ padding:12px 16px; border-bottom:1px solid #f1f4f8; }
+  .sitem b{ font-size:15.5px; }
+  .sitem div{ font-size:13px; color:#7b8aa3; margin-top:2px; }
+  .hint{ text-align:center; color:#8b99b3; font-size:13px; padding:26px 16px 8px; }
 </style>
 </head>
 <body>
+
 <header>
   <div class="hrow">
-    <div class="logo">D</div>
+    <div class="dbadge">D</div>
     <div><div class="hname">ДАНО</div><div class="hsub">Ремонт · Заказ сиропов</div></div>
   </div>
 </header>
 
-<div class="objbox" id="objbox" onclick="chooseObject()">Объект: <span id="objname">—</span><small id="objaddr">Нажмите, чтобы выбрать объект вручную</small></div>
-<div class="warnbox" id="warnbox"></div>
+<div id="objBanner"><span class="lb">Объект:</span><div class="vl" id="objName">— определяем…</div><div class="vid" id="objAddr"></div><div class="vid" id="objId"></div></div>
+<div id="warnBanner"></div>
 
 <div class="tabs">
-  <button class="tab on" id="tabO" onclick="setTab('o')">🧴 Заказ сиропов</button>
-  <button class="tab" id="tabR" onclick="setTab('r')">🛠 Ремонт</button>
+  <button class="tab on" id="tabOrder" onclick="showTab('order')">🧴 Заказ сиропов</button>
+  <button class="tab" id="tabRepair" onclick="showTab('repair')">🛠 Ремонт</button>
 </div>
 
-<div id="viewO">
-  <div class="card" id="plist"></div>
-</div>
+<main>
+  <section id="secOrder">
+    <div class="card" id="products"></div>
+    <div class="hint">Цены на странице — базовые. В приложении сумма пересчитается по индивидуальному прайсу вашей точки.</div>
+  </section>
 
-<div id="viewR" style="display:none">
-  <div class="card">
-    <div class="lbl">Оборудование</div>
-    <input class="fld" id="rEquip" placeholder="Например: аппарат сиропа, кран">
-    <div class="lbl">Срочность</div>
-    <div class="seg">
-      <button id="u1" onclick="setUrg(1)">🚨 Срочно</button>
-      <button id="u2" class="on" onclick="setUrg(2)">🗓 Планово</button>
+  <section id="secRepair" style="display:none">
+    <div class="card">
+      <div class="rfield"><div class="rlabel">Оборудование</div>
+        <select id="rEquip">
+          <option>Кран-балансир</option><option>Постамент</option><option>Кольцо уплотнительное</option>
+          <option>Блок раздачи</option><option>Помпа / крышка кеги</option><option>Другое</option>
+        </select>
+      </div>
+      <div class="rfield"><div class="rlabel">Срочность</div>
+        <div class="rurg">
+          <label><input type="radio" name="rurg" value="Срочно" checked><span>🚨 Срочно</span></label>
+          <label><input type="radio" name="rurg" value="Планово"><span>🗓 Планово</span></label>
+        </div>
+      </div>
+      <div class="rfield"><div class="rlabel">Описание проблемы</div>
+        <textarea id="rDesc" rows="3" placeholder="Например: не держит давление, течёт из-под крана…"></textarea>
+      </div>
     </div>
-    <div class="lbl">Описание неисправности</div>
-    <textarea class="fld" id="rDesc" rows="4" placeholder="Что случилось, когда заметили"></textarea>
+  </section>
+
+  <div id="status"></div>
+</main>
+
+<div class="foot">
+  <div class="sumline" id="sumline">Выбрано: <b>0 шт</b> · Итого: <b>0 ₽</b></div>
+  <button class="send" id="sendBtn" onclick="send()">Отправить заказ</button>
+</div>
+
+<footer>© ДАНО · ИП Дадаев · v 27.12.5 · заявка уйдёт в приложение «Сиропы 4» и в WhatsApp<br>Нужен интернет при отправке</footer>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <div class="shead"><span>Выберите объект</span><button style="border:0;background:none;font-size:20px" onclick="closeModal()">✕</button></div>
+    <div class="slist" id="slist"></div>
   </div>
 </div>
 
-<div class="status" id="status"></div>
-
-<div class="foot">ДАНО · v 27.12.4 · заявка уйдёт в программу «Сиропы 4» и в WhatsApp · без звонков и приложений<br>Нужен интернет при отправке</div>
-
-<div class="bottom" id="bottomO">
-  <div class="sum">Выбрано: <b id="cnt">0 шт</b> · Итого: <b id="total">0 ₽</b></div>
-  <button class="bigbtn" id="sendBtn" onclick="sendOrder()">Отправить заказ</button>
-</div>
-<div class="bottom" id="bottomR" style="display:none">
-  <button class="bigbtn" onclick="sendRepair()">Отправить заявку на ремонт</button>
-</div>
-
-<div class="foot" style="padding-top:0">© ДАНО · ИП Дадаев · поставщик сиропов и оборудования</div>
-
 <script>
-/* ============ НАСТРОЙКИ (один раз) ============ */
-const TDB_ID   = '01a2b4bf-66ab-7cb8-bf5b-2883382f35ca'; // хранилище заявок textdb — тот же, что в «Сиропах 4»
-const TDB_KEY  = 'zayavki';
-const NTFY     = 'https://ntfy.sh/daho-zayavki-k7m9v2';   // push-канал (приложение ntfy)
-const WA_PHONE = '79637055581';                            // WhatsApp для бланка
-const CALLMEBOT_KEY = '';                                  // сюда впишите ключ бота, когда придёт
+/* ================== НАСТРОЙКИ ================== */
+var TEXTDB_ID = "01a2b4bf-66ab-7cb8-bf5b-2883382f35ca";   // хранилище заявок «Сиропы 4» — менять не нужно
+var TEXTDB_URL = "https://textdb.dev/api/data/" + TEXTDB_ID;
+var NTFY_TOPIC = "daho-zayavki-k7m9v2";                    // push-канал уведомлений
+var WHATSAPP = "79637055581";                              // номер мастера
+var VERSION = "v 27.12.5";
 
-/* ============ РЕЕСТР ОБЪЕКТОВ ============ */
-const REGISTRY = {
-'DH-0001':{n:'KFC (Лорсанова 1)', a:'Грозный, ул. Лорсанова 1', p:3600},
-'DH-0004':{n:'Солбургер', a:'Грозный, ул. Мира, 52Ак1', p:3600},
-'DH-0005':{n:'MyFood', a:'Грозный, Бульвар Султана Дудаева, 1В', p:3900},
-'DH-0006':{n:'Мак Хаус Берёзка', a:'Грозный, ул. Державина, 286', p:3900},
-'DH-0007':{n:'Очаг беркат ресторан', a:'Грозный, ул. Г.А. Угрюмова, 101Б', p:3600},
-'DH-0008':{n:'Стрит Фуд Урус-Мартан', a:'Урус-Мартан, ул. им. А.-Х. Кадырова, 101А', p:3900},
-'DH-0009':{n:'Фаст Фуд Турбина', a:'Грозный, Висаитовский район, пос. Абузара Айдамирова, 133', p:3900},
-'DH-0010':{n:'Беркат Очаг Шаурма Экспресс', a:'Грозный, ул. Сайпудина Ш.Л. Лорсанова, 1В', p:3600},
-'DH-0011':{n:'ТЦ Рояна', a:'Грозный, ул. Сайпуддина Ш.Л., 47', p:3600},
-'DH-0012':{n:'Крепость', a:'с.п. Побединское, ул. Победы 1', p:3900},
-'DH-0013':{n:'Мак Хаус Автотрест', a:'Грозный, ул. Вахи Алиева, 178', p:3900},
-'DH-0014':{n:'ГрозТек Черноречье Шаурма', a:'Грозный, ул. Сайханова, 186А', p:3900},
-'DH-0015':{n:'ГрозТек Аргун Шаурма', a:'с. Бердюкель, ул. им. Лом-Али Баудиновича Кутаева, 135', p:3900},
-'DH-0016':{n:'ГрозТек Шаурма Петропавловское', a:'Грозный, Петропавловское шоссе, 22Б', p:3900},
-'DH-0017':{n:'Илис Доставка', a:'Грозный, ул. Нурсултана Назарбаева, 117к3', p:3400},
-'DH-0018':{n:'Щедрин Бургер Червлённая', a:'ст. Червлённая, ул. Ленина 31', p:3900},
-'DH-0019':{n:'Щедрин Бургер — Ново Щедрин', a:'ст. Новощедринская, ул. Ленина 52Г', p:3900},
-'DH-0020':{n:'Щедрин Бургер Каргалинская', a:'ст. Каргалинская', p:3900},
-'DH-0021':{n:'Шаурма очаг беркат', a:'Грозный, ул. Угрюмова, 101Б', p:3600},
-'DH-0022':{n:'БФС фастфуд', a:'с. Гехи, ул. им. А.Х. Кадырова, 130', p:3900},
-'DH-0023':{n:'Кей Бар', a:'Грозный, Микрорайон, ул. Дьякова, 11', p:3400},
-'DH-0024':{n:'СФС Сунжа САМОВЫВОЗ', a:'г. Сунжа, ул. Свердлова 13', p:3600},
-'DH-0025':{n:'Фуд трак Бислан', a:'Грозный, ул. Б.Ш. Чадаева, 1', p:3600},
-'DH-0026':{n:'Б-Бай Микрорайон', a:'Грозный, ул. У.А. Садаева, 26', p:3900}
-};
-
-/* ============ ТОВАРЫ (базовый прайс) ============ */
-const PRODUCTS = [
- {n:'Сироп Кола 10л', p:4000},
- {n:'Сироп Пепси 10л', p:4000},
- {n:'Сироп Миринда 10л', p:3600},
- {n:'Сироп Севен-Ап 10л', p:3600},
- {n:'Сироп Мохито 10л', p:3600},
- {n:'Сироп Гранат 10л', p:3600},
- {n:'Сироп Кола Зеро без сах. 10л', p:4400},
- {n:'Сироп Энергетик 10л', p:4900},
- {n:'Сироп Чай Черный литон Персик 10л', p:4800}
+/* Реестр объектов. Имена и адреса — ровно как в справочнике приложения «Сиропы 4»,
+   чтобы заявка сразу подцепила индивидуальные цены клиента.
+   DH-0002 и DH-0003 — наклейки, созданные до массовой загрузки: при их скане
+   страничка предложит выбрать объект вручную. */
+var REGISTRY = [
+  {id:"DH-0001", name:"KFC (Лорсанова 1)",                addr:"Грозный, ул. Лорсанова, 1", price:3600},
+  {id:"DH-0004", name:"Солбургер",                        addr:"Грозный, улица Мира, 52Ак1", price:3600},
+  {id:"DH-0005", name:"MyFood",                           addr:"Грозный, Бульвар Султана Дудаева, 1В", price:3900},
+  {id:"DH-0006", name:"Мак Хаус Берёзка",                 addr:"Грозный, улица Державина, 286", price:3900},
+  {id:"DH-0007", name:"Очаг беркат ресторан",             addr:"Грозный, улица Г.А. Угрюмова, 101Б", price:3600},
+  {id:"DH-0008", name:"Стрит Фуд Урус-Мартан",            addr:"Урус-Мартан, ул. им. А.-Х. Кадырова, 101А", price:3900},
+  {id:"DH-0009", name:"Фаст Фуд Турбина",                 addr:"Грозный, Висаитовский район, пос. Абузара Айдамирова, 133", price:3900},
+  {id:"DH-0010", name:"Беркат Очаг Шаурма Экспресс",      addr:"Грозный, ул. Сайпудина Шарпудиновича Лорсанова, 1В", price:3600},
+  {id:"DH-0011", name:"ТЦ Рояна",                         addr:"Грозный, ул. Сайпуддина Шарпудиновича Лорсанова, 47", price:3600},
+  {id:"DH-0012", name:"Крепость",                         addr:"с.п. Побединское, ул. Победы 1", price:3900},
+  {id:"DH-0013", name:"Мак Хаус Автотрест",               addr:"Грозный, улица Вахи Алиева, 178", price:3900},
+  {id:"DH-0014", name:"ГрозТек Черноречье Шаурма",        addr:"Грозный, ул. Сайханова, 186А", price:3900},
+  {id:"DH-0015", name:"ГрозТек Аргун Шаурма",             addr:"с. Бердюкель, ул. им. Лом-Али Баудиновича Кутаева, 135", price:3900},
+  {id:"DH-0016", name:"ГрозТек Шаурма Петропавловское",   addr:"Грозный, Петропавловское шоссе, 22Б", price:3900},
+  {id:"DH-0017", name:"Илис Доставка. Н.Назарбаева 117к3", addr:"Грозный, ул. Нурсултана Назарбаева, 117к3", price:3400},
+  {id:"DH-0018", name:"Щедрин Бургер Червлённая",         addr:"ст. Червлённая, ул. Ленина 31", price:3900},
+  {id:"DH-0019", name:"Щедрин Бургер - Ново Щедрин",      addr:"ст. Новощедринская, ул. Ленина 52Г", price:3900},
+  {id:"DH-0020", name:"Щедрин Бургер Каргалинская",       addr:"ст. Каргалинская", price:3900},
+  {id:"DH-0021", name:"Шаурма очаг беркат",               addr:"Грозный, ул. Угрюмова, 101Б", price:3600},
+  {id:"DH-0022", name:"БФС фастфуд",                      addr:"с. Гехи, ул. им. А.Х. Кадырова, 130", price:3900},
+  {id:"DH-0023", name:"Кей Бар М-Район Дьякова 11",       addr:"Грозный, Микрорайон, ул. Дьякова, 11", price:3400},
+  {id:"DH-0024", name:"СФС Сунжа САМОВЫВОЗ",              addr:"г. Сунжа, ул. Свердлова 13", price:3600},
+  {id:"DH-0025", name:"Фуд трак Бислан",                  addr:"Грозный, ул. Б.Ш. Чадаева, 1", price:3600},
+  {id:"DH-0026", name:"Б-Бай Микрорайон",                 addr:"Грозный, ул. У.А. Садаева, 26", price:3900}
 ];
 
-/* ============ СОСТОЯНИЕ ============ */
-let qty = PRODUCTS.map(()=>0);
-let curId = null, curObj = null, curAddr = null, curPrice = null;
-let tab = 'o', urg = 2;
+/* Каталог сиропов — названия ровно как на складе приложения */
+var PRODUCTS = [
+  {n:"Сироп Кола 10л", p:4000},
+  {n:"Сироп Пепси 10л", p:4000},
+  {n:"Сироп Миринда 10л", p:3600},
+  {n:"Сироп Севен-Ап 10л", p:3600},
+  {n:"Сироп Мохито 10л", p:3600},
+  {n:"Сироп Гранат 10л", p:3600},
+  {n:"Сироп Кола Зеро без сах. 10л", p:4400},
+  {n:"Сироп Энергетик 10л", p:4900},
+  {n:"Сироп Чай Черный литон Персик 10л", p:4800}
+];
 
-/* ============ РАЗБОР ?id= (с запасом форматов) ============ */
-function getIdParam(){
-  let v = '';
-  try{ v = (new URLSearchParams(location.search).get('id')||'').trim(); }catch(e){}
-  if(!v) v = (new URLSearchParams(location.search).get('ID')||'').trim();
-  if(!v && location.hash){
-    const m = location.hash.match(/[?&#]?id=([^&]+)/i);
-    if(m) v = decodeURIComponent(m[1]).trim();
+var QTY = {};
+PRODUCTS.forEach(function(p,i){ QTY[i]=0; });
+var CUR = null; // текущий объект
+
+/* ================== РАЗБОР ?id= ИЗ QR ================== */
+(function init(){
+  var raw = (window.location.search || "") + (window.location.hash || "");
+  var m = raw.match(/[?&#]id=([A-Za-z0-9А-Яа-яёЁ\-]+)/i);
+  var found = null;
+  if(m){
+    var want = m[1].toUpperCase();
+    for(var i=0;i<REGISTRY.length;i++){ if(REGISTRY[i].id.toUpperCase()===want){ found=REGISTRY[i]; break; } }
   }
-  v = v.replace(/[^A-Za-z0-9-]/g,'').toUpperCase();
-  return v || null;
-}
+  if(found){ CUR=found; }
+  else if(m){ // ID есть в ссылке, но в реестре нет (например DH-0002/DH-0003)
+    showWarn("Наклейка " + m[1].toUpperCase() + " не распознана — выберите объект вручную. Заявка всё равно уйдёт правильной.");
+  }
+  if(!CUR){ showWarn("Объект не задан: откройте страницу по QR-коду наклейки или выберите точку ниже."); }
+  drawObj(); drawProducts(); drawPicker();
+})();
 
-function applyObject(){
-  const pid = getIdParam();
-  if(pid && REGISTRY[pid]){
-    curId = pid; curObj = REGISTRY[pid].n; curAddr = REGISTRY[pid].a; curPrice = REGISTRY[pid].p;
-    document.getElementById('objname').textContent = curObj;
-    document.getElementById('objaddr').textContent = curAddr + ' · ID: ' + pid;
-  }else if(pid){
-    document.getElementById('objname').textContent = '— не распознана —';
-    document.getElementById('objaddr').textContent = 'Наклейка с ID ' + pid + ' не найдена в реестре. Нажмите здесь и выберите объект вручную — заявка всё равно уйдёт правильно.';
-    const w = document.getElementById('warnbox');
-    w.style.display='block';
-    w.textContent = '⚠️ Наклейка ' + pid + ' не распознана. Выберите объект вручную — иначе заявка уйдёт без клиента.';
-  }else{
-    document.getElementById('objname').textContent = '—';
-    document.getElementById('objaddr').textContent = 'Нажмите, чтобы выбрать объект вручную';
+function drawObj(){
+  if(CUR){
+    document.getElementById("objName").textContent = CUR.name;
+    document.getElementById("objAddr").textContent = "Клиент: " + CUR.addr;
+    document.getElementById("objId").textContent = "ID: " + CUR.id;
+  } else {
+    document.getElementById("objName").textContent = "Объект не выбран — нажмите, чтобы выбрать";
+    document.getElementById("objAddr").textContent = "";
+    document.getElementById("objId").textContent = "";
   }
 }
+function showWarn(t){ var w=document.getElementById("warnBanner"); w.textContent="⚠️ "+t; w.style.display="block"; }
+function clearWarn(){ document.getElementById("warnBanner").style.display="none"; }
 
-function chooseObject(){
-  const keys = Object.keys(REGISTRY).sort();
-  let opts = keys.map(k=>'<option value="'+k+'">'+REGISTRY[k].n+' · '+REGISTRY[k].a+'</option>').join('');
-  const d = document.createElement('div');
-  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:flex;align-items:flex-end;';
-  d.innerHTML = '<div style="background:#fff;border-radius:18px 18px 0 0;width:100%;max-height:70vh;overflow:auto;padding:16px;">'
-   +'<div style="font-weight:800;font-size:17px;margin-bottom:8px;">Выберите объект</div>'
-   +'<select class="fld" id="osel">'+opts+'</select>'
-   +'<button class="bigbtn" style="margin-top:10px" onclick="pickObject()">Выбрать</button></div>';
-  document.body.appendChild(d);
-  d.addEventListener('click', e=>{ if(e.target===d) d.remove(); });
-  window.__pmd = d;
+function drawPicker(){
+  var h="";
+  REGISTRY.forEach(function(o){
+    h += '<div class="sitem" onclick="pick(\''+o.id+'\')"><b>'+o.name+'</b><div>'+o.addr+' · ID: '+o.id+'</div></div>';
+  });
+  document.getElementById("slist").innerHTML = h;
 }
-function pickObject(){
-  const k = document.getElementById('osel').value;
-  curId = k; curObj = REGISTRY[k].n; curAddr = REGISTRY[k].a; curPrice = REGISTRY[k].p;
-  document.getElementById('objname').textContent = curObj;
-  document.getElementById('objaddr').textContent = curAddr + ' · ID: ' + k;
-  document.getElementById('warnbox').style.display='none';
-  window.__pmd && window.__pmd.remove();
+function openModal(){ document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+function pick(id){
+  REGISTRY.forEach(function(o){ if(o.id===id){ CUR=o; } });
+  clearWarn(); drawObj(); closeModal();
 }
 
-/* ============ СПИСОК ТОВАРОВ ============ */
-function renderList(){
-  document.getElementById('plist').innerHTML = PRODUCTS.map((pr,i)=>
-    '<div class="prow"><div><div class="pname">'+pr.n+'</div><div class="pprice">'+pr.p.toLocaleString('ru-RU')+' ₽ за шт</div></div>'
-    +'<div class="ctl"><button class="btnm" onclick="bump('+i+',-1)">−</button><span class="cnt" id="c'+i+'">'+qty[i]+'</span><button class="btnm" onclick="bump('+i+',1)">+</button></div></div>'
-  ).join('');
+/* ================== ТАБЫ, ТОВАРЫ, ИТОГ ================== */
+function showTab(t){
+  document.getElementById("secOrder").style.display = t==="order" ? "block" : "none";
+  document.getElementById("secRepair").style.display = t==="repair" ? "block" : "none";
+  document.getElementById("tabOrder").classList.toggle("on", t==="order");
+  document.getElementById("tabRepair").classList.toggle("on", t==="repair");
+  document.getElementById("sendBtn").textContent = t==="order" ? "Отправить заказ" : "Отправить заявку на ремонт";
 }
-function bump(i,d){
-  qty[i] = Math.max(0, qty[i]+d);
-  if(navigator.vibrate) navigator.vibrate(15);
-  renderList(); renderSum();
+function drawProducts(){
+  var h="";
+  PRODUCTS.forEach(function(p,i){
+    h += '<div class="prow"><div class="pinfo"><div class="pname">'+p.n+'</div><div class="pprice">'+p.p.toLocaleString("ru-RU")+' ₽ за шт</div></div>'
+       + '<div class="cnt"><button class="cb" onclick="chg('+i+',-1)">−</button><div class="cq" id="q'+i+'">0</div><button class="cb" onclick="chg('+i+',1)">+</button></div></div>';
+  });
+  document.getElementById("products").innerHTML = h;
 }
-function renderSum(){
-  let c=0,t=0;
-  qty.forEach((q,i)=>{ if(q>0){ c+=q; t+=q*PRODUCTS[i].p; } });
-  document.getElementById('cnt').textContent = c+' шт';
-  document.getElementById('total').textContent = t.toLocaleString('ru-RU')+' ₽';
+function chg(i,d){ QTY[i]=Math.max(0,(QTY[i]||0)+d); document.getElementById("q"+i).textContent=QTY[i]; refreshSum(); }
+function refreshSum(){
+  var n=0, s=0;
+  PRODUCTS.forEach(function(p,i){ n+=QTY[i]; s+=QTY[i]*p.p; });
+  document.getElementById("sumline").innerHTML = "Выбрано: <b>"+n+" шт</b> · Итого: <b>"+s.toLocaleString("ru-RU")+" ₽</b>";
 }
+refreshSum();
 
-/* ============ ВКЛАДКИ ============ */
-function setTab(t){
-  tab = t;
-  document.getElementById('tabO').className = 'tab'+(t==='o'?' on':'');
-  document.getElementById('tabR').className = 'tab'+(t==='r'?' on':'');
-  document.getElementById('viewO').style.display = t==='o'?'block':'none';
-  document.getElementById('viewR').style.display = t==='r'?'block':'none';
-  document.getElementById('bottomO').style.display = t==='o'?'block':'none';
-  document.getElementById('bottomR').style.display = t==='r'?'block':'none';
+/* ================== ЗАЯВКА В ФОРМАТЕ ПРИЛОЖЕНИЯ ================== */
+function nowTs(){
+  var d=new Date(), p=function(x){return (x<10?"0":"")+x;};
+  return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+", "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
 }
-function setUrg(u){
-  urg=u;
-  document.getElementById('u1').className = u===1?'on':'';
-  document.getElementById('u2').className = u===2?'on':'';
+function itemsList(){
+  var out=[];
+  PRODUCTS.forEach(function(p,i){ if(QTY[i]>0) out.push([p.n, QTY[i]]); });
+  return out;
 }
-
-/* ============ СТАТУС ============ */
-function status(ok, html){
-  const s = document.getElementById('status');
-  s.className = 'status '+(ok?'st-ok':'st-warn');
-  s.style.display='block';
-  s.innerHTML = html;
-  s.scrollIntoView({behavior:'smooth', block:'center'});
+function humanBlank(kind, obj, items, extra){
+  var s = "ДАНО · " + kind.toUpperCase() + "\n\nОбъект: " + obj.name + "\nКлиент: " + obj.addr + "\nID: " + obj.id;
+  if(kind==="заказ"){
+    s += "\n\nПозиции:";
+    items.forEach(function(it){ s += "\n• " + it[0] + " — " + it[1] + " шт"; });
+    var sum=0; items.forEach(function(it){ PRODUCTS.forEach(function(p){ if(p.n===it[0]) sum+=p.p*it[1]; }); });
+    s += "\n\nИтого: " + sum.toLocaleString("ru-RU") + " ₽";
+  } else {
+    s += "\n\nОборудование: " + extra.equip + "\nСрочность: " + extra.urg + "\nОписание: " + (extra.desc||"—");
+  }
+  return s;
 }
-
-/* ============ ХРАНИЛИЩЕ textdb ============ */
-async function tdbRead(){
-  try{
-    const r = await fetch('https://api.textdb.dev/get?dev_id='+TDB_ID+'&key='+TDB_KEY, {cache:'no-store'});
-    if(!r.ok) return null;
-    return await r.text();
-  }catch(e){ return null; }
-}
-async function tdbWrite(text){
-  try{
-    const r = await fetch('https://api.textdb.dev/record', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({dev_id:TDB_ID, key:TDB_KEY, value:text})
+function sendToTextdb(claim){
+  /* Читаем склад → дозаписываем заявку → сохраняем. Формат записи — тот же,
+     который приложение «Сиропы 4» разбирает во вкладке «📨 Заявки» (ts, kind, id, obj, client, items) */
+  return fetch(TEXTDB_URL, {method:"GET", cache:"no-store"})
+    .then(function(r){ return r.ok ? r.text() : Promise.reject(new Error("HTTP "+r.status)); })
+    .then(function(txt){
+      var arr;
+      try { arr = JSON.parse(txt); if(!Array.isArray(arr)) arr=[]; }
+      catch(e){ arr = txt && txt.trim() ? [] : []; }
+      arr.push(claim);
+      return fetch(TEXTDB_URL, {method:"POST", body:JSON.stringify(arr)})
+        .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return true; });
     });
-    return r.ok;
-  }catch(e){ return false; }
 }
-
-/* ============ PUSH ntfy ============ */
-async function ntfyPush(text){
-  try{
-    const r = await fetch(NTFY, {method:'POST', body: text});
-    return r.ok;
-  }catch(e){ return false; }
+function sendToNtfy(claim, blank){
+  return fetch("https://ntfy.sh/", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+    topic: NTFY_TOPIC, title: "DAHO · заявка · " + claim.id, message: blank, priority: "high"
+  })}).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return true; });
 }
+function waLink(blank){
+  return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(blank);
+}
+function send(){
+  if(!CUR){ openModal(); return; }
+  var st = document.getElementById("status");
+  st.className=""; st.style.display="none";
 
-/* ============ ОТПРАВКА ЗАКАЗА ============ */
-async function sendOrder(){
-  const items = [];
-  qty.forEach((q,i)=>{ if(q>0) items.push([PRODUCTS[i].n, q]); });
-  if(!items.length){ alert('Выберите хотя бы одну позицию'); return; }
-  if(!curObj){ chooseObject(); return; }
+  var tab = document.getElementById("tabOrder").classList.contains("on") ? "заказ" : "ремонт";
+  var items = itemsList();
+  if(tab==="заказ" && items.length===0){ st.className="err"; st.textContent="Выберите хотя бы один сироп."; return; }
 
-  let total = 0;
-  qty.forEach((q,i)=>{ if(q>0) total += q*PRODUCTS[i].p; });
-  const now = new Date();
-  const time = now.toLocaleDateString('ru-RU')+' '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  var extra = {};
+  if(tab==="ремонт"){
+    extra.equip = document.getElementById("rEquip").value;
+    extra.urg = (document.querySelector('input[name="rurg"]:checked')||{value:"Срочно"}).value;
+    extra.desc = document.getElementById("rDesc").value.trim();
+  }
+  var sum = 0; items.forEach(function(it){ PRODUCTS.forEach(function(p){ if(p.n===it[0]) sum+=p.p*it[1]; }); });
 
-  const payload = {
-    time: time,
-    type: 'заказ',
-    id: curId || 'не указан',
-    object: curObj,
-    client: curAddr || '',
-    items: items,
-    client_price: curPrice || null,
-    total: total,
-    status: 'новая'
+  var claim = {
+    ts: nowTs(),                 /* время заявки — по нему приложение отбрасывает дубликаты */
+    kind: tab,                   /* "заказ" или "ремонт" */
+    id: CUR.id,                  /* DH-номер объекта */
+    obj: CUR.name,               /* название объекта */
+    client: CUR.addr,            /* адрес клиента */
+    items: items,                /* [["Сироп Миринда 10л", 2], …] */
+    sum: sum,
+    clientPrice: CUR.price,      /* индивидуальная базовая цена точки (3400/3600/3900) */
+    status: "новая",
+    source: "qr-страница",
+    works: tab==="ремонт" ? extra : null
   };
+  var blank = humanBlank(tab, CUR, items, extra);
+  document.getElementById("sendBtn").textContent = "Отправляю…";
+  document.getElementById("sendBtn").disabled = true;
 
-  const btn = document.getElementById('sendBtn');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span>Отправляю…';
+  var r1 = sendToTextdb(claim).then(function(){ return "textdb-ok"; }).catch(function(e){ return "textdb-fail:"+e.message; });
+  var r2 = sendToNtfy(claim, blank).then(function(){ return "ntfy-ok"; }).catch(function(e){ return "ntfy-fail:"+e.message; });
 
-  const blank = ['🧴 ЗАКАЗ СИРОПОВ — ДАНО',
-    'Объект: '+curObj+(curId?' (ID: '+curId+')':''),
-    'Клиент: '+(curAddr||'не указан'),
-    '',
-    ...items.map(it=>{ const pr=PRODUCTS.find(p=>p.n===it[0]); return '• '+it[0]+' × '+it[1]+' = '+(it[1]*pr.p).toLocaleString('ru-RU')+' ₽'; }),
-    '',
-    'Итого: '+total.toLocaleString('ru-RU')+' ₽',
-    'Время: '+time].join('\n');
-
-  const cur = await tdbRead();
-  const next = (cur && cur.trim() ? cur.trimEnd()+'\n' : '') + JSON.stringify(payload);
-  const saved = await tdbWrite(next);
-  await ntfyPush('🔔 Новая заявка ДАНО\n'+blank);
-  if(CALLMEBOT_KEY){
-    try{ await fetch('https://api.callmebot.com/whatsapp.php?phone=+'+WA_PHONE+'&text='+encodeURIComponent('🔔 Новая заявка ДАНО: '+curObj+', '+total.toLocaleString('ru-RU')+' ₽')+'&apikey='+CALLMEBOT_KEY); }catch(e){}
-  }
-  const url = 'https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(blank);
-  window.open(url, '_blank');
-
-  btn.disabled = false;
-  btn.textContent = 'Отправить заказ';
-  qty = PRODUCTS.map(()=>0); renderList(); renderSum();
-
-  if(saved){
-    status(true, '✅ Заявка доставлена в программу «Сиропы 4» и в WhatsApp.<br>Проверьте вкладку «📨 Заявки» в приложении.');
-  }else{
-    status(false, '⚠️ В программу не попала (склад не ответил) — откроется WhatsApp, заявка дойдёт через него. Покажите этот экран мастеру при необходимости.');
-  }
+  Promise.all([r1,r2]).then(function(res){
+    var db = res[0]==="textdb-ok", nt = res[1]==="ntfy-ok";
+    document.getElementById("sendBtn").disabled = false;
+    document.getElementById("sendBtn").textContent = tab==="заказ" ? "Отправить заказ" : "Отправить заявку на ремонт";
+    if(db){
+      st.className="ok";
+      st.innerHTML = "✅ Заявка доставлена в приложение «Сиропы 4»" + (nt ? " и в уведомления мастера." : " (уведомление не прошло — не страшно).")
+        + " Она появится во вкладке «📨 Заявки» — кнопка «🔄 Обновить» или сама через 30 секунд.<br><br>"
+        + '<a href="'+waLink(blank)+'" style="color:#1d6b40">📄 Открыть копию бланка в WhatsApp</a>';
+      if(tab==="заказ"){ PRODUCTS.forEach(function(p,i){ QTY[i]=0; document.getElementById("q"+i).textContent=0; }); refreshSum(); }
+    } else {
+      st.className="err";
+      st.innerHTML = "⚠️ В программу не попала (склад не ответил) — откроется WhatsApp, заявка дойдёт через него. Покажите этот экран мастеру при необходимости.";
+      window.location.href = waLink(blank);
+    }
+  });
 }
-
-/* ============ ОТПРАВКА РЕМОНТА ============ */
-async function sendRepair(){
-  const eq = document.getElementById('rEquip').value.trim();
-  const ds = document.getElementById('rDesc').value.trim();
-  if(!eq && !ds){ alert('Опишите оборудование или неисправность'); return; }
-  if(!curObj){ chooseObject(); return; }
-
-  const now = new Date();
-  const time = now.toLocaleDateString('ru-RU')+' '+now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-  const payload = {
-    time: time,
-    type: 'ремонт',
-    id: curId || 'не указан',
-    object: curObj,
-    client: curAddr || '',
-    equipment: eq,
-    urgency: urg===1?'срочно':'планово',
-    desc: ds,
-    status: 'новая'
-  };
-
-  const blank = ['🛠 ЗАЯВКА НА РЕМОНТ — ДАНО',
-    (urg===1?'🚨 Срочно':'🗓 Планово'),
-    'Объект: '+curObj+(curId?' (ID: '+curId+')':''),
-    'Клиент: '+(curAddr||'не указан'),
-    'Оборудование: '+(eq||'—'),
-    'Описание: '+(ds||'—'),
-    'Время: '+time].join('\n');
-
-  const cur = await tdbRead();
-  const next = (cur && cur.trim() ? cur.trimEnd()+'\n' : '') + JSON.stringify(payload);
-  const saved = await tdbWrite(next);
-  await ntfyPush('🔔 Заявка на ремонт ДАНО\n'+blank);
-  const url = 'https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(blank);
-  window.open(url, '_blank');
-
-  document.getElementById('rEquip').value='';
-  document.getElementById('rDesc').value='';
-
-  if(saved){
-    status(true, '✅ Заявка на ремонт доставлена в программу и WhatsApp.');
-  }else{
-    status(false, '⚠️ В программу не попала (склад не ответил) — откроется WhatsApp, заявка дойдёт через него.');
-  }
-}
-
-/* ============ СТАРТ ============ */
-renderList();
-applyObject();
 </script>
 </body>
 </html>
