@@ -3,237 +3,274 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DAHO · Заявка</title>
+<title>DAHO · Заявка на сиропы</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#eef2f7;min-height:100vh;padding-bottom:96px}
-  .head{background:linear-gradient(135deg,#0b1f4b,#123a8f);color:#fff;padding:18px 16px 14px}
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:44px;height:44px;border-radius:10px;background:#ff5a1f;color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center}
-  .b1{font-size:22px;font-weight:800;letter-spacing:.5px}
-  .b2{font-size:11px;letter-spacing:2px;opacity:.75;text-transform:uppercase}
-  .obj-card{margin:14px 12px 0;background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(15,40,90,.08)}
-  .obj-name{font-size:18px;font-weight:800;color:#0b1f4b}
-  .obj-addr{font-size:13px;color:#5b6b85;margin-top:2px}
-  .obj-id{font-size:12px;color:#ff5a1f;font-weight:700;margin-top:4px}
-  .warn{margin:10px 12px 0;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px;font-size:13px;color:#9a3412}
-  .warn b{color:#7c2d12}
-  select,textarea,input[type=text]{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff;margin-top:6px}
-  textarea{min-height:74px;resize:vertical}
-  .tabs{display:flex;gap:8px;margin:14px 12px 0}
-  .tab{flex:1;padding:12px 0;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:700;color:#475569;text-align:center;cursor:pointer;user-select:none}
-  .tab.on{background:#0b1f4b;border-color:#0b1f4b;color:#fff}
-  .panel{margin:12px 12px 0;background:#fff;border-radius:14px;padding:6px 14px 14px;box-shadow:0 2px 10px rgba(15,40,90,.08)}
-  .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef2f7}
-  .item:last-child{border-bottom:none}
-  .iname{flex:1;font-size:15px;font-weight:600;color:#1e293b;line-height:1.3}
-  .iprice{font-size:13px;color:#64748b;white-space:nowrap}
-  .cnt{display:flex;align-items:center;gap:8px}
-  .btn-c{width:34px;height:34px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:19px;font-weight:700;color:#0b1f4b;cursor:pointer}
-  .btn-c:active{background:#e2e8f0}
-  .num{width:22px;text-align:center;font-size:16px;font-weight:800;color:#0b1f4b}
-  .fld{margin-top:12px}
-  .fld label{font-size:13px;font-weight:700;color:#334155}
-  .rad{display:flex;gap:8px;margin-top:6px}
-  .rad div{flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #cbd5e1;text-align:center;font-size:14px;font-weight:700;color:#475569;cursor:pointer}
-  .rad div.on{background:#fef2f2;border-color:#dc2626;color:#b91c1c}
-  .rad2 div.on{background:#f0fdf4;border-color:#16a34a;color:#15803d}
-  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 12px 14px;box-shadow:0 -4px 16px rgba(15,40,90,.12)}
-  .bar .sum{font-size:13px;color:#64748b;margin-bottom:6px}
-  .bar .sum b{color:#0b1f4b;font-size:15px}
-  .send{width:100%;padding:15px;border:none;border-radius:13px;background:#16a34a;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
-  .send:disabled{background:#94a3b8}
-  .status{margin:10px 12px 0;font-size:13px;border-radius:10px;padding:10px 12px;display:none;line-height:1.5}
-  .ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;display:block}
-  .bad{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;display:block}
-  .foot{text-align:center;font-size:11px;color:#94a3b8;margin:18px 16px 6px}
+  :root{
+    --blue:#0d47a1; --blue2:#1565c0; --light:#e3f0fb; --bg:#f4f7fb;
+    --ink:#13233d; --muted:#5b6b82; --ok:#1b7f4d; --warn:#b3541e;
+    --card:#ffffff; --line:#d7e2ef;
+  }
+  *{box-sizing:border-box; margin:0}
+  body{font-family:"PT Sans",Arial,sans-serif; background:var(--bg); color:var(--ink);
+       min-height:100vh; display:flex; flex-direction:column; align-items:center;}
+  .wrap{width:100%; max-width:560px; padding:0 14px 40px;}
+  header{background:var(--blue); color:#fff; padding:16px 14px 14px; width:100%;}
+  .hwrap{max-width:560px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:12px;}
+  .logo{background:#fff; color:var(--blue); font-weight:900; font-size:22px;
+        padding:6px 12px; border-radius:8px; letter-spacing:1px;}
+  .brand h1{font-size:20px; line-height:1.2;}
+  .brand p{font-size:13px; opacity:.85;}
+  .tabs{display:flex; gap:8px; margin:16px 0 12px;}
+  .tab{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:12px;
+       padding:11px 6px; font-size:15px; font-weight:700; color:var(--muted); cursor:pointer;
+       transition:.18s;}
+  .tab.active{background:var(--blue); border-color:var(--blue); color:#fff;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px;
+        padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(19,35,61,.06);}
+  .obj{display:flex; align-items:center; gap:10px;}
+  .obj .dot{width:38px;height:38px;border-radius:10px;background:var(--light);
+        display:flex;align-items:center;justify-content:center;font-size:19px;}
+  .obj b{font-size:17px; display:block;}
+  .obj span{font-size:13px; color:var(--muted);}
+  .item{display:flex; align-items:center; justify-content:space-between; gap:10px;
+        padding:10px 0; border-bottom:1px dashed var(--line);}
+  .item:last-of-type{border-bottom:none;}
+  .item .name{font-size:15.5px; line-height:1.25;}
+  .cnt{display:flex; align-items:center; gap:8px;}
+  .cnt button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);
+        background:#fff;font-size:19px;font-weight:800;color:var(--blue);cursor:pointer;transition:.15s;}
+  .cnt button:active{background:var(--light);transform:scale(.92);}
+  .qty{min-width:26px;text-align:center;font-weight:800;font-size:17px;}
+  .qty.zero{color:var(--muted);font-weight:400;}
+  .total{display:flex; justify-content:space-between; padding-top:12px;
+         border-top:1.5px solid var(--line); font-size:14px; color:var(--muted);}
+  .total b{font-size:16px; color:var(--ink);}
+  .fld{margin:10px 0;}
+  .fld label{display:block; font-size:13.5px; font-weight:700; color:var(--muted); margin-bottom:5px;}
+  select, textarea{width:100%; font-family:inherit; font-size:15.5px; padding:11px 12px;
+        border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink);}
+  textarea{min-height:86px; resize:vertical;}
+  .urg{display:flex; gap:8px;}
+  .urg button{flex:1; padding:10px; border-radius:10px; border:1.5px solid var(--line);
+        background:#fff; font-size:14.5px; font-weight:700; color:var(--muted); cursor:pointer; transition:.15s;}
+  .urg button.on1{background:#b3261e; border-color:#b3261e; color:#fff;}
+  .urg button.on2{background:#8a6d00; border-color:#8a6d00; color:#fff;}
+  .send{width:100%; margin-top:4px; padding:15px; font-size:17px; font-weight:800;
+        border:none; border-radius:12px; background:var(--blue2); color:#fff; cursor:pointer; transition:.18s;}
+  .send:active{background:var(--blue);}
+  .send:disabled{opacity:.55;}
+  .status{margin-top:12px; padding:12px; border-radius:10px; font-size:14.5px; line-height:1.45; display:none;}
+  .status.ok{display:block; background:#e8f5ee; color:var(--ok); border:1px solid #bfe3cd;}
+  .status.warn{display:block; background:#fdf0e7; color:var(--warn); border:1px solid #f2d5be;}
+  .foot{text-align:center; color:var(--muted); font-size:12.5px; margin-top:18px; line-height:1.5;}
+  .spin{display:inline-block; width:14px; height:14px; border:2px solid #fff;
+        border-top-color:transparent; border-radius:50%; vertical-align:-2px;
+        animation:sp .7s linear infinite; margin-right:6px;}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .reveal{opacity:0; transform:translateY(14px); transition:.5s;}
+  .reveal.in{opacity:1; transform:none;}
+  @media (prefers-reduced-motion: reduce){.reveal{transition:none; opacity:1; transform:none}}
 </style>
 </head>
 <body>
-<div class="head">
-  <div class="brand"><div class="logo">D</div><div><div class="b1">DAHO</div><div class="b2">Ремонт · Заказ</div></div></div>
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="logo">DAHO</div>
+      <div><h1>Заявка на сиропы</h1><p>Отсканируйте · выберите · отправьте</p></div>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" id="tabS">🧴 Сиропы</button>
+    <button class="tab" id="tabR">🛠 Ремонт</button>
+  </div>
+
+  <section id="panelS">
+    <div class="card reveal in">
+      <div class="obj"><div class="dot">🏪</div><div><b>KFC (Лорсанова 1)</b><span>объект DH-0001</span></div></div>
+    </div>
+    <div class="card reveal in" id="list"></div>
+    <div class="total"><span>Выбрано</span><b id="cntTotal">0 шт</b></div>
+    <button class="send" id="btnS">✈️ Отправить заказ</button>
+    <div class="status" id="stS"></div>
+  </section>
+
+  <section id="panelR" style="display:none">
+    <div class="card">
+      <div class="obj"><div class="dot">🛠</div><div><b>Заявка на ремонт</b><span>объект DH-0001</span></div></div>
+    </div>
+    <div class="card">
+      <div class="fld"><label>Оборудование</label>
+        <select id="eq">
+          <option>Витрина холодильная</option>
+          <option>Морозильный ларь</option>
+          <option>Кофе-машина</option>
+          <option>Диспенсер сиропа</option>
+          <option>Другое оборудование</option>
+        </select></div>
+      <div class="fld"><label>Срочность</label>
+        <div class="urg">
+          <button id="u1" type="button">🚨 Срочно</button>
+          <button id="u2" type="button" class="on2">🗓 Планово</button>
+        </div></div>
+      <div class="fld"><label>Что случилось</label>
+        <textarea id="prob" placeholder="Например: витрина не морозит, лёд на задней стенке"></textarea></div>
+    </div>
+    <button class="send" id="btnR">✈️ Отправить заявку на ремонт</button>
+    <div class="status" id="stR"></div>
+  </section>
+
+  <p class="foot">DAHO · сиропы и оборудование<br>Если не удаётся отправить — позвоните: 8 963 705-55-81</p>
 </div>
-
-<div class="obj-card">
-  <div class="obj-name" id="objName">Объект не определён</div>
-  <div class="obj-addr" id="objAddr">Откройте страницу по QR-коду на холодильнике</div>
-  <div class="obj-id" id="objId"></div>
-</div>
-
-<div class="warn" id="warnBox" style="display:none">
-  <b>Наклейка не распознана.</b> Найдите ваш объект в списке ниже — иначе заявка уйдёт без места.<br>
-  <select id="manualPick"></select>
-</div>
-
-<div class="tabs">
-  <div class="tab on" id="tabS">🧴 Заказ сиропов</div>
-  <div class="tab" id="tabR">🛠 Ремонт</div>
-</div>
-
-<div class="panel" id="panelS"></div>
-
-<div class="panel" id="panelR" style="display:none">
-  <div class="fld"><label>Что сломалось</label><select id="rEquip">
-    <option>Витрина</option><option>Морозильный ларь</option><option>Кофе-машина</option>
-    <option>Диспенсер</option><option>Другое оборудование</option></select></div>
-  <div class="fld"><label>Срочность</label>
-    <div class="rad rad2"><div id="uS">🚨 Срочно</div><div id="uP">🗓 Планово</div></div></div>
-  <div class="fld"><label>Что случилось (не обязательно)</label><textarea id="rDesc" placeholder="Например: не морозит, течёт, не включается…"></textarea></div>
-</div>
-
-<div class="status" id="status"></div>
-
-<div class="bar">
-  <div class="sum" id="sumLine">Выберите позиции</div>
-  <button class="send" id="sendBtn">Отправить</button>
-</div>
-
-<div class="foot">DAHO · заявка уйдёт в приложение «Сиропы 4» и в WhatsApp без звонков и установки приложений</div>
 
 <script>
-var REGISTRY=[
- {id:"DH-0001",name:"KFC (Лорсанова 1)",addr:"Грозный, ул. Лорсанова, 1",price:3600},
- {id:"DH-0004",name:"Солбургер",addr:"Грозный, ул. Мира, 52Ак1",price:3600},
- {id:"DH-0005",name:"MyFood",addr:"Грозный, Бульвар Султана Дудаева, 1В",price:3900},
- {id:"DH-0006",name:"Мак Хаус Берёзка",addr:"Грозный, ул. Державина, 286",price:3900},
- {id:"DH-0007",name:"Очаг беркат ресторан",addr:"Грозный, ул. Г.А. Угрюмова, 101Б",price:3600},
- {id:"DH-0008",name:"Стрит Фуд Урус-Мартан",addr:"Урус-Мартан, ул. им. А.-Х. Кадырова, 101А",price:3900},
- {id:"DH-0009",name:"Фаст Фуд Турбина",addr:"Грозный, Висаитовский район, пос. Абузара Айдамирова, 133",price:3900},
- {id:"DH-0010",name:"Беркат Очаг Шаурма Экспресс",addr:"Грозный, ул. Сайпудина Шарпудиновича Лорсанова, 1В",price:3600},
- {id:"DH-0011",name:"ТЦ Рояна",addr:"Грозный, ул. Сайпуддина Шарпудиновича Лорсанова, 47",price:3600},
- {id:"DH-0012",name:"Крепость",addr:"с.п. Побединское, ул. Победы 1",price:3900},
- {id:"DH-0013",name:"Мак Хаус Автотрест",addr:"Грозный, ул. Вахи Алиева, 178",price:3900},
- {id:"DH-0014",name:"ГрозТек Черноречье Шаурма",addr:"Грозный, ул. Сайханова, 186А",price:3900},
- {id:"DH-0015",name:"ГрозТек Аргун Шаурма",addr:"с. Бердюкель, ул. им. Лом-Али Баудиновича Кутаева, 135",price:3900},
- {id:"DH-0016",name:"ГрозТек Шаурма Петропавловское",addr:"Грозный, Петропавловское шоссе, 22Б",price:3900},
- {id:"DH-0017",name:"Илис Доставка",addr:"Грозный, ул. Нурсултана Назарбаева, 117к3",price:3400},
- {id:"DH-0018",name:"Щедрин Бургер Червлённая",addr:"ст. Червлённая, ул. Ленина 31",price:3900},
- {id:"DH-0019",name:"Щедрин Бургер — Ново Щедрин",addr:"ст. Новощедринская, ул. Ленина 52Г",price:3900},
- {id:"DH-0020",name:"Щедрин Бургер Каргалинская",addr:"ст. Каргалинская",price:3900},
- {id:"DH-0021",name:"Шаурма очаг беркат",addr:"Грозный, ул. Угрюмова, 101Б",price:3600},
- {id:"DH-0022",name:"БФС фастфуд",addr:"с. Гехи, ул. им. А.Х. Кадырова, 130",price:3900},
- {id:"DH-0023",name:"Кей Бар",addr:"Грозный, Микрорайон, ул. Дьякова, 11",price:3400},
- {id:"DH-0024",name:"СФС Сунжа САМОВЫВОЗ",addr:"г. Сунжа, ул. Свердлова 13",price:3600},
- {id:"DH-0025",name:"Фуд трак Бислан",addr:"Грозный, ул. Б.Ш. Чадаева, 1",price:3600},
- {id:"DH-0026",name:"Б-Бай Микрорайон",addr:"Грозный, ул. У.А. Садаева, 26",price:3900}
+/* ===== НАСТРОЙКИ ===== */
+const STORE   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
+const WA_PHONE = '79637055581';
+const CALLMEBOT_KEY = '';          /* впишется позже: ключ CallMeBot */
+const NTFY_TOPIC = 'daho-zayavki-k7m9v2';   /* канал push-уведомлений */
+const OBJECT = 'KFC (Лорсанова 1)';
+const OBJECT_ID = 'DH-0001';
+
+const SYRUPS = [
+  'Сироп Кола 10л.',
+  'Сироп Пепси 10л.',
+  'Сироп Миринда 10л.',
+  'Сироп Севен-Ап 10л.',
+  'Сироп Мохито 10л.',
+  'Сироп Гранат 10л.',
+  'Сироп Кола Зеро без сахара 10л.',
+  'Сироп Энергетик 10л.',
+  'Сироп Чай Чёрный Липтон Персик 10л.'
 ];
-var SYRUPS=[
- {n:"Сироп Кола 10л",p:4000},
- {n:"Сироп Пепси 10л",p:4000},
- {n:"Сироп Миринда 10л",p:3600},
- {n:"Сироп Севен-Ап 10л",p:3600},
- {n:"Сироп Мохито 10л",p:3600},
- {n:"Сироп Гранат 10л",p:3600},
- {n:"Сироп Кола Зеро без сах. 10л",p:4400},
- {n:"Сироп Энергетик 10л",p:4900},
- {n:"Сироп Чай Черный литон Персик 10л",p:4800}
-];
-var STORE_ID="01a2b4bf-66ab-7cb8-bf5b-2883382f35ca";
-var DB_URL="https://textdb.dev/api/data/"+STORE_ID;
-var NTFY_TOPIC="daho-zayavki-k7m9v2";
-var WA_PHONE="79637055581";
-var CALLMEBOT_KEY="";
 
-var OBJ=null,tab="s",urgency="s",counts={};
+/* ===== ВКЛАДКИ ===== */
+const tabS=document.getElementById('tabS'), tabR=document.getElementById('tabR');
+const panelS=document.getElementById('panelS'), panelR=document.getElementById('panelR');
+tabS.onclick=()=>{tabS.classList.add('active');tabR.classList.remove('active');panelS.style.display='';panelR.style.display='none';};
+tabR.onclick=()=>{tabR.classList.add('active');tabS.classList.remove('active');panelR.style.display='';panelS.style.display='none';};
 
-function fmt(n){return n.toLocaleString("ru-RU")+" \u20BD";}
-function byId(x){return document.getElementById(x);}
+/* ===== СИРОПЫ ===== */
+const state = SYRUPS.map(n=>({name:n, qty:0}));
+const listEl = document.getElementById('list');
+listEl.innerHTML = '<div class="item"><span class="name">Список загрузился…</span></div>';
+state.forEach((s,i)=>{
+  const row=document.createElement('div'); row.className='item';
+  const nm=document.createElement('span'); nm.className='name'; nm.textContent=s.name;
+  const cnt=document.createElement('div'); cnt.className='cnt';
+  const minus=document.createElement('button'); minus.textContent='−'; minus.setAttribute('aria-label','убрать');
+  const q=document.createElement('span'); q.className='qty zero'; q.textContent='0';
+  const plus=document.createElement('button'); plus.textContent='+'; plus.setAttribute('aria-label','добавить');
+  minus.onclick=()=>{ if(s.qty>0){s.qty--; upd();}};
+  plus.onclick =()=>{ s.qty++; upd();};
+  cnt.append(minus,q,plus); row.append(nm,cnt); listEl.append(row);
+  s._q=q;
+});
+function upd(){
+  state.forEach(s=>{ s._q.textContent=s.qty; s._q.className = s.qty? 'qty':'qty zero'; });
+  document.getElementById('cntTotal').textContent = state.reduce((a,b)=>a+b.qty,0)+' шт';
+}
+upd();
 
-function resolveObject(){
-  var q=(new URLSearchParams(location.search).get("id")||"").trim().toUpperCase();
-  for(var i=0;i<REGISTRY.length;i++){if(REGISTRY[i].id===q){OBJ=REGISTRY[i];break;}}
-  if(OBJ){
-    byId("objName").textContent=OBJ.name;
-    byId("objAddr").textContent=OBJ.addr;
-    byId("objId").textContent="ID: "+OBJ.id;
-  }else{
-    byId("warnBox").style.display="block";
-    byId("objId").textContent=q?("ID наклейки: "+q+" — не найден в реестре, выберите объект вручную"):"";
-    var s=byId("manualPick");
-    s.innerHTML='<option value="">— выберите объект —</option>';
-    for(var j=0;j<REGISTRY.length;j++){var o=document.createElement("option");o.value=REGISTRY[j].id;o.textContent=REGISTRY[j].name+" ("+REGISTRY[j].id+")";s.appendChild(o);}
-    s.onchange=function(){OBJ=REGISTRY.filter(function(r){return r.id===s.value;})[0]||null;
-      if(OBJ){byId("objName").textContent=OBJ.name;byId("objAddr").textContent=OBJ.addr;byId("objId").textContent="ID: "+OBJ.id;byId("warnBox").style.display="none";}}
+/* ===== РЕМОНТ ===== */
+let urgency='Планово';
+const u1=document.getElementById('u1'), u2=document.getElementById('u2');
+u1.onclick=()=>{urgency='Срочно'; u1.className='on1'; u2.className='';};
+u2.onclick=()=>{urgency='Планово'; u2.className='on2'; u1.className='';};
+
+/* ===== ОТПРАВКА ===== */
+function nowStr(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0');
+  return p(d.getHours())+':'+p(d.getMinutes())+', '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
+}
+function st(el, cls, text){ el.className='status '+cls; el.textContent=text; }
+
+async function pushStore(rec){
+  let arr=[];
+  const res=await fetch(STORE);
+  const txt=await res.text();
+  if(txt && txt.trim()) arr=JSON.parse(txt);
+  arr.push(rec);
+  const put=await fetch(STORE, {method:'PUT', body:JSON.stringify(arr)});
+  if(!put.ok) throw new Error('склад ответил '+put.status);
+  return arr.length;
+}
+
+async function pushNtfy(title, message){
+  const r=await fetch('https://ntfy.sh/', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({topic: NTFY_TOPIC, title: title, message: message,
+      priority:'high', tags:['rotating_light','syrup'], click: location.href})});
+  if(!r.ok) throw new Error('ntfy ответил '+r.status);
+}
+
+function waText(rec){
+  let t = '\u{1F3EA} DAHO \u00B7 ЗАЯВКА\n\u{1F4CD} '+OBJECT+'\n\u{1F516} объект '+OBJECT_ID+'\n';
+  t += '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n';
+  if(rec.type==='заказ'){
+    t += 'Состав заявка:\n';
+    rec.items.forEach((it,i)=>{ t += (i+1)+'. '+it.name+' — '+it.qty+'\n'; });
+  } else {
+    t += 'Ремонт: '+rec.repair.equipment+'\n';
+    t += 'Срочность: '+rec.repair.urgency+'\n';
+    if(rec.repair.problem) t += 'Проблема: '+rec.repair.problem+'\n';
+  }
+  t += '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n';
+  t += '\u{1F550} '+nowStr();
+  return t;
+}
+
+async function send(rec, btn, stEl){
+  btn.disabled=true;
+  const orig=btn.textContent;
+  btn.innerHTML='<span class="spin"></span>Отправляю…';
+  const storeOk=[], notes=[];
+  try{
+    await pushStore(rec); storeOk.push('в программу «Сиропы 4»');
+  }catch(e){ notes.push('в программу не попала ('+e.message+')'); }
+  try{
+    await pushNtfy(
+      (rec.type==='заказ' ? '🔔 Новая заявка — '+OBJECT : '🛠 Ремонт: '+OBJECT),
+      (rec.type==='заказ'
+        ? rec.items.map(it=>it.name+' × '+it.qty).join('\n')
+        : rec.repair.equipment+' · '+rec.repair.urgency + (rec.repair.problem? '\n'+rec.repair.problem : ''))
+    );
+    storeOk.push('уведомление на ваш телефон');
+  }catch(e){ notes.push('push-уведомление не ушло'); }
+  const ok = storeOk.length>0;
+  st(stEl, ok?'ok':'warn',
+    ok ? '✅ Доставлено: '+storeOk.join(' · ') + (notes.length? '\n⚠️ '+notes.join('; ') : '')
+       : '⚠️ Не удалось отправить ('+notes.join('; ')+'). Попробуйте ещё раз.');
+  btn.disabled=false; btn.textContent=orig;
+  if(ok){
+    if(CALLMEBOT_KEY){
+      try{
+        await fetch('https://api.callmebot.com/whatsapp.php?phone='+WA_PHONE+'&text='+encodeURIComponent(waText(rec))+'&apikey='+encodeURIComponent(CALLMEBOT_KEY));
+      }catch(e){}
+    } else {
+      window.location.href='https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(waText(rec));
+    }
   }
 }
 
-function buildSyrups(){
-  var h="";
-  for(var i=0;i<SYRUPS.length;i++){
-    counts[i]=0;
-    h+='<div class="item"><div style="flex:1"><div class="iname">'+SYRUPS[i].n+'</div><div class="iprice">'+fmt(SYRUPS[i].p)+' за шт</div></div>'
-     +'<div class="cnt"><button class="btn-c" data-i="'+i+'" data-d="-1">−</button><div class="num" id="n'+i+'">0</div><button class="btn-c" data-i="'+i+'" data-d="1">+</button></div></div>';
-  }
-  byId("panelS").innerHTML=h;
-  var bs=document.querySelectorAll(".btn-c");
-  for(var k=0;k<bs.length;k++){bs[k].onclick=function(){var i=+this.dataset.i,d=+this.dataset.d;counts[i]=Math.max(0,counts[i]+d);byId("n"+i).textContent=counts[i];updateBar();};}
-}
-
-function updateBar(){
-  if(tab==="s"){
-    var q=0,t=0;for(var i in counts){q+=counts[i];t+=counts[i]*SYRUPS[i].p;}
-    byId("sumLine").innerHTML=q?("Выбрано: <b>"+q+" шт</b> · Итого: <b>"+fmt(t)+"</b>"):"Выберите позиции";
-    byId("sendBtn").textContent="Отправить заказ";
-    byId("sendBtn").disabled=(q===0||!OBJ);
-  }else{
-    byId("sumLine").innerHTML="Заявка на ремонт — "+(OBJ?OBJ.name:"объект не выбран");
-    byId("sendBtn").textContent="Отправить заявку на ремонт";
-    byId("sendBtn").disabled=!OBJ;
-  }
-}
-
-byId("tabS").onclick=function(){tab="s";this.classList.add("on");byId("tabR").classList.remove("on");byId("panelS").style.display="block";byId("panelR").style.display="none";updateBar();};
-byId("tabR").onclick=function(){tab="r";this.classList.add("on");byId("tabS").classList.remove("on");byId("panelR").style.display="block";byId("panelS").style.display="none";updateBar();};
-byId("uS").onclick=function(){urgency="s";this.classList.add("on");byId("uP").classList.remove("on");};
-byId("uP").onclick=function(){urgency="p";this.classList.add("on");byId("uS").classList.remove("on");};
-
-function nowStr(){var d=new Date();function p(x){return (x<10?"0":"")+x;}return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+", "+p(d.getHours())+":"+p(d.getMinutes());}
-
-async function loadDb(){
-  try{var r=await fetch(DB_URL,{cache:"no-store"});if(!r.ok)return null;var t=(await r.text()).trim();if(!t)return [];var j=JSON.parse(t);return Array.isArray(j)?j:null;}catch(e){return null;}
-}
-async function saveDb(arr){try{var r=await fetch(DB_URL,{method:"POST",body:JSON.stringify(arr)});return !!r.ok;}catch(e){return false;}}
-async function sendNtfy(text){try{await fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",body:text});}catch(e){}}
-function sendCMB(text){if(!CALLMEBOT_KEY)return;try{var u="https://api.callmebot.com/whatsapp.php?phone="+WA_PHONE+"&apikey="+encodeURIComponent(CALLMEBOT_KEY)+"&text="+encodeURIComponent(text);fetch(u);}catch(e){}}
-
-byId("sendBtn").onclick=async function(){
-  if(!OBJ)return;
-  var rec,type,text,lines;
-  if(tab==="s"){
-    var items=[],t=0;
-    for(var i=0;i<SYRUPS.length;i++){if(counts[i]>0){items.push({n:SYRUPS[i].n,q:counts[i],p:SYRUPS[i].p});t+=counts[i]*SYRUPS[i].p;}}
-    if(!items.length)return;
-    type="order";
-    lines=items.map(function(x,ix){return (ix+1)+". "+x.n+" — "+x.q+" шт \u00D7 "+fmt(x.p)+" = "+fmt(x.q*x.p);});
-    text="\uD83C\uDFEA DAHO \u00B7 ЗАЯВКА\n\uD83D\uDCCD "+OBJ.name+"\n\uD83D\uDD17 "+OBJ.id+"\n\n"+lines.join("\n")+"\n\n\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\n\u0418\u0422\u041E\u0413\u041E: "+fmt(t)+"\n\uD83D\uDD50 "+nowStr();
-    rec={type:"order",time:nowStr(),objId:OBJ.id,objName:OBJ.name,objAddr:OBJ.addr,items:items,total:t,status:"новая"};
-  }else{
-    type="repair";
-    var eq=byId("rEquip").value,dsc=byId("rDesc").value.trim()||"—",urg=urgency==="s"?"Срочно":"Планово";
-    text="\uD83C\uDFEA DAHO \u00B7 ЗАЯВКА НА РЕМОНТ\n\uD83D\uDCCD "+OBJ.name+"\n\uD83D\uDD17 "+OBJ.id+"\n\n\uD83D\uDD27 Оборудование: "+eq+"\n"+(urgency==="s"?"\uD83D\uDEA8 Срочно":"\uD83D\uDDD3 Планово")+"\n\uD83D\uDCDD "+dsc+"\n\n\uD83D\uDD50 "+nowStr();
-    rec={type:"repair",time:nowStr(),objId:OBJ.id,objName:OBJ.name,objAddr:OBJ.addr,equip:eq,urgency:urg,desc:dsc,status:"новая"};
-  }
-  var btn=byId("sendBtn");btn.disabled=true;btn.textContent="Отправляю…";
-  var st=byId("status");
-  var db=await loadDb();
-  var inApp=false;
-  if(db!==null){db.push(rec);inApp=await saveDb(db);}
-  await sendNtfy(text);
-  sendCMB(text);
-  st.className=inApp?"ok":"bad";
-  st.innerHTML=inApp
-    ?"\u2705 Заявка доставлена в программу «Сиропы 4» и в WhatsApp."
-    :"\u26A0\uFE0F В программу не попала (склад не ответил) — откроется WhatsApp, заявка дойдёт через него. Покажите этот экран мастеру при необходимости.";
-  btn.disabled=false;btn.textContent=tab==="s"?"Отправить заказ":"Отправить заявку на ремонт";
-  if(inApp&&tab==="s"){for(var k in counts){counts[k]=0;byId("n"+k).textContent="0";}}
-  if(inApp){byId("rDesc").value="";}
-  var u="https://wa.me/"+WA_PHONE+"?text="+encodeURIComponent(text);
-  setTimeout(function(){window.location.href=u;},400);
+document.getElementById('btnS').onclick=()=>{
+  const items=state.filter(s=>s.qty>0).map(s=>({name:s.name, qty:s.qty}));
+  if(!items.length){ st(document.getElementById('stS'),'warn','Выберите хотя бы один сироп.'); return; }
+  send({type:'заказ', items:items, time:nowStr(), ts:Date.now()},
+       document.getElementById('btnS'), document.getElementById('stS'));
+};
+document.getElementById('btnR').onclick=()=>{
+  const eq=document.getElementById('eq').value;
+  const pr=document.getElementById('prob').value.trim();
+  send({type:'ремонт', repair:{equipment:eq, urgency:urgency, problem:pr}, time:nowStr(), ts:Date.now()},
+       document.getElementById('btnR'), document.getElementById('stR'));
 };
 
-resolveObject();
-buildSyrups();
-updateBar();
+/* плавное появление карточек при прокрутке */
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 </script>
 </body>
 </html>
