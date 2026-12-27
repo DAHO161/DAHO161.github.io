@@ -1,184 +1,171 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>DAHO · Сервис</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAHO · Заявка на сиропы</title>
 <style>
-  *{box-sizing:border-box;margin:0}
-  html,body{height:100%}
-  body{background:#16283C;color:#fff;font-family:"PT Sans",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px}
-  .card{width:min(94vw,430px);background:#1E3252;border-radius:20px;padding:26px 22px;box-shadow:0 14px 44px rgba(0,0,0,.5);text-align:center;max-height:92vh;overflow-y:auto}
-  .logo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;background:#F07818;color:#fff;font-weight:700;font-size:20px;letter-spacing:1px;margin-bottom:12px}
-  h1{font-size:27px;margin-bottom:8px}
-  .robj{color:#B9C7D8;font-size:17px;margin-bottom:18px;line-height:1.5}
-  .robj b{color:#fff}
-  .idpill{display:inline-block;font-size:12px;font-weight:700;color:#FFB067;border:1px solid rgba(255,176,103,.4);border-radius:999px;padding:2px 10px;margin-top:6px}
-  .bigbtn{background:#F07818;color:#fff;border:none;font-size:22px;font-weight:700;font-family:inherit;padding:20px 30px;border-radius:16px;cursor:pointer;transition:transform .12s,box-shadow .12s;width:100%}
-  .bigbtn:active{transform:scale(.97)}
-  .bigbtn:disabled{opacity:.55}
-  .bigbtn.blue{background:#2AA0E0}
-  .status{margin-top:16px;font-size:18px;color:#CBD7E4;min-height:44px;line-height:1.5}
-  .bigok{margin-top:18px;font-size:26px;font-weight:700;color:#7BE0AE;line-height:1.4}
-  .status.ok{color:#7BE0AE}
-  .status.err{color:#FF9D9D}
-  .foot{margin-top:18px;color:#5E7391;font-size:12px}
-  .item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16283C;border-radius:12px;padding:9px 12px;margin-top:8px;text-align:left}
-  .item-name{font-size:17px;font-weight:700;line-height:1.3;flex:1}
-  .qty-box{display:flex;align-items:center;gap:6px;flex-shrink:0}
-  .qty-btn{width:52px;height:52px;border:none;border-radius:12px;background:#2A4063;color:#fff;font-size:28px;font-weight:700;cursor:pointer;font-family:inherit}
-  .qty-btn:active{transform:scale(.94)}
-  .qty-input{width:64px;height:52px;text-align:center;border:none;border-radius:12px;background:#0F1E33;color:#fff;font-size:24px;font-weight:700}
-  .back{background:none;border:none;color:#7E93B4;font-size:15px;margin-top:14px;cursor:pointer;font-family:inherit;padding:8px 10px}
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(160deg, #0e1e3a 0%, #142c54 55%, #1a3a6b 100%);
+    min-height: 100vh; color:#fff; padding:16px 14px 40px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .header { text-align:center; padding: 18px 0 6px; }
+  .logo {
+    display:inline-block; background:#2ea8ff; color:#fff; font-weight:800;
+    letter-spacing:3px; padding:10px 26px; border-radius:14px; font-size:22px;
+    box-shadow:0 6px 18px rgba(46,168,255,.35);
+  }
+  .sub { color:#9fb6d8; font-size:13px; margin-top:10px; }
+  .card {
+    background: rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:16px; padding:16px; margin-top:14px;
+  }
+  .obj { display:flex; align-items:center; gap:12px; }
+  .obj .ico { font-size:30px; }
+  .obj .t1 { font-size:19px; font-weight:800; }
+  .obj .t2 { color:#9fb6d8; font-size:13px; margin-top:2px; }
+  .sec { text-align:center; color:#cfe0f5; font-size:14px; font-weight:600;
+         letter-spacing:.5px; margin:22px 0 12px; }
+  .row {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background: rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:14px; padding:12px 12px; margin-bottom:10px;
+  }
+  .row .name { font-size:15px; font-weight:700; flex:1; line-height:1.25; }
+  .ctrl { display:flex; align-items:center; gap:8px; }
+  .btn {
+    width:46px; height:46px; border:none; border-radius:12px; font-size:24px;
+    font-weight:800; color:#fff; background: rgba(120,170,235,.22);
+    cursor:pointer; transition:transform .08s, background .15s;
+  }
+  .btn:active { transform:scale(.92); background: rgba(120,170,235,.4); }
+  .val {
+    min-width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+    background:#0c1930; border-radius:12px; font-size:20px; font-weight:800;
+  }
+  .total { text-align:center; color:#cfe0f5; font-size:14px; margin:14px 0 4px; }
+  .total b { color:#fff; font-size:16px; }
+  .status { text-align:center; min-height:26px; margin-top:12px; font-size:15px; line-height:1.4; }
+  .status.err { color:#ff9d9d; font-weight:600; }
+  .status.ok  { color:#8ef0b2; font-weight:600; }
+  .send {
+    display:block; width:100%; margin-top:14px; border:none; cursor:pointer;
+    background: linear-gradient(135deg,#2ea8ff,#1f8fe6);
+    color:#fff; font-size:19px; font-weight:800; padding:18px; border-radius:16px;
+    box-shadow:0 8px 22px rgba(46,168,255,.35); transition:transform .08s;
+  }
+  .send:active { transform:scale(.98); }
+  .hint { text-align:center; color:#8ea9cd; font-size:12.5px; margin-top:12px; line-height:1.5; }
+  .footer { text-align:center; color:#7b93b5; font-size:12px; margin-top:26px; }
+  .footer b { color:#2ea8ff; }
+  .copied { display:none; text-align:center; background:rgba(46,168,255,.15);
+            border:1px solid rgba(46,168,255,.4); color:#cfe8ff;
+            padding:10px; border-radius:12px; margin-top:12px; font-size:13.5px; }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="logo">D</div>
-  <div id="view-menu">
-    <h1>Сервис DAHO</h1>
-    <div class="robj" id="mObj"></div>
-    <button class="bigbtn" id="goRepair">🔧 Заявка на ремонт</button>
-    <button class="bigbtn blue" id="goOrder" style="margin-top:10px">🛒 Заказ сиропов</button>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">DAHO</div>
+    <div class="sub">сервис по QR-наклейке</div>
   </div>
-  <div id="view-repair" style="display:none">
-    <h1>Сообщить о неисправности</h1>
-    <div class="robj" id="rObj"></div>
-    <button class="bigbtn" id="sendBtn">📤 Отправить заявку</button>
-    <div class="status" id="rStatus"></div>
-    <button class="back" id="backR">← Назад</button>
+
+  <div class="card">
+    <div class="obj">
+      <div class="ico">🏪</div>
+      <div>
+        <div class="t1">KFC</div>
+        <div class="t2">Лорсанова 1</div>
+      </div>
+    </div>
   </div>
-  <div id="view-order" style="display:none">
-    <h1>Заказ сиропов</h1>
-    <div class="robj" id="oObj"></div>
-    <div id="orderItems"></div>
-    <div class="status" id="oStatus"></div>
-    <button class="bigbtn blue" id="sendOrderBtn" style="margin-top:14px">📤 Отправить заказ</button>
-    <button class="back" id="backO">← Назад</button>
-  </div>
-  <div class="foot">DAHO · сервис по QR-наклейке</div>
+
+  <div class="sec">ВЫБЕРИТЕ СИРОПЫ И КОЛИЧЕСТВО</div>
+  <div id="list"></div>
+
+  <div class="total">Итого бутылей: <b id="total">0</b></div>
+
+  <div class="status" id="status"></div>
+
+  <button class="send" onclick="sendOrder()">🧾 Отправить заказ</button>
+
+  <div class="copied" id="copied">Текст заказа скопирован. Откройте WhatsApp и вставьте его в чат.</div>
+
+  <div class="hint">После нажатия откроется WhatsApp с готовым заказом —<br>останется нажать зелёную кнопку отправки ✈️</div>
+
+  <div class="footer">DAHO · сервис по QR-наклейке</div>
 </div>
+
 <script>
-(function(){
-  var REG=[{"id":"DH-0001","name":"KFC","client":"Лорсанова 1"},{"id":"DH-0002","name":"KFC2","client":"восточная 2"},{"id":"DH-0003","name":"KFC","client":"Лорсанова 1"}];
-  var BIN='01a2b462-0e81-7b52-8537-616a32c0ba76';
-  var TOKEN='';
-  var CHAT='';
-  var WA='';
-  var WAK='';
-  var PRODS=["Сироп Кола 10л.","Сироп Пепси 10л.","Сироп Миринда 10л.","Сироп Севен-Ап 10л.","Сироп Мохито 10л.","Сироп Гранат 10л.","Сироп Кола Зеро без сах. 10л.","Сироп Энергетик 10л.","Сироп Чай Чёрный Липтон Персик 10л."];
-  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-  function view(n){
-    document.getElementById('view-menu').style.display=(n==='menu')?'block':'none';
-    document.getElementById('view-repair').style.display=(n==='repair')?'block':'none';
-    document.getElementById('view-order').style.display=(n==='order')?'block':'none';
-  }
-  var params=new URLSearchParams(location.search);
-  var id=(params.get('id')||'').trim();
-  var obj=null;
-  for(var i=0;i<REG.length;i++){ if(String(REG[i].id||'')===id){ obj=REG[i]; break; } }
-  var objHtml = obj
-    ? '<b>'+esc(obj.name)+'</b><br>'+esc(obj.client||'Клиент не указан')+'<br><span class="idpill">ID '+esc(id)+'</span>'
-    : 'Объект не найден: ID «'+esc(id)+'» нет в реестре страницы. Файл нужно пересобрать в генераторе «QR-Заявки DAHO» и разместить заново.';
-  document.getElementById('mObj').innerHTML=objHtml;
-  document.getElementById('rObj').innerHTML=objHtml;
-  document.getElementById('oObj').innerHTML=objHtml;
-  var orders={};
-  var box=document.getElementById('orderItems');
-  PRODS.forEach(function(n){
-    var row=document.createElement('div'); row.className='item-row';
-    var nm=document.createElement('div'); nm.className='item-name'; nm.textContent=n;
-    var qb=document.createElement('div'); qb.className='qty-box';
-    var minus=document.createElement('button'); minus.className='qty-btn'; minus.type='button'; minus.textContent='−';
-    var inp=document.createElement('input'); inp.className='qty-input'; inp.type='number'; inp.inputMode='numeric'; inp.min='0'; inp.max='999'; inp.value='0';
-    var plus=document.createElement('button'); plus.className='qty-btn'; plus.type='button'; plus.textContent='+';
-    function set(v){ v=Math.max(0,Math.min(999,Math.round(v)||0)); orders[n]=v; inp.value=v; }
-    minus.addEventListener('click',function(){ set((orders[n]||0)-1); });
-    plus.addEventListener('click',function(){ set((orders[n]||0)+1); });
-    inp.addEventListener('input',function(){ set(+inp.value||0); });
-    qb.appendChild(minus); qb.appendChild(inp); qb.appendChild(plus);
-    row.appendChild(nm); row.appendChild(qb); box.appendChild(row);
+const ITEMS = [
+  "Сироп Кола 10л.",
+  "Сироп Пепси 10л.",
+  "Сироп Миринда 10л.",
+  "Сироп Севен-Ап 10л.",
+  "Сироп Мохито 10л.",
+  "Сироп Гранат 10л.",
+  "Сироп Кола Зеро без сах. 10л.",
+  "Сироп Энергетик 10л.",
+  "Сироп Чай Чёрный Липтон Персик 10л."
+];
+const OBJECT = "KFC (Лорсанова 1)";
+const PHONE  = "79637055581"; // номер WhatsApp получателя заказов
+
+const counts = ITEMS.map(() => 0);
+const list = document.getElementById('list');
+
+ITEMS.forEach((name, i) => {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML =
+    '<div class="name">' + name + '</div>' +
+    '<div class="ctrl">' +
+      '<button class="btn" onclick="ch(' + i + ',-1)">−</button>' +
+      '<div class="val" id="v' + i + '">0</div>' +
+      '<button class="btn" onclick="ch(' + i + ',1)">+</button>' +
+    '</div>';
+  list.appendChild(row);
+});
+
+function ch(i, d) {
+  counts[i] = Math.max(0, counts[i] + d);
+  document.getElementById('v' + i).textContent = counts[i];
+  const t = counts.reduce((a, b) => a + b, 0);
+  document.getElementById('total').textContent = t;
+  const st = document.getElementById('status');
+  st.textContent = ''; st.className = 'status';
+}
+
+function buildText() {
+  const lines = ['🏪 DAHO · заявка', '📍 ' + OBJECT, ''];
+  let n = 0;
+  ITEMS.forEach((name, i) => {
+    if (counts[i] > 0) { lines.push('• ' + name + ' — ' + counts[i]); n += counts[i]; }
   });
-  document.getElementById('goRepair').addEventListener('click',function(){ view('repair'); });
-  document.getElementById('goOrder').addEventListener('click',function(){ view('order'); });
-  document.getElementById('backR').addEventListener('click',function(){ view('menu'); });
-  document.getElementById('backO').addEventListener('click',function(){ view('menu'); });
-  function pushBin(z){
-    if(!BIN) return Promise.reject(new Error('queue-off'));
-    var url='https://jsonblob.com/api/jsonBlob/'+BIN;
-    return fetch(url,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(cur){
-      if(!Array.isArray(cur)) cur=[];
-      cur.push(z); if(cur.length>200) cur.splice(0,cur.length-200);
-      return fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cur)});
-    }).then(function(r){ if(!r.ok) throw new Error('queue '+r.status); });
+  const d = new Date();
+  const pad = x => String(x).padStart(2, '0');
+  lines.push('', '🕐 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear());
+  return { text: lines.join('\n'), n: n };
+}
+
+function sendOrder() {
+  const st = document.getElementById('status');
+  const { text, n } = buildText();
+  if (n === 0) {
+    st.textContent = 'Выберите хотя бы один сироп — кнопки «+» справа.';
+    st.className = 'status err';
+    return;
   }
-  function sendTg(text){
-    if(!TOKEN||!CHAT) return Promise.reject(new Error('tg-off'));
-    return fetch('https://api.telegram.org/bot'+TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CHAT,text:text,parse_mode:'HTML',disable_web_page_preview:true})}).then(function(r){ if(!r.ok) throw new Error('telegram '+r.status); });
-  }
-  function sendWa(text){
-    if(!WA||!WAK) return Promise.reject(new Error('wa-off'));
-    return fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA)+'&apikey='+encodeURIComponent(WAK)+'&text='+encodeURIComponent(text)).then(function(r){ if(!r.ok) throw new Error('whatsapp '+r.status); });
-  }
-  function bestGPS(cb){
-    if(!navigator.geolocation){ cb(null); return; }
-    var fin=false;
-    navigator.geolocation.getCurrentPosition(function(p){ if(!fin){ fin=true; cb(p);} },function(){ if(!fin){ fin=true; cb(null);} },{enableHighAccuracy:true,timeout:6000,maximumAge:60000});
-    setTimeout(function(){ if(!fin){ fin=true; cb(null);} },7000);
-  }
-  function done(st,repair){
-    st.className='bigok';
-    st.innerHTML='✅ '+(repair?'Заявка':'Заказ')+' отправлена!'+'<br><span style="font-size:16px;font-weight:400;color:#CBD7E4">Можете закрыть страницу.</span>';
-  }
-  function deliver(st,z,tgText,repair,btn){
-    var jobs=[
-      pushBin(z).then(function(){return true;},function(){return false;}),
-      sendTg(tgText).then(function(){return true;},function(){return false;}),
-      sendWa(tgText.replace(/<[^>]+>/g,'')).then(function(){return true;},function(){return false;})
-    ];
-    Promise.all(jobs).then(function(rs){
-      var okQ=rs[0]===true, okT=rs[1]===true, okW=rs[2]===true;
-      if(!okQ&&!okT&&!okW){
-        st.className='status err';
-        st.textContent=(BIN?'Не удалось отправить: нет интернета. Проверьте связь и нажмите кнопку ещё раз.':'Не удалось отправить: хранилище заявок не подключено.');
-        btn.disabled=false; return;
-      }
-      done(st,repair);
-    });
-  }
-  function doRepair(st,btn){
-    btn.disabled=true;
-    if(!obj){ st.className='status err'; st.textContent='Объект не найден: заявка не может быть отправлена. Покажите эту страницу мастеру.'; btn.disabled=false; return; }
-    st.className='status'; st.textContent='Отправляю заявку…';
-    bestGPS(function(p){
-      var z={ kind:'repair', id:id, obj:obj.name, client:obj.client||'', ts:new Date().toISOString() };
-      if(p){ z.lat=+p.coords.latitude.toFixed(6); z.lng=+p.coords.longitude.toFixed(6); z.acc=Math.round(p.coords.accuracy); }
-      var h=['🧰 <b>НОВАЯ ЗАЯВКА НА РЕМОНТ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
-      if(z.client) h.push('Клиент: '+esc(z.client));
-      if(p){ h.push('📍 <a href="https://yandex.ru/maps/?pt='+z.lng+','+z.lat+'&z=17&l=map">Открыть на карте</a>','Точность: ±'+z.acc+' м'); }
-      h.push('Время: '+new Date(z.ts).toLocaleString('ru-RU'));
-      deliver(st,z,h.join('\n'),true,btn);
-    });
-  }
-  document.getElementById('sendBtn').addEventListener('click',function(){ doRepair(document.getElementById('rStatus'),this); });
-  document.getElementById('sendOrderBtn').addEventListener('click',function(){
-    var items=[], any=false;
-    PRODS.forEach(function(n){ if(orders[n]>0){ items.push({n:n,q:orders[n]}); any=true; } });
-    var st=document.getElementById('oStatus'), btn=this;
-    if(!any){ st.className='status err'; st.textContent='Выберите хотя бы одну позицию и количество.'; return; }
-    if(!obj){ st.className='status err'; st.textContent='Объект не найден: заказ не может быть отправлен. Покажите эту страницу мастеру.'; return; }
-    btn.disabled=true;
-    var z={ kind:'order', id:id, obj:obj.name, client:obj.client||'', items:items, ts:new Date().toISOString() };
-    st.className='status'; st.textContent='Отправляю заказ…';
-    var lines=items.map(function(it){ return '• '+it.n+' — '+it.q+' шт'; }).join('\n');
-    var h=['🛒 <b>НОВЫЙ ЗАКАЗ СИРОПОВ</b>','Объект: <b>'+esc(z.obj)+'</b> ('+esc(id)+')'];
-    if(z.client) h.push('Клиент: '+esc(z.client));
-    h.push(lines,'Время: '+new Date(z.ts).toLocaleString('ru-RU'));
-    deliver(st,z,h.join('\n'),false,btn);
-  });
-  view('menu');
-})();
+  const url = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text);
+  window.open(url, '_blank');
+  st.textContent = 'WhatsApp открыт: осталось нажать отправку ✈️';
+  st.className = 'status ok';
+}
 </script>
 </body>
 </html>
