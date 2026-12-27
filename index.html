@@ -97,12 +97,12 @@
     <div class="sub">Заявка · сиропы и ремонт оборудования</div>
   </div>
 
-  <div class="card" id="objCard">
+  <div class="card">
     <div class="obj">
       <div class="ico">🏪</div>
       <div>
-        <div class="t1" id="objName">Определяем объект…</div>
-        <div class="t2" id="objSub"></div>
+        <div class="t1" id="objName">Объект</div>
+        <div class="t2" id="objSub">объект</div>
       </div>
     </div>
   </div>
@@ -149,60 +149,80 @@
     <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
   </div>
 
-  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.15</div>
+
+  <div id="orderPanel" style="display:none;">
+    <div class="card" style="border-color:rgba(46,168,255,.35);">
+      <div style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#8fb8ff;">📦 СТАТУС ЗАКАЗА</div>
+      <div id="opStatus" style="font-size:17px;font-weight:800;margin-top:8px;">…</div>
+      <div id="opItems" style="font-size:13px;color:#9fb6d8;margin-top:6px;line-height:1.5;"></div>
+      <div id="opNote" style="font-size:12px;color:#8fb8ff;margin-top:6px;"></div>
+      <div id="opBtns" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <button id="opEdit" style="flex:1;min-width:100px;padding:11px 8px;border:none;border-radius:12px;font-size:13px;font-weight:800;background:#1a56db;color:#fff;cursor:pointer;">✏️ Изменить</button>
+        <button id="opAdd" style="flex:1;min-width:100px;padding:11px 8px;border:none;border-radius:12px;font-size:13px;font-weight:800;background:#0e9f6e;color:#fff;cursor:pointer;">➕ Пополнить</button>
+        <button id="opCancel" style="flex:1;min-width:100px;padding:11px 8px;border:none;border-radius:12px;font-size:13px;font-weight:800;background:rgba(224,36,36,.16);color:#ff8a8a;border:1px solid rgba(224,36,36,.5);cursor:pointer;">❌ Отменить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.16</div>
 </div>
 
 <script>
 const API   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
-const REGISTRY = [
-  {id:"DH-0001", name:"KFC (Лорсанова 1)",              client:"KFC (Лорсанова 1)"},
-  {id:"DH-0004", name:"Солбургер",                       client:"Солбургер"},
-  {id:"DH-0005", name:"MyFood",                          client:"MyFood"},
-  {id:"DH-0006", name:"Мак Хаус Берёзка",                client:"Мак Хаус Берёзка"},
-  {id:"DH-0007", name:"Очаг беркат ресторан",            client:"Очаг беркат ресторан"},
-  {id:"DH-0008", name:"Стрит Фуд Урус-Мартан",           client:"Стрит Фуд Урус-Мартан"},
-  {id:"DH-0009", name:"Фаст Фуд Турбина",                client:"Фаст Фуд Турбина"},
-  {id:"DH-0010", name:"Беркат Очаг Шаурма Экспресс",     client:"Беркат Очаг Шаурма Экспресс"},
-  {id:"DH-0011", name:"ТЦ Рояна",                        client:"ТЦ Рояна"},
-  {id:"DH-0012", name:"Крепость",                        client:"Крепость"},
-  {id:"DH-0013", name:"Мак Хаус Автотрест",              client:"Мак Хаус Автотрест"},
-  {id:"DH-0014", name:"ГрозТек Черноречье Шаурма",       client:"ГрозТек Черноречье Шаурма"},
-  {id:"DH-0015", name:"ГрозТек Аргун Шаурма",            client:"ГрозТек Аргун Шаурма"},
-  {id:"DH-0016", name:"ГрозТек Шаурма Петропавловское",  client:"ГрозТек Шаурма Петропавловское"},
-  {id:"DH-0017", name:"Илис Доставка. Н.Назарбаева 113 к1", client:"Илис Доставка. Н.Назарбаева 113 к1"},
-  {id:"DH-0018", name:"Щедрин Бургер Червленная",        client:"Щедрин Бургер Червленная"},
-  {id:"DH-0019", name:"Щедрин Бургер - Ново Щедрин",     client:"Щедрин Бургер - Ново Щедрин"},
-  {id:"DH-0020", name:"Щедрин Бургер Каргалинская",      client:"Щедрин Бургер Каргалинская"},
-  {id:"DH-0021", name:"Шаурма очаг беркат",              client:"Шаурма очаг беркат"},
-  {id:"DH-0022", name:"БФС фастфуд",                     client:"БФС фастфуд"},
-  {id:"DH-0023", name:"Кей Бар М-Район Дьякова 11",      client:"Кей Бар М-Район Дьякова 11"},
-  {id:"DH-0024", name:"СФС Сунжа САМОВЫВОЗ",             client:"СФС Сунжа САМОВЫВОЗ"},
-  {id:"DH-0025", name:"Фуд трак Бислан",                 client:"Фуд трак Бислан"},
-  {id:"DH-0026", name:"Б-Бай Микрорайон",                client:"Б-Бай Микрорайон"}
-];
 
-/* ============ ОПРЕДЕЛЕНИЕ ОБЪЕКТА ПО QR-КОДУ ============
-   Наклейка QR-кода содержит ссылку вида:
-   https://daho161.github.io/?id=DH-0018
-   Страница читает id из адреса и сама находит объект в реестре.
-   Списка клиентов на экране нет — только найденный по QR объект. */
-let OBJECT_ID = null;
-let OBJECT    = null;
+/* ==== ДОСТУП ПО QR-НАКЛЕЙКЕ: ссылка вида ?id=DH-XXXX&k=КЛЮЧ ==== */
+const REGISTRY = {
+  'DH-0001':{k:'X88WCS', n:'KFC (Лорсанова 1)'},
+  'DH-0002':{k:'5KMGC3', n:''},
+  'DH-0003':{k:'HUMW46', n:''},
+  'DH-0004':{k:'HS2XYG', n:''},
+  'DH-0005':{k:'WSXD6L', n:''},
+  'DH-0006':{k:'4RZ38Z', n:''},
+  'DH-0007':{k:'6JEG3Z', n:''},
+  'DH-0008':{k:'7WRKX4', n:''},
+  'DH-0009':{k:'3K55KB', n:''},
+  'DH-0010':{k:'XCL79K', n:''},
+  'DH-0011':{k:'TCKPSS', n:''},
+  'DH-0012':{k:'C2NXZY', n:''},
+  'DH-0013':{k:'XDH9Z8', n:''},
+  'DH-0014':{k:'HNDUP8', n:''},
+  'DH-0015':{k:'TF2GP5', n:''},
+  'DH-0016':{k:'HTTJBE', n:''},
+  'DH-0017':{k:'365XSA', n:''},
+  'DH-0018':{k:'AU2VC8', n:''},
+  'DH-0019':{k:'FT2WUK', n:''},
+  'DH-0020':{k:'CSNZCW', n:''},
+  'DH-0021':{k:'3MW4WP', n:''},
+  'DH-0022':{k:'UT4RA3', n:''},
+  'DH-0023':{k:'4XHKXJ', n:''},
+  'DH-0024':{k:'KGJU67', n:''},
+  'DH-0025':{k:'WDA5JH', n:''},
+  'DH-0026':{k:'Z5DJ3G', n:''}
+};
 
-function detectObject() {
-  const p = new URLSearchParams(location.search);
-  let raw = (p.get('id') || '').trim().toUpperCase();
-  // если в QR записана целая ссылка, а не отдельный id — вытащим id из неё
-  if (raw && !raw.startsWith('DH-')) {
-    const m = raw.match(/ID=(DH-\d{4})/i);
-    if (m) raw = m[1].toUpperCase();
+(function accessGate(){
+  const q   = new URLSearchParams(location.search);
+  const qid = (q.get('id') || '').trim().toUpperCase();
+  const qk  = (q.get('k')  || '').trim().toUpperCase();
+  const reg = REGISTRY[qid];
+  if (!(reg && qk && qk === reg.k.toUpperCase())) {
+    document.body.innerHTML =
+      '<div class="wrap">' +
+        '<div class="header"><div class="logo">DAHO</div><div class="sub">Заказ сиропов и ремонт оборудования</div></div>' +
+        '<div class="card" style="text-align:center;">' +
+          '<div style="font-size:46px;">🔒</div>' +
+          '<div style="font-size:20px;font-weight:800;margin-top:8px;">Нет доступа</div>' +
+          '<div style="color:#9fb6d8;font-size:14px;margin-top:8px;line-height:1.6;">Страница открывается только по QR-наклейке объекта.<br>Отсканируйте наклейку ещё раз — и заявка уйдёт на склад DAHO.</div>' +
+        '</div>' +
+      '</div>';
+    throw new Error('access denied');
   }
-  if (!raw) return null;
-  return REGISTRY.find(r => r.id === raw) || null;
-}
+})();
 
-const REC = detectObject();
-if (REC) { OBJECT_ID = REC.id; OBJECT = REC.name; }
+let OBJECT_ID = (new URLSearchParams(location.search).get('id') || '').trim().toUpperCase();
+let OBJECT    = REGISTRY[OBJECT_ID].n || ('Объект ' + OBJECT_ID);
+document.getElementById('objName').textContent = OBJECT;
+document.getElementById('objSub').textContent  = 'объект ' + OBJECT_ID;
 const PHONE     = '79637055581';
 const CALLMEBOT_KEY = ''; // ключ CallMeBot (если пусто — открывается WhatsApp)
 
@@ -217,24 +237,6 @@ const ITEMS = [
   "Сироп Энергетик 10л.",
   "Сироп Чай Чёрный Липтон Персик 10л."
 ];
-
-/* Показ объекта на экране */
-(function renderObject(){
-  const card = document.getElementById('objCard');
-  if (REC) {
-    document.getElementById('objName').textContent = REC.name;
-    document.getElementById('objSub').textContent = 'Определён по QR-коду наклейки · ' + REC.id;
-  } else {
-    const p = new URLSearchParams(location.search);
-    const raw = (p.get('id') || '').trim().toUpperCase();
-    card.style.border = '1px solid rgba(255,90,90,.55)';
-    card.style.background = 'rgba(255,90,90,.12)';
-    document.getElementById('objName').textContent = 'Объект не распознан';
-    document.getElementById('objSub').textContent = raw
-      ? 'Наклейка «' + raw + '» не найдена в реестре — отправка заблокирована. Сообщите на склад.'
-      : 'Отсканируйте QR-код на наклейке объекта';
-  }
-})();
 
 const counts = ITEMS.map(() => 0);
 const list = document.getElementById('list');
@@ -323,11 +325,6 @@ function blank(title, lines) {
 
 async function sendOrder() {
   const st = document.getElementById('statusS');
-  if (!REC) {
-    st.textContent = 'Объект не определён — отсканируйте QR-код на наклейке.';
-    st.className = 'status err';
-    return;
-  }
   let n = 0;
   const items = [];
   ITEMS.forEach((name, i) => {
@@ -347,11 +344,19 @@ async function sendOrder() {
     obj: OBJECT,
     client: '',
     items: items,
-    done: false
+    done: false,
+    st: 'new'
   };
 
   let delivered = false;
-  try { delivered = await pushEntry(entry); } catch (e) { delivered = false; }
+  if (editingMode && curOrder) {
+    try { delivered = await updateMyOrder(curOrder.ts, items, editingNote()); } catch (e) { delivered = false; }
+  }
+  if (!delivered) {
+    try { delivered = await pushEntry(entry); } catch (e) { delivered = false; }
+  }
+  editingMode = false;
+  refreshOrderPanel();
 
   const lines = ['*Состав заявки:*'];
   items.forEach((it, k) => lines.push((k + 1) + '. ' + it.n + ' — *' + it.q + '*'));
@@ -368,11 +373,6 @@ async function sendOrder() {
 
 async function sendRepair() {
   const st = document.getElementById('statusR');
-  if (!REC) {
-    st.textContent = 'Объект не определён — отсканируйте QR-код на наклейке.';
-    st.className = 'status err';
-    return;
-  }
   const equip = document.getElementById('equip').value;
   const desc  = document.getElementById('desc').value.trim();
   if (!desc) {
@@ -414,6 +414,128 @@ async function sendRepair() {
   }
   notifyWhatsApp(blank('ЗАЯВКА', lines));
 }
+
+/* ==== ОТСЛЕЖИВАНИЕ ЗАКАЗА ==== */
+const ST_LABEL = {
+  new:    ['🆕 Заказ отправлен — обрабатывается', '#2ea8ff'],
+  work:   ['🔧 Заказ взят в работу', '#f0b429'],
+  road:   ['🚚 Машина выехала с заказом', '#f0b429'],
+  done:   ['✅ Заказ доставлен', '#2ecc71'],
+  cancel: ['❌ Заказ отменён', '#ff6b6b']
+};
+
+let editingMode = false;
+let curOrder    = null;
+
+function editingNote() { return 'обновлено клиентом ' + nowStamp(); }
+
+async function findMyOrder() {
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const t = (await r.text()).trim();
+    let a; try { a = JSON.parse(t); } catch (e) { return null; }
+    if (!Array.isArray(a)) return null;
+    const mine = a.filter(e => e && e.kind === 'order' && e.id === OBJECT_ID);
+    if (!mine.length) return null;
+    mine.sort((x, y) => String(y.ts).localeCompare(String(x.ts)));
+    return mine[0];
+  } catch (e) { return null; }
+}
+
+async function updateMyOrder(ts, items, note) {
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (!r.ok) return false;
+    const t = (await r.text()).trim();
+    let a; try { a = JSON.parse(t); } catch (e) { return false; }
+    if (!Array.isArray(a)) return false;
+    const z = a.find(e => e && e.ts === ts && e.kind === 'order');
+    if (!z) return false;
+    z.items = items;
+    z.note  = note;
+    z.st    = z.st || 'new';
+    const w = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(a)
+    });
+    return w.ok;
+  } catch (e) { return false; }
+}
+
+async function refreshOrderPanel() {
+  const panel = document.getElementById('orderPanel');
+  if (!panel) return;
+  const z = await findMyOrder();
+  if (!z) { panel.style.display = 'none'; return; }
+  curOrder = z;
+  const st = ST_LABEL[z.st || 'new'];
+  panel.style.display = 'block';
+  const opSt = document.getElementById('opStatus');
+  opSt.textContent = st[0];
+  opSt.style.color = st[1];
+  document.getElementById('opItems').textContent = (z.items || []).map(it => it.n + ' × ' + it.q).join(', ');
+  document.getElementById('opNote').textContent = z.note ? ('✏️ ' + z.note) : '';
+  const editable = !z.st || z.st === 'new';
+  document.getElementById('opBtns').style.display = editable ? 'flex' : 'none';
+}
+
+function restoreCounts(z) {
+  ITEMS.forEach((name, i) => { counts[i] = 0; document.getElementById('v' + i).textContent = 0; });
+  (z.items || []).forEach(it => {
+    const i = ITEMS.indexOf(it.n);
+    if (i >= 0) { counts[i] = it.q; document.getElementById('v' + i).textContent = it.q; }
+  });
+  document.getElementById('total').textContent = counts.reduce((a, b) => a + b, 0);
+  const st = document.getElementById('statusS');
+  st.textContent = ''; st.className = 'status';
+  showPane('s');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('opEdit').addEventListener('click', () => { if (curOrder) { editingMode = true;  restoreCounts(curOrder); } });
+document.getElementById('opAdd').addEventListener('click', () => { if (curOrder) { editingMode = true;  restoreCounts(curOrder); } });
+
+document.getElementById('opCancel').addEventListener('click', async () => {
+  if (!curOrder) return;
+  if (!confirm('Отменить заказ? Заявка на складе получит пометку «отменена клиентом».')) return;
+  const btn = document.getElementById('opCancel');
+  btn.disabled = true; btn.textContent = 'Отменяю…';
+  let ok = false;
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (r.ok) {
+      const t = (await r.text()).trim();
+      let a; try { a = JSON.parse(t); } catch (e) { a = null; }
+      if (Array.isArray(a)) {
+        const z = a.find(e => e && e.ts === curOrder.ts && e.kind === 'order');
+        if (z) {
+          z.st = 'cancel';
+          const w = await fetch(API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(a)
+          });
+          ok = w.ok;
+        }
+      }
+    }
+  } catch (e) {}
+  btn.disabled = false; btn.textContent = '❌ Отменить';
+  if (ok) {
+    curOrder.st = 'cancel';
+    refreshOrderPanel();
+    notifyWhatsApp(blank('ОТМЕНА ЗАКАЗА', ['*Клиент отменил заказ.*']));
+  } else {
+    const st = document.getElementById('opStatus');
+    st.textContent = '⚠️ Не удалось отменить — проверьте интернет и нажмите ещё раз.';
+    st.style.color = '#ff6b6b';
+  }
+});
+
+setInterval(refreshOrderPanel, 30000);
+refreshOrderPanel();
 </script>
 </body>
 </html>
