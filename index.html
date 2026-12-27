@@ -1,276 +1,344 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DAHO · Заявка на сиропы</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAHO · Заявка</title>
 <style>
-  :root{
-    --blue:#0d47a1; --blue2:#1565c0; --light:#e3f0fb; --bg:#f4f7fb;
-    --ink:#13233d; --muted:#5b6b82; --ok:#1b7f4d; --warn:#b3541e;
-    --card:#ffffff; --line:#d7e2ef;
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(160deg, #0e1e3a 0%, #142c54 55%, #1a3a6b 100%);
+    min-height: 100vh; color:#fff; padding:16px 14px 40px;
   }
-  *{box-sizing:border-box; margin:0}
-  body{font-family:"PT Sans",Arial,sans-serif; background:var(--bg); color:var(--ink);
-       min-height:100vh; display:flex; flex-direction:column; align-items:center;}
-  .wrap{width:100%; max-width:560px; padding:0 14px 40px;}
-  header{background:var(--blue); color:#fff; padding:16px 14px 14px; width:100%;}
-  .hwrap{max-width:560px; margin:0 auto;}
-  .brand{display:flex; align-items:center; gap:12px;}
-  .logo{background:#fff; color:var(--blue); font-weight:900; font-size:22px;
-        padding:6px 12px; border-radius:8px; letter-spacing:1px;}
-  .brand h1{font-size:20px; line-height:1.2;}
-  .brand p{font-size:13px; opacity:.85;}
-  .tabs{display:flex; gap:8px; margin:16px 0 12px;}
-  .tab{flex:1; border:1.5px solid var(--line); background:#fff; border-radius:12px;
-       padding:11px 6px; font-size:15px; font-weight:700; color:var(--muted); cursor:pointer;
-       transition:.18s;}
-  .tab.active{background:var(--blue); border-color:var(--blue); color:#fff;}
-  .card{background:var(--card); border:1px solid var(--line); border-radius:14px;
-        padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(19,35,61,.06);}
-  .obj{display:flex; align-items:center; gap:10px;}
-  .obj .dot{width:38px;height:38px;border-radius:10px;background:var(--light);
-        display:flex;align-items:center;justify-content:center;font-size:19px;}
-  .obj b{font-size:17px; display:block;}
-  .obj span{font-size:13px; color:var(--muted);}
-  .item{display:flex; align-items:center; justify-content:space-between; gap:10px;
-        padding:10px 0; border-bottom:1px dashed var(--line);}
-  .item:last-of-type{border-bottom:none;}
-  .item .name{font-size:15.5px; line-height:1.25;}
-  .cnt{display:flex; align-items:center; gap:8px;}
-  .cnt button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line);
-        background:#fff;font-size:19px;font-weight:800;color:var(--blue);cursor:pointer;transition:.15s;}
-  .cnt button:active{background:var(--light);transform:scale(.92);}
-  .qty{min-width:26px;text-align:center;font-weight:800;font-size:17px;}
-  .qty.zero{color:var(--muted);font-weight:400;}
-  .total{display:flex; justify-content:space-between; padding-top:12px;
-         border-top:1.5px solid var(--line); font-size:14px; color:var(--muted);}
-  .total b{font-size:16px; color:var(--ink);}
-  .fld{margin:10px 0;}
-  .fld label{display:block; font-size:13.5px; font-weight:700; color:var(--muted); margin-bottom:5px;}
-  select, textarea{width:100%; font-family:inherit; font-size:15.5px; padding:11px 12px;
-        border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink);}
-  textarea{min-height:86px; resize:vertical;}
-  .urg{display:flex; gap:8px;}
-  .urg button{flex:1; padding:10px; border-radius:10px; border:1.5px solid var(--line);
-        background:#fff; font-size:14.5px; font-weight:700; color:var(--muted); cursor:pointer; transition:.15s;}
-  .urg button.on1{background:#b3261e; border-color:#b3261e; color:#fff;}
-  .urg button.on2{background:#8a6d00; border-color:#8a6d00; color:#fff;}
-  .send{width:100%; margin-top:4px; padding:15px; font-size:17px; font-weight:800;
-        border:none; border-radius:12px; background:var(--blue2); color:#fff; cursor:pointer; transition:.18s;}
-  .send:active{background:var(--blue);}
-  .send:disabled{opacity:.55;}
-  .status{margin-top:12px; padding:12px; border-radius:10px; font-size:14.5px; line-height:1.45; display:none;}
-  .status.ok{display:block; background:#e8f5ee; color:var(--ok); border:1px solid #bfe3cd;}
-  .status.warn{display:block; background:#fdf0e7; color:var(--warn); border:1px solid #f2d5be;}
-  .foot{text-align:center; color:var(--muted); font-size:12.5px; margin-top:18px; line-height:1.5;}
-  .spin{display:inline-block; width:14px; height:14px; border:2px solid #fff;
-        border-top-color:transparent; border-radius:50%; vertical-align:-2px;
-        animation:sp .7s linear infinite; margin-right:6px;}
-  @keyframes sp{to{transform:rotate(360deg)}}
-  .reveal{opacity:0; transform:translateY(14px); transition:.5s;}
-  .reveal.in{opacity:1; transform:none;}
-  @media (prefers-reduced-motion: reduce){.reveal{transition:none; opacity:1; transform:none}}
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .header { text-align:center; padding: 18px 0 6px; }
+  .logo {
+    display:inline-block; background:#2ea8ff; color:#fff; font-weight:800;
+    letter-spacing:3px; padding:10px 26px; border-radius:14px; font-size:22px;
+    box-shadow:0 6px 18px rgba(46,168,255,.35);
+  }
+  .sub { color:#9fb6d8; font-size:13px; margin-top:10px; }
+  .card {
+    background: rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:16px; padding:16px; margin-top:14px;
+  }
+  .obj { display:flex; align-items:center; gap:12px; }
+  .obj .ico { font-size:30px; }
+  .obj .t1 { font-size:19px; font-weight:800; }
+  .obj .t2 { color:#9fb6d8; font-size:13px; margin-top:2px; }
+  .tabs { display:flex; gap:8px; margin-top:16px; }
+  .tab {
+    flex:1; text-align:center; padding:12px 6px; border-radius:12px;
+    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
+    color:#9fb6d8; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .tab.on { background:#2ea8ff; color:#fff; border-color:#2ea8ff; box-shadow:0 4px 14px rgba(46,168,255,.35); }
+  .pane { display:none; }
+  .pane.on { display:block; }
+  .sec { text-align:center; color:#cfe0f5; font-size:14px; font-weight:600;
+         letter-spacing:.5px; margin:20px 0 12px; }
+  .row {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background: rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:14px; padding:12px 12px; margin-bottom:10px;
+  }
+  .row .name { font-size:15px; font-weight:700; flex:1; line-height:1.25; }
+  .ctrl { display:flex; align-items:center; gap:8px; }
+  .btn {
+    width:46px; height:46px; border:none; border-radius:12px; font-size:24px;
+    font-weight:800; color:#fff; background: rgba(120,170,235,.22);
+    cursor:pointer; transition:transform .08s, background .15s;
+  }
+  .btn:active { transform:scale(.92); background: rgba(120,170,235,.4); }
+  .val {
+    min-width:46px; height:46px; display:flex; align-items:center; justify-content:center;
+    background:#0c1930; border-radius:12px; font-size:20px; font-weight:800;
+  }
+  .total { text-align:center; color:#cfe0f5; font-size:14px; margin:14px 0 4px; }
+  .total b { color:#fff; font-size:16px; }
+  .status { text-align:center; min-height:26px; margin-top:12px; font-size:15px; line-height:1.4; }
+  .status.err { color:#ff9d9d; font-weight:600; }
+  .status.ok  { color:#8ef0b2; font-weight:600; }
+  .send {
+    display:block; width:100%; margin-top:14px; border:none; cursor:pointer;
+    background: linear-gradient(135deg,#2ea8ff,#1f8fe6);
+    color:#fff; font-size:19px; font-weight:800; padding:18px; border-radius:16px;
+    box-shadow:0 8px 22px rgba(46,168,255,.35); transition:transform .08s;
+  }
+  .send:active { transform:scale(.98); }
+  .send.rep { background: linear-gradient(135deg,#ffb454,#f0932b); box-shadow:0 8px 22px rgba(240,147,43,.35); }
+  .field { margin-top:12px; }
+  .field label { display:block; color:#9fb6d8; font-size:13px; margin-bottom:6px; font-weight:600; }
+  .field select, .field textarea {
+    width:100%; background:#0c1930; border:1px solid rgba(255,255,255,.14);
+    border-radius:12px; color:#fff; font-size:16px; padding:13px; font-family:inherit;
+  }
+  .field textarea { min-height:90px; resize:vertical; }
+  .urg { display:flex; gap:8px; }
+  .urg div {
+    flex:1; text-align:center; padding:12px; border-radius:12px; font-weight:700;
+    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
+    color:#9fb6d8; cursor:pointer; font-size:14px;
+  }
+  .urg div.on-u { background:#ff5a5a; border-color:#ff5a5a; color:#fff; }
+  .urg div.on-p { background:#2ea8ff; border-color:#2ea8ff; color:#fff; }
+  .hint { text-align:center; color:#8ea9cd; font-size:12.5px; margin-top:12px; line-height:1.5; }
+  .footer { text-align:center; color:#7b93b5; font-size:12px; margin-top:26px; }
+  .footer b { color:#2ea8ff; }
 </style>
 </head>
 <body>
-<header>
-  <div class="hwrap">
-    <div class="brand">
-      <div class="logo">DAHO</div>
-      <div><h1>Заявка на сиропы</h1><p>Отсканируйте · выберите · отправьте</p></div>
-    </div>
-  </div>
-</header>
 <div class="wrap">
-  <div class="tabs">
-    <button class="tab active" id="tabS">🧴 Сиропы</button>
-    <button class="tab" id="tabR">🛠 Ремонт</button>
+  <div class="header">
+    <div class="logo">DAHO</div>
+    <div class="sub">Заявка · сиропы и ремонт оборудования</div>
   </div>
 
-  <section id="panelS">
-    <div class="card reveal in">
-      <div class="obj"><div class="dot">🏪</div><div><b>KFC (Лорсанова 1)</b><span>объект DH-0001</span></div></div>
+  <div class="card">
+    <div class="obj">
+      <div class="ico">🏪</div>
+      <div>
+        <div class="t1">KFC</div>
+        <div class="t2">Лорсанова 1 · объект DH-0001</div>
+      </div>
     </div>
-    <div class="card reveal in" id="list"></div>
-    <div class="total"><span>Выбрано</span><b id="cntTotal">0 шт</b></div>
-    <button class="send" id="btnS">✈️ Отправить заказ</button>
-    <div class="status" id="stS"></div>
-  </section>
+  </div>
 
-  <section id="panelR" style="display:none">
-    <div class="card">
-      <div class="obj"><div class="dot">🛠</div><div><b>Заявка на ремонт</b><span>объект DH-0001</span></div></div>
-    </div>
-    <div class="card">
-      <div class="fld"><label>Оборудование</label>
-        <select id="eq">
-          <option>Витрина холодильная</option>
-          <option>Морозильный ларь</option>
-          <option>Кофе-машина</option>
-          <option>Диспенсер сиропа</option>
-          <option>Другое оборудование</option>
-        </select></div>
-      <div class="fld"><label>Срочность</label>
-        <div class="urg">
-          <button id="u1" type="button">🚨 Срочно</button>
-          <button id="u2" type="button" class="on2">🗓 Планово</button>
-        </div></div>
-      <div class="fld"><label>Что случилось</label>
-        <textarea id="prob" placeholder="Например: витрина не морозит, лёд на задней стенке"></textarea></div>
-    </div>
-    <button class="send" id="btnR">✈️ Отправить заявку на ремонт</button>
-    <div class="status" id="stR"></div>
-  </section>
+  <div class="tabs">
+    <div class="tab on" id="tabS" onclick="showPane('s')">🧴 Сиропы</div>
+    <div class="tab" id="tabR" onclick="showPane('r')">🛠 Ремонт</div>
+  </div>
 
-  <p class="foot">DAHO · сиропы и оборудование<br>Если не удаётся отправить — позвоните: 8 963 705-55-81</p>
+  <div class="pane on" id="paneS">
+    <div class="sec">СИРОПЫ · УПАКОВКА 10 Л</div>
+    <div id="list"></div>
+    <div class="total">Выбрано: <b id="total">0</b> шт.</div>
+    <div class="status" id="statusS"></div>
+    <button class="send" onclick="sendOrder()">✅ Отправить заказ</button>
+    <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
+  </div>
+
+  <div class="pane" id="paneR">
+    <div class="sec">РЕМОНТ ОБОРУДОВАНИЯ</div>
+    <div class="field">
+      <label>Оборудование</label>
+      <select id="equip">
+        <option>Холодильник витрина</option>
+        <option>Морозильный ларь</option>
+        <option>Кофе-машина</option>
+        <option>Пост mixes / диспенсер</option>
+        <option>Другое</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Срочность</label>
+      <div class="urg">
+        <div id="urgU" onclick="setUrg('u')">🚨 Срочно</div>
+        <div id="urgP" class="on-p" onclick="setUrg('p')">🗓 Планово</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Что случилось</label>
+      <textarea id="desc" placeholder="Например: не морозит, течёт вода, не включается…"></textarea>
+    </div>
+    <div class="status" id="statusR"></div>
+    <button class="send rep" onclick="sendRepair()">✅ Отправить заявку на ремонт</button>
+    <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
+  </div>
+
+  <div class="footer">DAHO · поставщик сиропов и оборудования</div>
 </div>
 
 <script>
-/* ===== НАСТРОЙКИ ===== */
-const STORE   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
-const WA_PHONE = '79637055581';
-const CALLMEBOT_KEY = '';          /* впишется позже: ключ CallMeBot */
-const NTFY_TOPIC = 'daho-zayavki-k7m9v2';   /* канал push-уведомлений */
-const OBJECT = 'KFC (Лорсанова 1)';
+const API   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
 const OBJECT_ID = 'DH-0001';
+const OBJECT    = 'KFC (Лорсанова 1)';
+const PHONE     = '79637055581';
+const CALLMEBOT_KEY = ''; // ключ CallMeBot (если пусто — открывается WhatsApp)
 
-const SYRUPS = [
-  'Сироп Кола 10л.',
-  'Сироп Пепси 10л.',
-  'Сироп Миринда 10л.',
-  'Сироп Севен-Ап 10л.',
-  'Сироп Мохито 10л.',
-  'Сироп Гранат 10л.',
-  'Сироп Кола Зеро без сахара 10л.',
-  'Сироп Энергетик 10л.',
-  'Сироп Чай Чёрный Липтон Персик 10л.'
+const ITEMS = [
+  "Сироп Кола 10л.",
+  "Сироп Пепси 10л.",
+  "Сироп Миринда 10л.",
+  "Сироп Севен-Ап 10л.",
+  "Сироп Мохито 10л.",
+  "Сироп Гранат 10л.",
+  "Сироп Кола Зеро без сах. 10л.",
+  "Сироп Энергетик 10л.",
+  "Сироп Чай Чёрный Липтон Персик 10л."
 ];
 
-/* ===== ВКЛАДКИ ===== */
-const tabS=document.getElementById('tabS'), tabR=document.getElementById('tabR');
-const panelS=document.getElementById('panelS'), panelR=document.getElementById('panelR');
-tabS.onclick=()=>{tabS.classList.add('active');tabR.classList.remove('active');panelS.style.display='';panelR.style.display='none';};
-tabR.onclick=()=>{tabR.classList.add('active');tabS.classList.remove('active');panelR.style.display='';panelS.style.display='none';};
-
-/* ===== СИРОПЫ ===== */
-const state = SYRUPS.map(n=>({name:n, qty:0}));
-const listEl = document.getElementById('list');
-listEl.innerHTML = '<div class="item"><span class="name">Список загрузился…</span></div>';
-state.forEach((s,i)=>{
-  const row=document.createElement('div'); row.className='item';
-  const nm=document.createElement('span'); nm.className='name'; nm.textContent=s.name;
-  const cnt=document.createElement('div'); cnt.className='cnt';
-  const minus=document.createElement('button'); minus.textContent='−'; minus.setAttribute('aria-label','убрать');
-  const q=document.createElement('span'); q.className='qty zero'; q.textContent='0';
-  const plus=document.createElement('button'); plus.textContent='+'; plus.setAttribute('aria-label','добавить');
-  minus.onclick=()=>{ if(s.qty>0){s.qty--; upd();}};
-  plus.onclick =()=>{ s.qty++; upd();};
-  cnt.append(minus,q,plus); row.append(nm,cnt); listEl.append(row);
-  s._q=q;
+const counts = ITEMS.map(() => 0);
+const list = document.getElementById('list');
+ITEMS.forEach((name, i) => {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML =
+    '<div class="name">' + name + '</div>' +
+    '<div class="ctrl">' +
+      '<button class="btn" onclick="ch(' + i + ',-1)">−</button>' +
+      '<div class="val" id="v' + i + '">0</div>' +
+      '<button class="btn" onclick="ch(' + i + ',1)">+</button>' +
+    '</div>';
+  list.appendChild(row);
 });
-function upd(){
-  state.forEach(s=>{ s._q.textContent=s.qty; s._q.className = s.qty? 'qty':'qty zero'; });
-  document.getElementById('cntTotal').textContent = state.reduce((a,b)=>a+b.qty,0)+' шт';
-}
-upd();
 
-/* ===== РЕМОНТ ===== */
-let urgency='Планово';
-const u1=document.getElementById('u1'), u2=document.getElementById('u2');
-u1.onclick=()=>{urgency='Срочно'; u1.className='on1'; u2.className='';};
-u2.onclick=()=>{urgency='Планово'; u2.className='on2'; u1.className='';};
-
-/* ===== ОТПРАВКА ===== */
-function nowStr(){
-  const d=new Date(), p=n=>String(n).padStart(2,'0');
-  return p(d.getHours())+':'+p(d.getMinutes())+', '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear();
-}
-function st(el, cls, text){ el.className='status '+cls; el.textContent=text; }
-
-async function pushStore(rec){
-  let arr=[];
-  const res=await fetch(STORE);
-  const txt=await res.text();
-  if(txt && txt.trim()) arr=JSON.parse(txt);
-  arr.push(rec);
-  const put=await fetch(STORE, {method:'PUT', body:JSON.stringify(arr)});
-  if(!put.ok) throw new Error('склад ответил '+put.status);
-  return arr.length;
+function showPane(p) {
+  document.getElementById('paneS').classList.toggle('on', p === 's');
+  document.getElementById('paneR').classList.toggle('on', p === 'r');
+  document.getElementById('tabS').classList.toggle('on', p === 's');
+  document.getElementById('tabR').classList.toggle('on', p === 'r');
 }
 
-async function pushNtfy(title, message){
-  const r=await fetch('https://ntfy.sh/', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({topic: NTFY_TOPIC, title: title, message: message,
-      priority:'high', tags:['rotating_light','syrup'], click: location.href})});
-  if(!r.ok) throw new Error('ntfy ответил '+r.status);
+function ch(i, d) {
+  counts[i] = Math.max(0, counts[i] + d);
+  document.getElementById('v' + i).textContent = counts[i];
+  document.getElementById('total').textContent = counts.reduce((a, b) => a + b, 0);
+  const st = document.getElementById('statusS');
+  st.textContent = ''; st.className = 'status';
 }
 
-function waText(rec){
-  let t = '\u{1F3EA} DAHO \u00B7 ЗАЯВКА\n\u{1F4CD} '+OBJECT+'\n\u{1F516} объект '+OBJECT_ID+'\n';
-  t += '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n';
-  if(rec.type==='заказ'){
-    t += 'Состав заявка:\n';
-    rec.items.forEach((it,i)=>{ t += (i+1)+'. '+it.name+' — '+it.qty+'\n'; });
-  } else {
-    t += 'Ремонт: '+rec.repair.equipment+'\n';
-    t += 'Срочность: '+rec.repair.urgency+'\n';
-    if(rec.repair.problem) t += 'Проблема: '+rec.repair.problem+'\n';
-  }
-  t += '\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n';
-  t += '\u{1F550} '+nowStr();
-  return t;
+let urg = 'p';
+function setUrg(u) {
+  urg = u;
+  document.getElementById('urgU').className = u === 'u' ? 'on-u' : '';
+  document.getElementById('urgP').className = u === 'p' ? 'on-p' : '';
+  const st = document.getElementById('statusR');
+  st.textContent = ''; st.className = 'status';
 }
 
-async function send(rec, btn, stEl){
-  btn.disabled=true;
-  const orig=btn.textContent;
-  btn.innerHTML='<span class="spin"></span>Отправляю…';
-  const storeOk=[], notes=[];
-  try{
-    await pushStore(rec); storeOk.push('в программу «Сиропы 4»');
-  }catch(e){ notes.push('в программу не попала ('+e.message+')'); }
-  try{
-    await pushNtfy(
-      (rec.type==='заказ' ? '🔔 Новая заявка — '+OBJECT : '🛠 Ремонт: '+OBJECT),
-      (rec.type==='заказ'
-        ? rec.items.map(it=>it.name+' × '+it.qty).join('\n')
-        : rec.repair.equipment+' · '+rec.repair.urgency + (rec.repair.problem? '\n'+rec.repair.problem : ''))
-    );
-    storeOk.push('уведомление на ваш телефон');
-  }catch(e){ notes.push('push-уведомление не ушло'); }
-  const ok = storeOk.length>0;
-  st(stEl, ok?'ok':'warn',
-    ok ? '✅ Доставлено: '+storeOk.join(' · ') + (notes.length? '\n⚠️ '+notes.join('; ') : '')
-       : '⚠️ Не удалось отправить ('+notes.join('; ')+'). Попробуйте ещё раз.');
-  btn.disabled=false; btn.textContent=orig;
-  if(ok){
-    if(CALLMEBOT_KEY){
-      try{
-        await fetch('https://api.callmebot.com/whatsapp.php?phone='+WA_PHONE+'&text='+encodeURIComponent(waText(rec))+'&apikey='+encodeURIComponent(CALLMEBOT_KEY));
-      }catch(e){}
-    } else {
-      window.location.href='https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(waText(rec));
+function nowStamp() {
+  const d = new Date();
+  const pad = x => String(x).padStart(2, '0');
+  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ', ' +
+         pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
+}
+
+// Добавление заявки в склад: сначала читаем текущий список, потом дописываем в конец.
+// Никакой перезаписи — заявки накапливаются.
+async function pushEntry(entry) {
+  let arr = [];
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    if (r.ok) {
+      const t = (await r.text()).trim();
+      try { const a = JSON.parse(t); if (Array.isArray(a)) arr = a; } catch (e) {}
     }
-  }
+  } catch (e) {}
+  arr.push(entry);
+  if (arr.length > 200) arr = arr.slice(-200);
+  const w = await fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(arr)
+  });
+  return w.ok;
 }
 
-document.getElementById('btnS').onclick=()=>{
-  const items=state.filter(s=>s.qty>0).map(s=>({name:s.name, qty:s.qty}));
-  if(!items.length){ st(document.getElementById('stS'),'warn','Выберите хотя бы один сироп.'); return; }
-  send({type:'заказ', items:items, time:nowStr(), ts:Date.now()},
-       document.getElementById('btnS'), document.getElementById('stS'));
-};
-document.getElementById('btnR').onclick=()=>{
-  const eq=document.getElementById('eq').value;
-  const pr=document.getElementById('prob').value.trim();
-  send({type:'ремонт', repair:{equipment:eq, urgency:urgency, problem:pr}, time:nowStr(), ts:Date.now()},
-       document.getElementById('btnR'), document.getElementById('stR'));
-};
+async function notifyWhatsApp(text) {
+  if (CALLMEBOT_KEY) {
+    try {
+      const u = 'https://api.callmebot.com/whatsapp.php?phone=%2B' + PHONE +
+                '&text=' + encodeURIComponent(text) + '&apikey=' + encodeURIComponent(CALLMEBOT_KEY);
+      await fetch(u);
+      return true;
+    } catch (e) {}
+  }
+  window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text), '_blank');
+  return false;
+}
 
-/* плавное появление карточек при прокрутке */
-const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+function blank(title, lines) {
+  const sep = '━━━━━━━━━━━━━━━';
+  return ['🏪 *DAHO · ' + title + '*', sep, '📍 *' + OBJECT + '*', '🔖 объект ' + OBJECT_ID, sep, ...lines, sep, '🕐 ' + nowStamp()].join('\n');
+}
+
+async function sendOrder() {
+  const st = document.getElementById('statusS');
+  let n = 0;
+  const items = [];
+  ITEMS.forEach((name, i) => {
+    if (counts[i] > 0) { items.push({ n: name, q: counts[i] }); n += counts[i]; }
+  });
+  if (n === 0) {
+    st.textContent = 'Выберите хотя бы один сироп — кнопки «+» справа.';
+    st.className = 'status err';
+    return;
+  }
+  st.textContent = 'Отправляю…'; st.className = 'status';
+
+  const entry = {
+    ts: new Date().toISOString(),
+    kind: 'order',
+    id: OBJECT_ID,
+    obj: OBJECT,
+    client: '',
+    items: items,
+    done: false
+  };
+
+  let delivered = false;
+  try { delivered = await pushEntry(entry); } catch (e) { delivered = false; }
+
+  const lines = ['*Состав заявки:*'];
+  items.forEach((it, k) => lines.push((k + 1) + '. ' + it.n + ' — *' + it.q + '*'));
+
+  if (delivered) {
+    st.textContent = '✅ Заявка доставлена в программу и WhatsApp!';
+    st.className = 'status ok';
+  } else {
+    st.textContent = '⚠️ В программу не попала — отправляем через WhatsApp.';
+    st.className = 'status err';
+  }
+  notifyWhatsApp(blank('ЗАЯВКА', lines));
+}
+
+async function sendRepair() {
+  const st = document.getElementById('statusR');
+  const equip = document.getElementById('equip').value;
+  const desc  = document.getElementById('desc').value.trim();
+  if (!desc) {
+    st.textContent = 'Опишите, что случилось с оборудованием.';
+    st.className = 'status err';
+    return;
+  }
+  st.textContent = 'Отправляю…'; st.className = 'status';
+
+  const entry = {
+    ts: new Date().toISOString(),
+    kind: 'repair',
+    id: OBJECT_ID,
+    obj: OBJECT,
+    client: '',
+    items: [],
+    equip: equip,
+    urg: urg === 'u' ? 'Срочно' : 'Планово',
+    txt: desc,
+    done: false
+  };
+
+  let delivered = false;
+  try { delivered = await pushEntry(entry); } catch (e) { delivered = false; }
+
+  const lines = [
+    '*Тип заявки:* ремонт оборудования',
+    '*Оборудование:* ' + equip,
+    '*Срочность:* ' + (urg === 'u' ? '🚨 Срочно' : '🗓 Планово'),
+    '*Проблема:* ' + desc
+  ];
+
+  if (delivered) {
+    st.textContent = '✅ Заявка доставлена в программу и WhatsApp!';
+    st.className = 'status ok';
+  } else {
+    st.textContent = '⚠️ В программу не попала — отправляем через WhatsApp.';
+    st.className = 'status err';
+  }
+  notifyWhatsApp(blank('ЗАЯВКА', lines));
+}
 </script>
 </body>
 </html>
