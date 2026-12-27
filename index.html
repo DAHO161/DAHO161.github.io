@@ -97,12 +97,12 @@
     <div class="sub">Заявка · сиропы и ремонт оборудования</div>
   </div>
 
-  <div class="card">
+  <div class="card" id="objCard">
     <div class="obj">
       <div class="ico">🏪</div>
       <div>
-        <div class="t1">KFC</div>
-        <div class="t2">Лорсанова 1 · объект DH-0001</div>
+        <div class="t1" id="objName">Определяем объект…</div>
+        <div class="t2" id="objSub"></div>
       </div>
     </div>
   </div>
@@ -149,13 +149,60 @@
     <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
   </div>
 
-  <div class="footer">DAHO · поставщик сиропов и оборудования</div>
+  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.15</div>
 </div>
 
 <script>
 const API   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
-const OBJECT_ID = 'DH-0001';
-const OBJECT    = 'KFC (Лорсанова 1)';
+const REGISTRY = [
+  {id:"DH-0001", name:"KFC (Лорсанова 1)",              client:"KFC (Лорсанова 1)"},
+  {id:"DH-0004", name:"Солбургер",                       client:"Солбургер"},
+  {id:"DH-0005", name:"MyFood",                          client:"MyFood"},
+  {id:"DH-0006", name:"Мак Хаус Берёзка",                client:"Мак Хаус Берёзка"},
+  {id:"DH-0007", name:"Очаг беркат ресторан",            client:"Очаг беркат ресторан"},
+  {id:"DH-0008", name:"Стрит Фуд Урус-Мартан",           client:"Стрит Фуд Урус-Мартан"},
+  {id:"DH-0009", name:"Фаст Фуд Турбина",                client:"Фаст Фуд Турбина"},
+  {id:"DH-0010", name:"Беркат Очаг Шаурма Экспресс",     client:"Беркат Очаг Шаурма Экспресс"},
+  {id:"DH-0011", name:"ТЦ Рояна",                        client:"ТЦ Рояна"},
+  {id:"DH-0012", name:"Крепость",                        client:"Крепость"},
+  {id:"DH-0013", name:"Мак Хаус Автотрест",              client:"Мак Хаус Автотрест"},
+  {id:"DH-0014", name:"ГрозТек Черноречье Шаурма",       client:"ГрозТек Черноречье Шаурма"},
+  {id:"DH-0015", name:"ГрозТек Аргун Шаурма",            client:"ГрозТек Аргун Шаурма"},
+  {id:"DH-0016", name:"ГрозТек Шаурма Петропавловское",  client:"ГрозТек Шаурма Петропавловское"},
+  {id:"DH-0017", name:"Илис Доставка. Н.Назарбаева 113 к1", client:"Илис Доставка. Н.Назарбаева 113 к1"},
+  {id:"DH-0018", name:"Щедрин Бургер Червленная",        client:"Щедрин Бургер Червленная"},
+  {id:"DH-0019", name:"Щедрин Бургер - Ново Щедрин",     client:"Щедрин Бургер - Ново Щедрин"},
+  {id:"DH-0020", name:"Щедрин Бургер Каргалинская",      client:"Щедрин Бургер Каргалинская"},
+  {id:"DH-0021", name:"Шаурма очаг беркат",              client:"Шаурма очаг беркат"},
+  {id:"DH-0022", name:"БФС фастфуд",                     client:"БФС фастфуд"},
+  {id:"DH-0023", name:"Кей Бар М-Район Дьякова 11",      client:"Кей Бар М-Район Дьякова 11"},
+  {id:"DH-0024", name:"СФС Сунжа САМОВЫВОЗ",             client:"СФС Сунжа САМОВЫВОЗ"},
+  {id:"DH-0025", name:"Фуд трак Бислан",                 client:"Фуд трак Бислан"},
+  {id:"DH-0026", name:"Б-Бай Микрорайон",                client:"Б-Бай Микрорайон"}
+];
+
+/* ============ ОПРЕДЕЛЕНИЕ ОБЪЕКТА ПО QR-КОДУ ============
+   Наклейка QR-кода содержит ссылку вида:
+   https://daho161.github.io/?id=DH-0018
+   Страница читает id из адреса и сама находит объект в реестре.
+   Списка клиентов на экране нет — только найденный по QR объект. */
+let OBJECT_ID = null;
+let OBJECT    = null;
+
+function detectObject() {
+  const p = new URLSearchParams(location.search);
+  let raw = (p.get('id') || '').trim().toUpperCase();
+  // если в QR записана целая ссылка, а не отдельный id — вытащим id из неё
+  if (raw && !raw.startsWith('DH-')) {
+    const m = raw.match(/ID=(DH-\d{4})/i);
+    if (m) raw = m[1].toUpperCase();
+  }
+  if (!raw) return null;
+  return REGISTRY.find(r => r.id === raw) || null;
+}
+
+const REC = detectObject();
+if (REC) { OBJECT_ID = REC.id; OBJECT = REC.name; }
 const PHONE     = '79637055581';
 const CALLMEBOT_KEY = ''; // ключ CallMeBot (если пусто — открывается WhatsApp)
 
@@ -170,6 +217,24 @@ const ITEMS = [
   "Сироп Энергетик 10л.",
   "Сироп Чай Чёрный Липтон Персик 10л."
 ];
+
+/* Показ объекта на экране */
+(function renderObject(){
+  const card = document.getElementById('objCard');
+  if (REC) {
+    document.getElementById('objName').textContent = REC.name;
+    document.getElementById('objSub').textContent = 'Определён по QR-коду наклейки · ' + REC.id;
+  } else {
+    const p = new URLSearchParams(location.search);
+    const raw = (p.get('id') || '').trim().toUpperCase();
+    card.style.border = '1px solid rgba(255,90,90,.55)';
+    card.style.background = 'rgba(255,90,90,.12)';
+    document.getElementById('objName').textContent = 'Объект не распознан';
+    document.getElementById('objSub').textContent = raw
+      ? 'Наклейка «' + raw + '» не найдена в реестре — отправка заблокирована. Сообщите на склад.'
+      : 'Отсканируйте QR-код на наклейке объекта';
+  }
+})();
 
 const counts = ITEMS.map(() => 0);
 const list = document.getElementById('list');
@@ -258,6 +323,11 @@ function blank(title, lines) {
 
 async function sendOrder() {
   const st = document.getElementById('statusS');
+  if (!REC) {
+    st.textContent = 'Объект не определён — отсканируйте QR-код на наклейке.';
+    st.className = 'status err';
+    return;
+  }
   let n = 0;
   const items = [];
   ITEMS.forEach((name, i) => {
@@ -298,6 +368,11 @@ async function sendOrder() {
 
 async function sendRepair() {
   const st = document.getElementById('statusR');
+  if (!REC) {
+    st.textContent = 'Объект не определён — отсканируйте QR-код на наклейке.';
+    st.className = 'status err';
+    return;
+  }
   const equip = document.getElementById('equip').value;
   const desc  = document.getElementById('desc').value.trim();
   if (!desc) {
