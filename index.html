@@ -2,296 +2,238 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>ДАНО · Заказ сиропов · Ремонт</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAHO · Заявка</title>
 <style>
-  :root{
-    --navy:#132a4a; --navy2:#1d3a63; --green:#16a34a; --green2:#0e7a37;
-    --red:#dc2626; --amber:#f59e0b; --bg:#f2f5f9; --card:#ffffff;
-    --line:#e4e9f0; --muted:#64748b;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{margin:0; background:var(--bg); font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif; color:var(--navy);}
-  header{background:linear-gradient(135deg,#0f2038,#1d3a63); color:#fff; padding:18px 16px 16px;}
-  .brand{display:flex; align-items:center; gap:12px;}
-  .logo{width:44px; height:44px; border-radius:12px; background:#e2542e; color:#fff; font-weight:800;
-        font-size:22px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25);}
-  .brand h1{margin:0; font-size:22px; letter-spacing:.5px;}
-  .brand p{margin:2px 0 0; font-size:13px; opacity:.75;}
-  main{max-width:520px; margin:0 auto; padding:14px 14px 120px;}
-  .box{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;}
-  .obj-title{font-size:13px; color:var(--muted);}
-  .obj-name{font-size:18px; font-weight:700;}
-  .obj-id{font-size:13px; color:#b45309; font-weight:600;}
-  #status{display:none; border-radius:14px; padding:14px; margin-bottom:12px;}
-  #status.ok{display:block; background:#eafaf1; border:1px solid #b6e6c9;}
-  #status.err{display:block; background:#fdf1f1; border:1px solid #f3c3c3;}
-  #status .st{font-size:16px; font-weight:700;}
-  #status.ok .st{color:var(--green2);}
-  #status.err .st{color:var(--red);}
-  .wa-btn{display:block; width:100%; margin-top:10px; padding:13px 16px; border:none; border-radius:12px;
-          background:var(--green); color:#fff; font-size:15px; font-weight:700; text-decoration:none; text-align:center;}
-  .warn{background:#fff8e6; border:1px solid #f5e1a4; border-radius:14px; padding:14px; margin-bottom:12px;
-        color:#8a6100; font-size:14px; font-weight:600;}
-  .tabs{display:flex; gap:8px; margin:14px 0;}
-  .tab{flex:1; padding:11px 8px; border-radius:999px; border:none; background:#e7edf5; color:var(--navy);
-       font-size:14px; font-weight:700;}
-  .tab.active{background:var(--navy); color:#fff;}
-  .item{display:flex; align-items:center; gap:10px; padding:13px 2px; border-bottom:1px solid var(--line);}
-  .item:last-child{border-bottom:none;}
-  .item .name{flex:1; font-size:15px; font-weight:700;}
-  .qty{display:flex; align-items:center; gap:10px;}
-  .btn{width:38px; height:38px; border-radius:11px; border:1.5px solid #d6dee9; background:#fff;
-       font-size:20px; font-weight:700; color:var(--navy);}
-  .cnt{width:26px; text-align:center; font-size:16px; font-weight:800;}
-  .fgroup{margin-bottom:12px;}
-  .fgroup label{display:block; font-size:13px; font-weight:700; margin-bottom:6px;}
-  .fgroup select,.fgroup textarea,.fgroup input{width:100%; padding:11px 12px; border:1.5px solid #d6dee9;
-       border-radius:10px; font-size:14px; font-family:inherit; background:#fff;}
-  textarea{min-height:84px; resize:vertical;}
-  .sendbar{position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line);
-           padding:10px 14px 14px; box-shadow:0 -4px 14px rgba(19,42,74,.08);}
-  .sendbar .sum{text-align:center; font-size:14px; font-weight:700; margin-bottom:8px;}
-  .sendbar button{width:100%; padding:15px; border:none; border-radius:14px; background:var(--green);
-       color:#fff; font-size:17px; font-weight:800;}
-  .sendbar button:disabled{background:#a7c4b3;}
-  footer{text-align:center; font-size:11px; color:var(--muted); padding:16px 0 4px;}
-  .hidden{display:none !important;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#eef2f7;min-height:100vh;padding-bottom:96px}
+  .head{background:linear-gradient(135deg,#0b1f4b,#123a8f);color:#fff;padding:18px 16px 14px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:10px;background:#ff5a1f;color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center}
+  .b1{font-size:22px;font-weight:800;letter-spacing:.5px}
+  .b2{font-size:11px;letter-spacing:2px;opacity:.75;text-transform:uppercase}
+  .obj-card{margin:14px 12px 0;background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(15,40,90,.08)}
+  .obj-name{font-size:18px;font-weight:800;color:#0b1f4b}
+  .obj-addr{font-size:13px;color:#5b6b85;margin-top:2px}
+  .obj-id{font-size:12px;color:#ff5a1f;font-weight:700;margin-top:4px}
+  .warn{margin:10px 12px 0;background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px;font-size:13px;color:#9a3412}
+  .warn b{color:#7c2d12}
+  select,textarea,input[type=text]{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff;margin-top:6px}
+  textarea{min-height:74px;resize:vertical}
+  .tabs{display:flex;gap:8px;margin:14px 12px 0}
+  .tab{flex:1;padding:12px 0;border-radius:12px;border:1.5px solid #cbd5e1;background:#fff;font-size:14px;font-weight:700;color:#475569;text-align:center;cursor:pointer;user-select:none}
+  .tab.on{background:#0b1f4b;border-color:#0b1f4b;color:#fff}
+  .panel{margin:12px 12px 0;background:#fff;border-radius:14px;padding:6px 14px 14px;box-shadow:0 2px 10px rgba(15,40,90,.08)}
+  .item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef2f7}
+  .item:last-child{border-bottom:none}
+  .iname{flex:1;font-size:15px;font-weight:600;color:#1e293b;line-height:1.3}
+  .iprice{font-size:13px;color:#64748b;white-space:nowrap}
+  .cnt{display:flex;align-items:center;gap:8px}
+  .btn-c{width:34px;height:34px;border-radius:10px;border:1.5px solid #cbd5e1;background:#fff;font-size:19px;font-weight:700;color:#0b1f4b;cursor:pointer}
+  .btn-c:active{background:#e2e8f0}
+  .num{width:22px;text-align:center;font-size:16px;font-weight:800;color:#0b1f4b}
+  .fld{margin-top:12px}
+  .fld label{font-size:13px;font-weight:700;color:#334155}
+  .rad{display:flex;gap:8px;margin-top:6px}
+  .rad div{flex:1;padding:10px 0;border-radius:10px;border:1.5px solid #cbd5e1;text-align:center;font-size:14px;font-weight:700;color:#475569;cursor:pointer}
+  .rad div.on{background:#fef2f2;border-color:#dc2626;color:#b91c1c}
+  .rad2 div.on{background:#f0fdf4;border-color:#16a34a;color:#15803d}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;padding:10px 12px 14px;box-shadow:0 -4px 16px rgba(15,40,90,.12)}
+  .bar .sum{font-size:13px;color:#64748b;margin-bottom:6px}
+  .bar .sum b{color:#0b1f4b;font-size:15px}
+  .send{width:100%;padding:15px;border:none;border-radius:13px;background:#16a34a;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+  .send:disabled{background:#94a3b8}
+  .status{margin:10px 12px 0;font-size:13px;border-radius:10px;padding:10px 12px;display:none;line-height:1.5}
+  .ok{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0;display:block}
+  .bad{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;display:block}
+  .foot{text-align:center;font-size:11px;color:#94a3b8;margin:18px 16px 6px}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="logo">D</div>
-    <div>
-      <h1>ДАНО</h1>
-      <p id="hdrSub">Заявка на сиропы и ремонт</p>
-    </div>
-  </div>
-</header>
-
-<main>
-  <div id="noObj" class="warn hidden">📷 Отсканируйте QR-код на наклейке объекта — заявка привязывается к объекту автоматически.</div>
-
-  <div id="objBox" class="box hidden">
-    <div class="obj-title">Объект:</div>
-    <div class="obj-name" id="objName">—</div>
-    <div class="obj-id" id="objId">—</div>
-  </div>
-
-  <div id="status">
-    <div class="st" id="stText"></div>
-    <a id="waBtn" class="wa-btn" href="#">📄 Открыть бланк в WhatsApp</a>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" id="tabOrder">🧴 Заказ сиропов</button>
-    <button class="tab" id="tabRepair">🛠 Ремонт</button>
-  </div>
-
-  <div id="viewOrder">
-    <div class="box" id="items"></div>
-  </div>
-
-  <div id="viewRepair" class="hidden">
-    <div class="box">
-      <div class="fgroup"><label>Оборудование</label>
-        <input id="rEq" placeholder="Например: Кофемашина, касса"></div>
-      <div class="fgroup"><label>Срочность</label>
-        <select id="rUrg">
-          <option>Обычная</option>
-          <option>Срочная</option>
-          <option>Аварийная</option>
-        </select></div>
-      <div class="fgroup"><label>Что случилось</label>
-        <textarea id="rDesc" placeholder="Опишите проблему"></textarea></div>
-    </div>
-  </div>
-</main>
-
-<div class="sendbar">
-  <div class="sum" id="sumLine">Выбрано: 0 шт</div>
-  <button id="sendBtn">Отправить заказ</button>
+<div class="head">
+  <div class="brand"><div class="logo">D</div><div><div class="b1">DAHO</div><div class="b2">Ремонт · Заказ</div></div></div>
 </div>
 
-<footer>© ДАНО · ИП Дадаев · v 27.12.14</footer>
+<div class="obj-card">
+  <div class="obj-name" id="objName">Объект не определён</div>
+  <div class="obj-addr" id="objAddr">Откройте страницу по QR-коду на холодильнике</div>
+  <div class="obj-id" id="objId"></div>
+</div>
+
+<div class="warn" id="warnBox" style="display:none">
+  <b>Наклейка не распознана.</b> Найдите ваш объект в списке ниже — иначе заявка уйдёт без места.<br>
+  <select id="manualPick"></select>
+</div>
+
+<div class="tabs">
+  <div class="tab on" id="tabS">🧴 Заказ сиропов</div>
+  <div class="tab" id="tabR">🛠 Ремонт</div>
+</div>
+
+<div class="panel" id="panelS"></div>
+
+<div class="panel" id="panelR" style="display:none">
+  <div class="fld"><label>Что сломалось</label><select id="rEquip">
+    <option>Витрина</option><option>Морозильный ларь</option><option>Кофе-машина</option>
+    <option>Диспенсер</option><option>Другое оборудование</option></select></div>
+  <div class="fld"><label>Срочность</label>
+    <div class="rad rad2"><div id="uS">🚨 Срочно</div><div id="uP">🗓 Планово</div></div></div>
+  <div class="fld"><label>Что случилось (не обязательно)</label><textarea id="rDesc" placeholder="Например: не морозит, течёт, не включается…"></textarea></div>
+</div>
+
+<div class="status" id="status"></div>
+
+<div class="bar">
+  <div class="sum" id="sumLine">Выберите позиции</div>
+  <button class="send" id="sendBtn">Отправить</button>
+</div>
+
+<div class="foot">DAHO · заявка уйдёт в приложение «Сиропы 4» и в WhatsApp без звонков и установки приложений</div>
 
 <script>
-var WA_PHONE = '79637055581';
-var STORE_ID = '01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
-var SYRUPS = [
-  {n:'Сироп Кола 10л.', p:3900},
-  {n:'Сироп Пепси 10л.', p:3900},
-  {n:'Сироп Миринда 10л.', p:3900},
-  {n:'Сироп Севен-Ап 10л.', p:3900},
-  {n:'Сироп Мохито 10л.', p:3900},
-  {n:'Сироп Гранат 10л.', p:3900}
+var REGISTRY=[
+ {id:"DH-0001",name:"KFC (Лорсанова 1)",addr:"Грозный, ул. Лорсанова, 1",price:3600},
+ {id:"DH-0004",name:"Солбургер",addr:"Грозный, ул. Мира, 52Ак1",price:3600},
+ {id:"DH-0005",name:"MyFood",addr:"Грозный, Бульвар Султана Дудаева, 1В",price:3900},
+ {id:"DH-0006",name:"Мак Хаус Берёзка",addr:"Грозный, ул. Державина, 286",price:3900},
+ {id:"DH-0007",name:"Очаг беркат ресторан",addr:"Грозный, ул. Г.А. Угрюмова, 101Б",price:3600},
+ {id:"DH-0008",name:"Стрит Фуд Урус-Мартан",addr:"Урус-Мартан, ул. им. А.-Х. Кадырова, 101А",price:3900},
+ {id:"DH-0009",name:"Фаст Фуд Турбина",addr:"Грозный, Висаитовский район, пос. Абузара Айдамирова, 133",price:3900},
+ {id:"DH-0010",name:"Беркат Очаг Шаурма Экспресс",addr:"Грозный, ул. Сайпудина Шарпудиновича Лорсанова, 1В",price:3600},
+ {id:"DH-0011",name:"ТЦ Рояна",addr:"Грозный, ул. Сайпуддина Шарпудиновича Лорсанова, 47",price:3600},
+ {id:"DH-0012",name:"Крепость",addr:"с.п. Побединское, ул. Победы 1",price:3900},
+ {id:"DH-0013",name:"Мак Хаус Автотрест",addr:"Грозный, ул. Вахи Алиева, 178",price:3900},
+ {id:"DH-0014",name:"ГрозТек Черноречье Шаурма",addr:"Грозный, ул. Сайханова, 186А",price:3900},
+ {id:"DH-0015",name:"ГрозТек Аргун Шаурма",addr:"с. Бердюкель, ул. им. Лом-Али Баудиновича Кутаева, 135",price:3900},
+ {id:"DH-0016",name:"ГрозТек Шаурма Петропавловское",addr:"Грозный, Петропавловское шоссе, 22Б",price:3900},
+ {id:"DH-0017",name:"Илис Доставка",addr:"Грозный, ул. Нурсултана Назарбаева, 117к3",price:3400},
+ {id:"DH-0018",name:"Щедрин Бургер Червлённая",addr:"ст. Червлённая, ул. Ленина 31",price:3900},
+ {id:"DH-0019",name:"Щедрин Бургер — Ново Щедрин",addr:"ст. Новощедринская, ул. Ленина 52Г",price:3900},
+ {id:"DH-0020",name:"Щедрин Бургер Каргалинская",addr:"ст. Каргалинская",price:3900},
+ {id:"DH-0021",name:"Шаурма очаг беркат",addr:"Грозный, ул. Угрюмова, 101Б",price:3600},
+ {id:"DH-0022",name:"БФС фастфуд",addr:"с. Гехи, ул. им. А.Х. Кадырова, 130",price:3900},
+ {id:"DH-0023",name:"Кей Бар",addr:"Грозный, Микрорайон, ул. Дьякова, 11",price:3400},
+ {id:"DH-0024",name:"СФС Сунжа САМОВЫВОЗ",addr:"г. Сунжа, ул. Свердлова 13",price:3600},
+ {id:"DH-0025",name:"Фуд трак Бислан",addr:"Грозный, ул. Б.Ш. Чадаева, 1",price:3600},
+ {id:"DH-0026",name:"Б-Бай Микрорайон",addr:"Грозный, ул. У.А. Садаева, 26",price:3900}
 ];
+var SYRUPS=[
+ {n:"Сироп Кола 10л",p:4000},
+ {n:"Сироп Пепси 10л",p:4000},
+ {n:"Сироп Миринда 10л",p:3600},
+ {n:"Сироп Севен-Ап 10л",p:3600},
+ {n:"Сироп Мохито 10л",p:3600},
+ {n:"Сироп Гранат 10л",p:3600},
+ {n:"Сироп Кола Зеро без сах. 10л",p:4400},
+ {n:"Сироп Энергетик 10л",p:4900},
+ {n:"Сироп Чай Черный литон Персик 10л",p:4800}
+];
+var STORE_ID="01a2b4bf-66ab-7cb8-bf5b-2883382f35ca";
+var DB_URL="https://textdb.dev/api/data/"+STORE_ID;
+var NTFY_TOPIC="daho-zayavki-k7m9v2";
+var WA_PHONE="79637055581";
+var CALLMEBOT_KEY="";
 
-var params = new URLSearchParams(location.search);
-var OBJ = (params.get('id')||'').trim().toUpperCase();
-var tab = 'order';
-var qtys = SYRUPS.map(function(){return 0;});
+var OBJ=null,tab="s",urgency="s",counts={};
 
-function fmtD(d){
-  var p=function(x){return (x<10?'0':'')+x;};
-  return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());
-}
+function fmt(n){return n.toLocaleString("ru-RU")+" \u20BD";}
+function byId(x){return document.getElementById(x);}
 
-function renderItems(){
-  var box = document.getElementById('items');
-  box.innerHTML='';
-  SYRUPS.forEach(function(s,i){
-    var row=document.createElement('div'); row.className='item';
-    row.innerHTML='<div class="name">'+s.n+'</div>';
-    var q=document.createElement('div'); q.className='qty';
-    var bm=document.createElement('button'); bm.className='btn'; bm.textContent='−';
-    var c=document.createElement('div'); c.className='cnt'; c.textContent=qtys[i];
-    var bp=document.createElement('button'); bp.className='btn'; bp.textContent='+';
-    bm.onclick=function(){ if(qtys[i]>0) qtys[i]--; c.textContent=qtys[i]; updateSum(); };
-    bp.onclick=function(){ qtys[i]++; c.textContent=qtys[i]; updateSum(); };
-    q.appendChild(bm); q.appendChild(c); q.appendChild(bp);
-    row.appendChild(q); box.appendChild(row);
-  });
-}
-
-function orderItems(){
-  return SYRUPS.map(function(s,i){ return {name:s.n, qty:qtys[i], price:s.p}; }).filter(function(x){return x.qty>0;});
-}
-function orderCount(){ return qtys.reduce(function(a,b){return a+b;},0); }
-function orderTotal(){ var it=orderItems(); return it.reduce(function(a,x){return a+x.qty*x.price;},0); }
-
-function updateSum(){
-  var n = orderCount();
-  document.getElementById('sumLine').textContent = 'Выбрано: '+n+' шт';
-  document.getElementById('sendBtn').disabled = (n===0 && tab==='order') || !OBJ;
-}
-
-function blankOrder(){
-  var items = orderItems().map(function(x){ return x.name+' — '+x.qty+' шт'; }).join('\n');
-  return '🧴 ЗАЯВКА · ДАНО\nОбъект: '+OBJ+'\nДата: '+fmtD(new Date())+'\n\n'+items+'\n\nВыбрано: '+orderCount()+' шт';
-}
-function blankRepair(){
-  return '🔧 ЗАЯВКА НА РЕМОНТ · ДАНО\nОбъект: '+OBJ+'\nДата: '+fmtD(new Date())+
-    '\nОборудование: '+document.getElementById('rEq').value.trim()+
-    '\nСрочность: '+document.getElementById('rUrg').value+
-    '\nОписание: '+document.getElementById('rDesc').value.trim();
-}
-
-function openWA(text){
-  var url='https://wa.me/'+WA_PHONE+'?text='+encodeURIComponent(text);
-  window.open(url,'_blank');
-}
-
-function showStatus(ok, text){
-  var s=document.getElementById('status');
-  s.className = ok ? 'ok' : 'err';
-  document.getElementById('stText').textContent = text;
-  document.getElementById('waBtn').onclick = function(e){
-    e.preventDefault();
-    openWA(tab==='repair' ? blankRepair() : blankOrder());
-  };
-  window.scrollTo({top:0, behavior:'smooth'});
-}
-
-async function pushToStore(entry){
-  // чтение текущего списка
-  var list=[];
-  try{
-    var r = await fetch('https://textdb.online/'+STORE_ID+'/', {cache:'no-store'});
-    if(r.ok){
-      var t = await r.text();
-      if(t.trim().charAt(0)==='[') list = JSON.parse(t);
-    }
-  }catch(e){}
-  list.unshift(entry);
-  var payload = JSON.stringify(list);
-  var attempts = [
-    function(){ return fetch('https://api.textdb.online/'+STORE_ID+'/', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({data:payload})}); },
-    function(){ return fetch('https://textdb.dev/api/data', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:STORE_ID, data:payload})}); }
-  ];
-  for(var a=0; a<attempts.length; a++){
-    for(var tryi=0; tryi<2; tryi++){
-      try{
-        var res = await attempts[a]();
-        if(res.ok) return true;
-      }catch(e){}
-      await new Promise(function(rs){ setTimeout(rs, 700); });
-    }
+function resolveObject(){
+  var q=(new URLSearchParams(location.search).get("id")||"").trim().toUpperCase();
+  for(var i=0;i<REGISTRY.length;i++){if(REGISTRY[i].id===q){OBJ=REGISTRY[i];break;}}
+  if(OBJ){
+    byId("objName").textContent=OBJ.name;
+    byId("objAddr").textContent=OBJ.addr;
+    byId("objId").textContent="ID: "+OBJ.id;
+  }else{
+    byId("warnBox").style.display="block";
+    byId("objId").textContent=q?("ID наклейки: "+q+" — не найден в реестре, выберите объект вручную"):"";
+    var s=byId("manualPick");
+    s.innerHTML='<option value="">— выберите объект —</option>';
+    for(var j=0;j<REGISTRY.length;j++){var o=document.createElement("option");o.value=REGISTRY[j].id;o.textContent=REGISTRY[j].name+" ("+REGISTRY[j].id+")";s.appendChild(o);}
+    s.onchange=function(){OBJ=REGISTRY.filter(function(r){return r.id===s.value;})[0]||null;
+      if(OBJ){byId("objName").textContent=OBJ.name;byId("objAddr").textContent=OBJ.addr;byId("objId").textContent="ID: "+OBJ.id;byId("warnBox").style.display="none";}}
   }
-  return false;
 }
 
-function queueFallback(entry){
-  try{
-    var q = JSON.parse(localStorage.getItem('daho_queue')||'[]');
-    q.push(entry);
-    localStorage.setItem('daho_queue', JSON.stringify(q));
-  }catch(e){}
-}
-async function flushQueue(){
-  try{
-    var q = JSON.parse(localStorage.getItem('daho_queue')||'[]');
-    if(!q.length) return;
-    var rest=[];
-    for(var i=0;i<q.length;i++){
-      var ok = await pushToStore(q[i]);
-      if(!ok) rest.push(q[i]);
-    }
-    localStorage.setItem('daho_queue', JSON.stringify(rest));
-  }catch(e){}
-}
-
-document.getElementById('tabOrder').onclick=function(){ setTab('order'); };
-document.getElementById('tabRepair').onclick=function(){ setTab('repair'); };
-function setTab(t){
-  tab=t;
-  document.getElementById('tabOrder').className='tab'+(t==='order'?' active':'');
-  document.getElementById('tabRepair').className='tab'+(t==='repair'?' active':'');
-  document.getElementById('viewOrder').className = t==='order'?'':'hidden';
-  document.getElementById('viewRepair').className = t==='repair'?'':'hidden';
-  document.getElementById('sendBtn').textContent = t==='order' ? 'Отправить заказ' : 'Отправить заявку на ремонт';
-  updateSum();
-}
-
-document.getElementById('sendBtn').onclick = async function(){
-  if(!OBJ) return;
-  var btn=this; btn.disabled=true; btn.textContent='Отправляем…';
-  var entry = tab==='order'
-    ? {rid:'R'+Date.now().toString(36).toUpperCase(), type:'order', object:OBJ, items:orderItems(), total:orderTotal(), created:fmtD(new Date()), processed:false}
-    : {rid:'R'+Date.now().toString(36).toUpperCase(), type:'repair', object:OBJ,
-       equipment:document.getElementById('rEq').value.trim(),
-       urgency:document.getElementById('rUrg').value,
-       description:document.getElementById('rDesc').value.trim(),
-       created:fmtD(new Date()), processed:false};
-  var ok = await pushToStore(entry);
-  if(!ok){
-    queueFallback(entry);
-    ok = await pushToStore(entry);
+function buildSyrups(){
+  var h="";
+  for(var i=0;i<SYRUPS.length;i++){
+    counts[i]=0;
+    h+='<div class="item"><div style="flex:1"><div class="iname">'+SYRUPS[i].n+'</div><div class="iprice">'+fmt(SYRUPS[i].p)+' за шт</div></div>'
+     +'<div class="cnt"><button class="btn-c" data-i="'+i+'" data-d="-1">−</button><div class="num" id="n'+i+'">0</div><button class="btn-c" data-i="'+i+'" data-d="1">+</button></div></div>';
   }
-  btn.textContent = tab==='order' ? 'Отправить заказ' : 'Отправить заявку на ремонт';
-  if(ok){
-    if(tab==='order'){ qtys = SYRUPS.map(function(){return 0;}); renderItems(); updateSum(); }
-    else { document.getElementById('rEq').value=''; document.getElementById('rDesc').value=''; }
-    showStatus(true, '✅ Заявка отправлена');
-  } else {
-    btn.disabled=false; updateSum();
-    showStatus(false, '⚠️ Заявка не отправлена');
+  byId("panelS").innerHTML=h;
+  var bs=document.querySelectorAll(".btn-c");
+  for(var k=0;k<bs.length;k++){bs[k].onclick=function(){var i=+this.dataset.i,d=+this.dataset.d;counts[i]=Math.max(0,counts[i]+d);byId("n"+i).textContent=counts[i];updateBar();};}
+}
+
+function updateBar(){
+  if(tab==="s"){
+    var q=0,t=0;for(var i in counts){q+=counts[i];t+=counts[i]*SYRUPS[i].p;}
+    byId("sumLine").innerHTML=q?("Выбрано: <b>"+q+" шт</b> · Итого: <b>"+fmt(t)+"</b>"):"Выберите позиции";
+    byId("sendBtn").textContent="Отправить заказ";
+    byId("sendBtn").disabled=(q===0||!OBJ);
+  }else{
+    byId("sumLine").innerHTML="Заявка на ремонт — "+(OBJ?OBJ.name:"объект не выбран");
+    byId("sendBtn").textContent="Отправить заявку на ремонт";
+    byId("sendBtn").disabled=!OBJ;
   }
+}
+
+byId("tabS").onclick=function(){tab="s";this.classList.add("on");byId("tabR").classList.remove("on");byId("panelS").style.display="block";byId("panelR").style.display="none";updateBar();};
+byId("tabR").onclick=function(){tab="r";this.classList.add("on");byId("tabS").classList.remove("on");byId("panelR").style.display="block";byId("panelS").style.display="none";updateBar();};
+byId("uS").onclick=function(){urgency="s";this.classList.add("on");byId("uP").classList.remove("on");};
+byId("uP").onclick=function(){urgency="p";this.classList.add("on");byId("uS").classList.remove("on");};
+
+function nowStr(){var d=new Date();function p(x){return (x<10?"0":"")+x;}return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+", "+p(d.getHours())+":"+p(d.getMinutes());}
+
+async function loadDb(){
+  try{var r=await fetch(DB_URL,{cache:"no-store"});if(!r.ok)return null;var t=(await r.text()).trim();if(!t)return [];var j=JSON.parse(t);return Array.isArray(j)?j:null;}catch(e){return null;}
+}
+async function saveDb(arr){try{var r=await fetch(DB_URL,{method:"POST",body:JSON.stringify(arr)});return !!r.ok;}catch(e){return false;}}
+async function sendNtfy(text){try{await fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",body:text});}catch(e){}}
+function sendCMB(text){if(!CALLMEBOT_KEY)return;try{var u="https://api.callmebot.com/whatsapp.php?phone="+WA_PHONE+"&apikey="+encodeURIComponent(CALLMEBOT_KEY)+"&text="+encodeURIComponent(text);fetch(u);}catch(e){}}
+
+byId("sendBtn").onclick=async function(){
+  if(!OBJ)return;
+  var rec,type,text,lines;
+  if(tab==="s"){
+    var items=[],t=0;
+    for(var i=0;i<SYRUPS.length;i++){if(counts[i]>0){items.push({n:SYRUPS[i].n,q:counts[i],p:SYRUPS[i].p});t+=counts[i]*SYRUPS[i].p;}}
+    if(!items.length)return;
+    type="order";
+    lines=items.map(function(x,ix){return (ix+1)+". "+x.n+" — "+x.q+" шт \u00D7 "+fmt(x.p)+" = "+fmt(x.q*x.p);});
+    text="\uD83C\uDFEA DAHO \u00B7 ЗАЯВКА\n\uD83D\uDCCD "+OBJ.name+"\n\uD83D\uDD17 "+OBJ.id+"\n\n"+lines.join("\n")+"\n\n\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\n\u0418\u0422\u041E\u0413\u041E: "+fmt(t)+"\n\uD83D\uDD50 "+nowStr();
+    rec={type:"order",time:nowStr(),objId:OBJ.id,objName:OBJ.name,objAddr:OBJ.addr,items:items,total:t,status:"новая"};
+  }else{
+    type="repair";
+    var eq=byId("rEquip").value,dsc=byId("rDesc").value.trim()||"—",urg=urgency==="s"?"Срочно":"Планово";
+    text="\uD83C\uDFEA DAHO \u00B7 ЗАЯВКА НА РЕМОНТ\n\uD83D\uDCCD "+OBJ.name+"\n\uD83D\uDD17 "+OBJ.id+"\n\n\uD83D\uDD27 Оборудование: "+eq+"\n"+(urgency==="s"?"\uD83D\uDEA8 Срочно":"\uD83D\uDDD3 Планово")+"\n\uD83D\uDCDD "+dsc+"\n\n\uD83D\uDD50 "+nowStr();
+    rec={type:"repair",time:nowStr(),objId:OBJ.id,objName:OBJ.name,objAddr:OBJ.addr,equip:eq,urgency:urg,desc:dsc,status:"новая"};
+  }
+  var btn=byId("sendBtn");btn.disabled=true;btn.textContent="Отправляю…";
+  var st=byId("status");
+  var db=await loadDb();
+  var inApp=false;
+  if(db!==null){db.push(rec);inApp=await saveDb(db);}
+  await sendNtfy(text);
+  sendCMB(text);
+  st.className=inApp?"ok":"bad";
+  st.innerHTML=inApp
+    ?"\u2705 Заявка доставлена в программу «Сиропы 4» и в WhatsApp."
+    :"\u26A0\uFE0F В программу не попала (склад не ответил) — откроется WhatsApp, заявка дойдёт через него. Покажите этот экран мастеру при необходимости.";
+  btn.disabled=false;btn.textContent=tab==="s"?"Отправить заказ":"Отправить заявку на ремонт";
+  if(inApp&&tab==="s"){for(var k in counts){counts[k]=0;byId("n"+k).textContent="0";}}
+  if(inApp){byId("rDesc").value="";}
+  var u="https://wa.me/"+WA_PHONE+"?text="+encodeURIComponent(text);
+  setTimeout(function(){window.location.href=u;},400);
 };
 
-function init(){
-  if(OBJ){
-    document.getElementById('noObj').className='warn hidden';
-    document.getElementById('objBox').className='box';
-    document.getElementById('objId').textContent='ID: '+OBJ;
-  } else {
-    document.getElementById('noObj').className='warn';
-  }
-  renderItems(); updateSum();
-  flushQueue();
-}
-init();
+resolveObject();
+buildSyrups();
+updateBar();
 </script>
 </body>
 </html>
