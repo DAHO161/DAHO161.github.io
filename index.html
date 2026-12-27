@@ -120,8 +120,8 @@
 
 <div id="appBody" style="display:none;">
   <div class="tabs">
-    <div class="tab on" id="tabS" onclick="showPane('s')">🧴 Сиропы</div>
-    <div class="tab" id="tabR" onclick="showPane('r')">🛠 Ремонт</div>
+    <div class="tab on" id="tabS">🧴 Сиропы</div>
+    <div class="tab" id="tabR">🛠 Ремонт</div>
   </div>
 
   <div class="pane on" id="paneS">
@@ -129,7 +129,7 @@
     <div id="list"></div>
     <div class="total">Выбрано: <b id="total">0</b> шт.</div>
     <div class="status" id="statusS"></div>
-    <button class="send" onclick="sendOrder()">✅ Отправить заказ</button>
+    <button class="send" id="sendOrderBtn">✅ Отправить заказ</button>
     <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
   </div>
 
@@ -148,8 +148,8 @@
     <div class="field">
       <label>Срочность</label>
       <div class="urg">
-        <div id="urgU" onclick="setUrg('u')">🚨 Срочно</div>
-        <div id="urgP" class="on-p" onclick="setUrg('p')">🗓 Планово</div>
+        <div id="urgU">🚨 Срочно</div>
+        <div id="urgP" class="on-p">🗓 Планово</div>
       </div>
     </div>
     <div class="field">
@@ -157,14 +157,14 @@
       <textarea id="desc" placeholder="Например: не морозит, течёт вода, не включается…"></textarea>
     </div>
     <div class="status" id="statusR"></div>
-    <button class="send rep" onclick="sendRepair()">✅ Отправить заявку на ремонт</button>
+    <button class="send rep" id="sendRepairBtn">✅ Отправить заявку на ремонт</button>
     <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
   </div>
 
 
   <div id="orderPanel" style="display:none;">
     <div class="card" style="border-color:rgba(46,168,255,.35);">
-      <div id="opTitle" style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#8fb8ff;">📦 СТАТУС ЗАКАЗА</div>
+      <div id="opPanelTitle" style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#8fb8ff;">📦 СТАТУС ЗАКАЗА</div>
       <div id="opStatus" style="font-size:17px;font-weight:800;margin-top:8px;">…</div>
       <div id="opItems" style="font-size:13px;color:#9fb6d8;margin-top:6px;line-height:1.5;"></div>
       <div id="opNote" style="font-size:12px;color:#8fb8ff;margin-top:6px;"></div>
@@ -178,10 +178,11 @@
 
   </div>
 
-  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.18</div>
+  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.19</div>
 </div>
 
 <script>
+(function main() {
 const API   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
 
 /* ==== РЕЕСТР ОБЪЕКТОВ: ссылка вида ?id=DH-XXXX (без ключей) ==== */
@@ -224,9 +225,8 @@ if (!REGISTRY[OBJECT_ID]) {
         '<div style="color:#9fb6d8;font-size:14px;margin-top:8px;line-height:1.6;">Страница открывается по QR-наклейке объекта.<br>Отсканируйте наклейку ещё раз — и заявка уйдёт на склад DAHO.</div>' +
       '</div>' +
     '</div>';
+  return;
 }
-else {
-(function(){
 let OBJECT = REGISTRY[OBJECT_ID].n || ('Объект ' + OBJECT_ID);
 document.getElementById('objName').textContent = OBJECT;
 document.getElementById('objSub').textContent  = 'объект ' + OBJECT_ID;
@@ -308,11 +308,13 @@ ITEMS.forEach((name, i) => {
   row.innerHTML =
     '<div class="name">' + name + '</div>' +
     '<div class="ctrl">' +
-      '<button class="btn" onclick="ch(' + i + ',-1)">−</button>' +
+      '<button class="btn" id="minus' + i + '">−</button>' +
       '<div class="val" id="v' + i + '">0</div>' +
-      '<button class="btn" onclick="ch(' + i + ',1)">+</button>' +
+      '<button class="btn" id="plus' + i + '">+</button>' +
     '</div>';
   list.appendChild(row);
+  document.getElementById('minus' + i).addEventListener('click', () => ch(i, -1));
+  document.getElementById('plus' + i).addEventListener('click', () => ch(i, 1));
 });
 
 function showPane(p) {
@@ -485,12 +487,11 @@ const ST_LABEL = {
   done:   ['✅ Заказ доставлен', '#2ecc71'],
   cancel: ['❌ Заказ отменён', '#ff6b6b']
 };
-const ST_LABEL_REP = {
-  new:    ['🆕 Заявка отправлена — обрабатываем', '#2ea8ff'],
-  work:   ['🔧 Заявка взята в работу', '#f0b429'],
-  road:   ['🚚 Мастер выехал', '#f0b429'],
-  done:   ['✅ Выполнено', '#2ecc71'],
-  cancel: ['❌ Заявка отменена', '#ff6b6b']
+const REP_LABEL = {
+  new:    ['🆕 Заявка отправлена — обрабатывается', '#2ea8ff'],
+  work:   ['🔧 Взята в работу — мастер готовится', '#f0b429'],
+  road:   ['🚚 Мастер выехал к вам', '#f0b429'],
+  done:   ['✅ Выполнено', '#2ecc71']
 };
 
 let editingMode = false;
@@ -498,7 +499,7 @@ let curOrder    = null;
 
 function editingNote() { return 'обновлено клиентом ' + nowStamp(); }
 
-async function findMyOrder() {
+async function findMyEntry() {
   try {
     const r = await fetch(API, { cache: 'no-store' });
     if (!r.ok) return null;
@@ -536,21 +537,22 @@ async function updateMyOrder(ts, items, note) {
 async function refreshOrderPanel() {
   const panel = document.getElementById('orderPanel');
   if (!panel) return;
-  const z = await findMyOrder();
-  if (!z) { panel.style.display = 'none'; return; }
+  const z = await findMyEntry();
+  if (!z) { panel.style.display = 'none'; curOrder = null; return; }
   curOrder = z;
-  const isRep = z.kind === 'repair';
-  const st = isRep ? ST_LABEL_REP[z.st || 'new'] : ST_LABEL[z.st || 'new'];
   panel.style.display = 'block';
-  const opT = document.getElementById('opTitle');
-  if (opT) opT.textContent = isRep ? '🛠 СТАТУС ЗАЯВКИ НА РЕМОНТ' : '📦 СТАТУС ЗАКАЗА';
+  const isRep = z.kind === 'repair';
+  document.getElementById('opPanelTitle').textContent = isRep ? '🛠 СТАТУС ЗАЯВКИ' : '📦 СТАТУС ЗАКАЗА';
+  const st = (isRep ? REP_LABEL : ST_LABEL)[z.st || 'new'];
   const opSt = document.getElementById('opStatus');
   opSt.textContent = st[0];
   opSt.style.color = st[1];
   document.getElementById('opItems').textContent = isRep
-    ? [z.equip ? ('🔧 ' + z.equip) : '', z.urg ? ('⚡ ' + z.urg) : '', z.txt || ''].filter(Boolean).join(' · ')
+    ? (z.equip || '') + (z.urg ? ' · ' + z.urg : '')
     : (z.items || []).map(it => it.n + ' × ' + it.q).join(', ');
-  document.getElementById('opNote').textContent = z.note ? ('✏️ ' + z.note) : '';
+  document.getElementById('opNote').textContent = isRep
+    ? (z.txt ? z.txt : '')
+    : (z.note ? ('✏️ ' + z.note) : '');
   const editable = !isRep && (!z.st || z.st === 'new');
   document.getElementById('opBtns').style.display = editable ? 'flex' : 'none';
 }
@@ -568,11 +570,11 @@ function restoreCounts(z) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-document.getElementById('opEdit').addEventListener('click', () => { if (curOrder) { editingMode = true;  restoreCounts(curOrder); } });
-document.getElementById('opAdd').addEventListener('click', () => { if (curOrder) { editingMode = true;  restoreCounts(curOrder); } });
+document.getElementById('opEdit').addEventListener('click', () => { if (curOrder && curOrder.kind === 'order') { editingMode = true;  restoreCounts(curOrder); } });
+document.getElementById('opAdd').addEventListener('click', () => { if (curOrder && curOrder.kind === 'order') { editingMode = true;  restoreCounts(curOrder); } });
 
 document.getElementById('opCancel').addEventListener('click', async () => {
-  if (!curOrder) return;
+  if (!curOrder || curOrder.kind !== 'order') return;
   if (!confirm('Отменить заказ? Заявка на складе получит пометку «отменена клиентом».')) return;
   const btn = document.getElementById('opCancel');
   btn.disabled = true; btn.textContent = 'Отменяю…';
@@ -608,10 +610,16 @@ document.getElementById('opCancel').addEventListener('click', async () => {
   }
 });
 
+document.getElementById('tabS').addEventListener('click', () => showPane('s'));
+document.getElementById('tabR').addEventListener('click', () => showPane('r'));
+document.getElementById('urgU').addEventListener('click', () => setUrg('u'));
+document.getElementById('urgP').addEventListener('click', () => setUrg('p'));
+document.getElementById('sendOrderBtn').addEventListener('click', sendOrder);
+document.getElementById('sendRepairBtn').addEventListener('click', sendRepair);
+
 setInterval(refreshOrderPanel, 30000);
 refreshOrderPanel();
 })();
-}
 </script>
 </body>
 </html>
