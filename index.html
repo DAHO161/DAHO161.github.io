@@ -164,7 +164,7 @@
 
   <div id="orderPanel" style="display:none;">
     <div class="card" style="border-color:rgba(46,168,255,.35);">
-      <div style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#8fb8ff;">📦 СТАТУС ЗАКАЗА</div>
+      <div id="opTitle" style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#8fb8ff;">📦 СТАТУС ЗАКАЗА</div>
       <div id="opStatus" style="font-size:17px;font-weight:800;margin-top:8px;">…</div>
       <div id="opItems" style="font-size:13px;color:#9fb6d8;margin-top:6px;line-height:1.5;"></div>
       <div id="opNote" style="font-size:12px;color:#8fb8ff;margin-top:6px;"></div>
@@ -178,7 +178,7 @@
 
   </div>
 
-  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.17</div>
+  <div class="footer">DAHO · поставщик сиропов и оборудования · v 27.12.18</div>
 </div>
 
 <script>
@@ -224,8 +224,9 @@ if (!REGISTRY[OBJECT_ID]) {
         '<div style="color:#9fb6d8;font-size:14px;margin-top:8px;line-height:1.6;">Страница открывается по QR-наклейке объекта.<br>Отсканируйте наклейку ещё раз — и заявка уйдёт на склад DAHO.</div>' +
       '</div>' +
     '</div>';
-  throw new Error('no object');
 }
+else {
+(function(){
 let OBJECT = REGISTRY[OBJECT_ID].n || ('Объект ' + OBJECT_ID);
 document.getElementById('objName').textContent = OBJECT;
 document.getElementById('objSub').textContent  = 'объект ' + OBJECT_ID;
@@ -484,6 +485,13 @@ const ST_LABEL = {
   done:   ['✅ Заказ доставлен', '#2ecc71'],
   cancel: ['❌ Заказ отменён', '#ff6b6b']
 };
+const ST_LABEL_REP = {
+  new:    ['🆕 Заявка отправлена — обрабатываем', '#2ea8ff'],
+  work:   ['🔧 Заявка взята в работу', '#f0b429'],
+  road:   ['🚚 Мастер выехал', '#f0b429'],
+  done:   ['✅ Выполнено', '#2ecc71'],
+  cancel: ['❌ Заявка отменена', '#ff6b6b']
+};
 
 let editingMode = false;
 let curOrder    = null;
@@ -497,7 +505,7 @@ async function findMyOrder() {
     const t = (await r.text()).trim();
     let a; try { a = JSON.parse(t); } catch (e) { return null; }
     if (!Array.isArray(a)) return null;
-    const mine = a.filter(e => e && e.kind === 'order' && e.id === OBJECT_ID);
+    const mine = a.filter(e => e && (e.kind === 'order' || e.kind === 'repair') && e.id === OBJECT_ID);
     if (!mine.length) return null;
     mine.sort((x, y) => String(y.ts).localeCompare(String(x.ts)));
     return mine[0];
@@ -531,14 +539,19 @@ async function refreshOrderPanel() {
   const z = await findMyOrder();
   if (!z) { panel.style.display = 'none'; return; }
   curOrder = z;
-  const st = ST_LABEL[z.st || 'new'];
+  const isRep = z.kind === 'repair';
+  const st = isRep ? ST_LABEL_REP[z.st || 'new'] : ST_LABEL[z.st || 'new'];
   panel.style.display = 'block';
+  const opT = document.getElementById('opTitle');
+  if (opT) opT.textContent = isRep ? '🛠 СТАТУС ЗАЯВКИ НА РЕМОНТ' : '📦 СТАТУС ЗАКАЗА';
   const opSt = document.getElementById('opStatus');
   opSt.textContent = st[0];
   opSt.style.color = st[1];
-  document.getElementById('opItems').textContent = (z.items || []).map(it => it.n + ' × ' + it.q).join(', ');
+  document.getElementById('opItems').textContent = isRep
+    ? [z.equip ? ('🔧 ' + z.equip) : '', z.urg ? ('⚡ ' + z.urg) : '', z.txt || ''].filter(Boolean).join(' · ')
+    : (z.items || []).map(it => it.n + ' × ' + it.q).join(', ');
   document.getElementById('opNote').textContent = z.note ? ('✏️ ' + z.note) : '';
-  const editable = !z.st || z.st === 'new';
+  const editable = !isRep && (!z.st || z.st === 'new');
   document.getElementById('opBtns').style.display = editable ? 'flex' : 'none';
 }
 
@@ -597,6 +610,8 @@ document.getElementById('opCancel').addEventListener('click', async () => {
 
 setInterval(refreshOrderPanel, 30000);
 refreshOrderPanel();
+})();
+}
 </script>
 </body>
 </html>
