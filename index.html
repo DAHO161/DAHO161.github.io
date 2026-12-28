@@ -184,7 +184,7 @@
 
   </div>
 
-  <div class="footer">DAHO · поставщик сиропов и оборудования · v 28.12.21</div>
+  <div class="footer">DAHO · поставщик сиропов и оборудования · v 28.12.22</div>
 </div>
 
 <script>
@@ -615,6 +615,7 @@ document.getElementById('opCancel').addEventListener('click', async () => {
 });
 
 /* ==== ПОДТВЕРЖДЕНИЕ ПРИЁМКИ ТОВАРА ==== */
+let accOpen = false
 let accChoice = null, accDraft = '', lastAccSig = 'init';
 
 function accFmtTime(iso) {
@@ -645,7 +646,7 @@ async function pushAccept(ts, res, note) {
 
 function accSig(z) {
   if (!z || z.kind !== 'order' || (z.st || 'new') !== 'done') return 'none';
-  return 'done|' + (z.accept ? z.accept.res : '-') + '|' + (accChoice || '-');
+  return 'done|' + (z.accept ? z.accept.res : '-') + '|' + (accChoice || '-') + '|' + (accOpen ? 'o' : '-');
 }
 
 function renderAccept(z) {
@@ -673,7 +674,7 @@ function renderAccept(z) {
     body.appendChild(l1);
     const l2 = document.createElement('div');
     l2.style.cssText = 'font-size:12px;color:#9fb6d8;margin-top:4px;line-height:1.5;';
-    l2.textContent = 'Отметка сохранена ' + accFmtTime(a.ts) + ' — подтверждение по коду объекта. Это ваше доказательство доставки.';
+    l2.textContent = 'Отметка сохранена ' + accFmtTime(a.ts) + ' — подтверждение клиентом. Это ваше доказательство доставки.';
     body.appendChild(l2);
     if (a.note) {
       const l3 = document.createElement('div');
@@ -691,95 +692,80 @@ function renderAccept(z) {
 
   const wrap = document.createElement('div');
   wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:12px;';
-  const opts = [
-    ['full',     '✅ Товар получен полностью', 'linear-gradient(135deg,#2ecc71,#27ae60)'],
-    ['part',     '⚠️ Получено частично',       'linear-gradient(135deg,#f0b429,#dd920b)'],
-    ['mismatch', '🚩 Есть расхождение',        'linear-gradient(135deg,#ff6b6b,#e02424)']
-  ];
-  opts.forEach(o => {
-    const b = document.createElement('button');
-    b.style.cssText = 'padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;background:' + o[2] + ';box-shadow:0 4px 14px rgba(0,0,0,.25);';
-    b.textContent = o[1];
-    b.addEventListener('click', () => { accChoice = o[0]; accDraft = ''; lastAccSig = ''; renderAccept(curOrder); });
-    wrap.appendChild(b);
-  });
-  body.appendChild(wrap);
-
-  if (!accChoice) return;
-
-  if (accChoice !== 'full') {
-    const fl = document.createElement('div');
-    fl.style.cssText = 'margin-top:12px;';
-    const lb = document.createElement('div');
-    lb.style.cssText = 'color:#9fb6d8;font-size:13px;margin-bottom:6px;font-weight:600;';
-    lb.textContent = 'Что именно не так (необязательно):';
-    const ta = document.createElement('textarea');
-    ta.id = 'accNote';
-    ta.style.cssText = 'width:100%;background:#0c1930;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px;font-family:inherit;min-height:70px;resize:vertical;';
-    ta.value = accDraft;
-    ta.addEventListener('input', () => { accDraft = ta.value; });
-    fl.appendChild(lb); fl.appendChild(ta);
-    body.appendChild(fl);
-  }
-
-  const cl = document.createElement('div');
-  cl.style.cssText = 'margin-top:12px;';
-  const cLb = document.createElement('div');
-  cLb.style.cssText = 'color:#9fb6d8;font-size:13px;margin-bottom:6px;font-weight:600;';
-  cLb.textContent = '🔐 Код объекта — подтвердить может только владелец точки:';
-  const cIn = document.createElement('input');
-  cIn.id = 'accCode';
-  cIn.inputMode = 'numeric';
-  cIn.maxLength = 4;
-  cIn.autocomplete = 'off';
-  cIn.placeholder = '••••';
-  cIn.style.cssText = 'width:150px;text-align:center;letter-spacing:8px;font-size:24px;font-weight:800;background:#0c1930;border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#fff;padding:11px;';
-  cl.appendChild(cLb); cl.appendChild(cIn);
-  body.appendChild(cl);
 
   const okBtn = document.createElement('button');
   okBtn.id = 'accConfirmBtn';
-  okBtn.style.cssText = 'display:block;width:100%;margin-top:12px;border:none;cursor:pointer;background:linear-gradient(135deg,#2ea8ff,#1f8fe6);color:#fff;font-size:17px;font-weight:800;padding:16px;border-radius:14px;';
-  okBtn.textContent = '✔ Подтвердить приёмку';
-  okBtn.addEventListener('click', confirmAccept);
-  body.appendChild(okBtn);
+  okBtn.style.cssText = 'padding:16px;border:none;border-radius:14px;font-size:17px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2ecc71,#27ae60);box-shadow:0 4px 14px rgba(0,0,0,.25);';
+  okBtn.textContent = '✅ Товар получен — отправить';
+  okBtn.addEventListener('click', () => doAccept('full', ''));
+  wrap.appendChild(okBtn);
 
-  const stL = document.createElement('div');
-  stL.id = 'accStatus';
-  stL.style.cssText = 'text-align:center;min-height:22px;margin-top:8px;font-size:14px;';
-  body.appendChild(stL);
+  const alt = document.createElement('button');
+  alt.style.cssText = 'padding:10px;border:none;border-radius:12px;font-size:14px;font-weight:600;color:#9fb6d8;cursor:pointer;background:rgba(255,255,255,.06);';
+  alt.textContent = 'Есть расхождение? Сообщить';
+  alt.addEventListener('click', () => { accOpen = true; accChoice = null; accDraft = ''; lastAccSig = ''; renderAccept(curOrder); });
+  wrap.appendChild(alt);
+  body.appendChild(wrap);
 
-  cIn.addEventListener('keydown', e => { if (e.key === 'Enter') confirmAccept(); });
+  if (!accOpen) return;
+
+  const opts = [
+    ['part',     '⚠️ Получено частично', 'linear-gradient(135deg,#f0b429,#dd920b)'],
+    ['mismatch', '🚩 Есть расхождение',  'linear-gradient(135deg,#ff6b6b,#e02424)']
+  ];
+  const wrap2 = document.createElement('div');
+  wrap2.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:4px;';
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.style.cssText = 'padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;background:' + o[2] + ';box-shadow:0 4px 14px rgba(0,0,0,.25);';
+    b.textContent = o[1] + (accChoice === o[0] ? '  ✓' : '');
+    b.addEventListener('click', () => { accChoice = o[0]; renderAccept(curOrder); });
+    wrap2.appendChild(b);
+  });
+  body.appendChild(wrap2);
+
+  if (!accChoice) return;
+
+  const fl = document.createElement('div');
+  fl.style.cssText = 'margin-top:12px;';
+  const lb = document.createElement('div');
+  lb.style.cssText = 'color:#9fb6d8;font-size:13px;margin-bottom:6px;font-weight:600;';
+  lb.textContent = 'Что именно не так (необязательно):';
+  const ta = document.createElement('textarea');
+  ta.id = 'accNote';
+  ta.style.cssText = 'width:100%;background:#0c1930;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px;font-family:inherit;min-height:70px;resize:vertical;';
+  ta.value = accDraft;
+  ta.addEventListener('input', () => { accDraft = ta.value; });
+  fl.appendChild(lb); fl.appendChild(ta);
+  body.appendChild(fl);
+
+  const send2 = document.createElement('button');
+  send2.id = 'accSendBtn';
+  send2.style.cssText = 'display:block;width:100%;margin-top:12px;border:none;cursor:pointer;background:linear-gradient(135deg,#2ea8ff,#1f8fe6);color:#fff;font-size:17px;font-weight:800;padding:16px;border-radius:14px;';
+  send2.textContent = '📨 Отправить';
+  send2.addEventListener('click', () => doAccept(accChoice, accDraft));
+  body.appendChild(send2);
 }
 
-async function confirmAccept() {
+async function doAccept(res, note) {
   if (!curOrder) return;
-  const cIn = document.getElementById('accCode');
   const st = document.getElementById('accStatus');
-  if (!cIn || !st) return;
-  const v = (cIn.value || '').trim();
-  if (v !== CODE) {
-    st.textContent = 'Неверный код объекта — подтвердить может только владелец точки.';
-    st.style.color = '#ff9d9d';
-    return;
-  }
-  st.textContent = 'Сохраняю…'; st.style.color = '';
-  const btn = document.getElementById('accConfirmBtn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Сохраняю…'; }
-  const res = accChoice, note = accDraft;
+  const btn = document.getElementById('accConfirmBtn') || document.getElementById('accSendBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Отправляю…'; }
+  if (st) { st.textContent = 'Сохраняю…'; st.style.color = ''; }
   const ok = await pushAccept(curOrder.ts, res, note);
-  if (btn) { btn.disabled = false; btn.textContent = '✔ Подтвердить приёмку'; }
+  if (btn) { btn.disabled = false; btn.textContent = 'Отправляю…'; }
   if (ok) {
     curOrder.accept = { res: res, note: note, ts: new Date().toISOString() };
-    accChoice = null; accDraft = ''; lastAccSig = '';
+    accChoice = null; accDraft = ''; accOpen = false; lastAccSig = '';
     renderAccept(curOrder);
     const RES = { full: 'Товар получен полностью', part: 'Получено частично', mismatch: 'Есть расхождение' };
-    const lines = ['*Результат:* ' + (RES[res] || res), '*Подтверждено клиентом по коду объекта*'];
+    const lines = ['*Результат:* ' + (RES[res] || res), '*Подтверждено клиентом с его телефона*'];
     if (note) lines.splice(1, 0, '*Примечание:* ' + note);
     notifyWhatsApp(blank('ПРИЁМКА ТОВАРА', lines));
   } else {
-    st.textContent = 'Не удалось сохранить — проверьте интернет и повторите.';
-    st.style.color = '#ff9d9d';
+    if (btn) { btn.textContent = 'Отправить ещё раз'; }
+    if (st) { st.textContent = 'Не удалось сохранить — проверьте интернет и повторите.'; st.style.color = '#ff9d9d'; }
   }
 }
 
