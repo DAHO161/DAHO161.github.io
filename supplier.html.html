@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAHO · Поставщик</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: linear-gradient(160deg, #0d1b3d 0%, #132a5c 60%, #1a3a7a 100%);
+  min-height: 100vh; color: #eaf1ff; padding: 16px 14px 40px; }
+.wrap { max-width: 480px; margin: 0 auto; }
+.header { text-align: center; padding: 18px 0 10px; }
+.logo { font-size: 30px; font-weight: 900; letter-spacing: 4px; color: #ffd166; }
+.sub { font-size: 13px; color: #9fb6d8; margin-top: 4px; }
+.card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px; padding: 16px; margin-top: 14px; }
+.card-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; color: #ffd166; }
+.big { font-size: 28px; font-weight: 900; }
+.hint { font-size: 12px; color: #9fb6d8; margin-top: 6px; line-height: 1.5; }
+.upd { font-size: 11px; color: #7e97bd; margin-top: 8px; }
+.batch { border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.b-row { font-size: 14px; margin-top: 4px; }
+.b-id { font-weight: 800; color: #fff; }
+.b-soft { color: #9fb6d8; font-size: 12px; }
+.ok { color: #4ade80; font-weight: 700; }
+.wait { color: #fbbf24; font-weight: 700; }
+.paid { color: #4ade80; font-weight: 700; }
+.part { color: #fbbf24; font-weight: 700; }
+.none { color: #9fb6d8; }
+.btn { display: block; width: 100%; border: none; border-radius: 12px; padding: 13px; margin-top: 10px;
+  font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.btn-ok { background: #16a34a; color: #fff; }
+.btn-ok:disabled { background: #2a4d8f; color: #9fb6d8; cursor: default; }
+.pick { display: block; width: 100%; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+  color: #eaf1ff; border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.p-row { font-size: 14px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.12); }
+.p-row:first-child { border-top: none; padding-top: 0; }
+.err { color: #f87171; font-weight: 700; }
+.footer { text-align: center; font-size: 11px; color: #7e97bd; margin-top: 26px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">DAHO</div>
+    <div class="sub">Поставщик · отгрузки, долг и оплаты</div>
+  </div>
+
+  <div id="pickPane" class="hidden">
+    <div class="card">
+      <div class="card-title">Выберите вашу организацию</div>
+      <div id="pickList"></div>
+      <div class="hint">Обычно по QR-коду страница открывается сразу на вашей карточке. Выбор нужен только если вы открыли ссылку вручную.</div>
+    </div>
+  </div>
+
+  <div id="mainPane" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:13px;color:#9fb6d8;">Поставщик</div>
+      <div id="supName" style="font-size:22px;font-weight:900;margin-top:4px;">—</div>
+      <div style="font-size:12px;color:#9fb6d8;margin-top:12px;">Задолженность DAHO перед вами</div>
+      <div id="supDebt" class="big">0 ₽</div>
+      <div id="supUpd" class="upd">обновляем…</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ваши отгрузки</div>
+      <div id="batchList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Оплаты от DAHO</div>
+      <div id="payList"></div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <button class="pick" id="btn-refresh" style="margin-top:0;">🔄 Обновить данные</button>
+    </div>
+  </div>
+
+  <div class="footer">DAHO · Учёт поставок · v 28.12.24</div>
+</div>
+
+<script>
+(function main() {
+  var DEFAULT_BIN = '01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
+  var params = new URLSearchParams(location.search);
+  var SUP_ID = (params.get('sup') || '').trim().toUpperCase();
+  var BIN = (params.get('bin') || '').trim() || DEFAULT_BIN;
+  var API = 'https://textdb.dev/api/data/' + BIN;
+  var BUSY = false, LAST_RECORD = null;
+
+  function pad(x){ return String(x).padStart(2,'0'); }
+  function fmt(ts){
+    var d = new Date(ts); if (isNaN(d)) return '';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth()+1) + '.' + d.getFullYear();
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function rub(x){ return Math.round(Number(x) || 0).toLocaleString('ru-RU'); }
+
+  async function getArr(){
+    var r = await fetch(API, { cache: 'no-store' });
+    if (!r.ok) return null;
+    var t = (await r.text()).trim();
+    var a; try { a = JSON.parse(t); } catch (e) { return null; }
+    return Array.isArray(a) ? a : null;
+  }
+
+  async function getRecord(){
+    var a = await getArr();
+    if (!a) return null;
+    for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].kind === 'supfin') { LAST_RECORD = a; return a[i]; }
+    return null;
+  }
+
+  // Сколько оплачено по конкретной партии: сначала оплаты «за партию», затем нераспределённые по очереди
+  function shipPaid(b, pays){
+    var paid = 0;
+    (pays || []).forEach(function(p){ if (p.forShip && String(p.forShip) === String(b.id)) paid += Number(p.amount) || 0; });
+    var rest = (Number(b.amount) || 0) - paid;
+    (pays || []).filter(function(p){ return !p.forShip && String(p.supId) === String(b.supId); })
+      .sort(function(x, y){ return new Date(x.ts) - new Date(y.ts); })
+      .forEach(function(p){
+        if (rest <= 0) return;
+        var d = Math.min(rest, Number(p.amount) || 0);
+        paid += d; rest -= d;
+      });
+    return paid;
+  }
+
+  function render(){
+    getRecord().then(function(rec){
+      if (!rec || !Array.isArray(rec.sups) || !rec.sups.length){
+        document.getElementById('pickList').innerHTML = '<div class="hint">Данные поставщиков пока не заведены в приложении DAHO. Откройте эту страницу позже или по QR-коду из приложения.</div>';
+        document.getElementById('pickPane').classList.remove('hidden');
+        document.getElementById('mainPane').classList.add('hidden');
+        return;
+      }
+      var known = rec.sups.some(function(s){ return String(s.id) === SUP_ID; });
+      if (!SUP_ID || !known){
+        document.getElementById('pickList').innerHTML = rec.sups.map(function(s){
+          return '<button class="pick" onclick="location.search=\'?sup=' + encodeURIComponent(s.id) + (BIN ? '&bin=' + encodeURIComponent(BIN) : '') + '\'">' + esc(s.name) + '</button>';
+        }).join('');
+        document.getElementById('pickPane').classList.remove('hidden');
+        document.getElementById('mainPane').classList.add('hidden');
+        return;
+      }
+      var me = rec.sups.find(function(s){ return String(s.id) === SUP_ID; });
+      var ships = (rec.ships || []).filter(function(b){ return String(b.supId) === SUP_ID; });
+      var pays  = (rec.pays  || []).filter(function(p){ return String(p.supId) === SUP_ID; });
+      var debt = 0;
+      ships.forEach(function(b){ debt += Number(b.amount) || 0; });
+      pays.forEach(function(p){ debt -= Number(p.amount) || 0; });
+      debt = Math.round(debt * 100) / 100;
+
+      document.getElementById('pickPane').classList.add('hidden');
+      document.getElementById('mainPane').classList.remove('hidden');
+      document.getElementById('supName').textContent = me.name || SUP_ID;
+      document.getElementById('supDebt').textContent = rub(Math.max(0, debt)) + ' ₽';
+      document.getElementById('supDebt').style.color = debt > 0.5 ? '#fbbf24' : '#4ade80';
+      var upd = rec.upd ? fmt(rec.upd) : fmt(new Date().toISOString());
+      document.getElementById('supUpd').textContent = 'обновлено ' + upd + ' · обновляется автоматически каждые 30 секунд';
+
+      var bl = ships.slice().reverse().map(function(b){
+        var amt = Number(b.amount) || 0;
+        var paid = shipPaid(b, pays);
+        var full = amt > 0 && paid >= amt - 0.5;
+        var st = b.accepted
+          ? '<span class="ok">✅ отгрузка принята · ' + fmt(b.accepted.ts) + '</span>'
+          : '<span class="wait">⏳ ожидает вашего подтверждения</span>';
+        var paySt = full ? '<span class="paid">💰 оплачено полностью</span>'
+          : (paid > 0 ? '<span class="part">💰 оплачено ' + rub(paid) + ' из ' + rub(amt) + ' ₽</span>'
+                      : '<span class="none">💰 пока не оплачено</span>');
+        var btn = b.accepted ? ''
+          : '<button class="btn btn-ok" id="btn-got-' + esc(b.id) + '" onclick="confirmGot(\'' + esc(b.id) + '\')">✅ Товар получил</button>';
+        return '<div class="batch">'
+          + '<div class="b-row"><span class="b-id">' + esc(b.id) + '</span> · ' + fmt(b.ts) + '</div>'
+          + '<div class="b-row">' + esc(b.items || 'состав не указан') + '</div>'
+          + '<div class="b-row b-soft">Сумма: <b style="color:#fff;">' + rub(amt) + ' ₽</b></div>'
+          + '<div class="b-row">' + paySt + '</div>'
+          + '<div class="b-row">' + st + '</div>'
+          + btn + '</div>';
+      }).join('');
+      document.getElementById('batchList').innerHTML = bl || '<div class="hint">Отгрузок для вас пока не было.</div>';
+
+      var pl = pays.slice().reverse().map(function(p){
+        var forW = p.forShip ? 'за партию <b style="color:#fff;">' + esc(p.forShip) + '</b>' : 'по совокупности долга';
+        return '<div class="p-row">💸 <b style="color:#fff;">' + rub(p.amount) + ' ₽</b> · ' + forW + ' · ' + fmt(p.ts) + '</div>';
+      }).join('');
+      document.getElementById('payList').innerHTML = pl || '<div class="hint">Оплат пока не было.</div>';
+    }).catch(function(){
+      document.getElementById('supUpd').innerHTML = '<span class="err">нет связи с хранилищем — проверьте интернет, повторим через 30 секунд</span>';
+    });
+  }
+
+  window.confirmGot = async function(batchId){
+    if (BUSY) return;
+    BUSY = true;
+    var btn = document.getElementById('btn-got-' + batchId);
+    if (btn) { btn.disabled = true; btn.textContent = 'Отправляю…'; }
+    var done = false;
+    for (var attempt = 0; attempt < 3 && !done; attempt++) {
+      try {
+        var a = await getArr();
+        if (!Array.isArray(a)) break;
+        var rec = null;
+        for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].kind === 'supfin') { rec = a[i]; break; }
+        if (rec) {
+          var b = (rec.ships || []).find(function(x){ return String(x.id) === String(batchId); });
+          if (b && !b.accepted) {
+            b.accepted = { ts: new Date().toISOString(), by: SUP_ID };
+            var w = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(a) });
+            if (w.ok) {
+              // проверяем, что отметка не затёрлась параллельной записью приложения
+              var chk = await getArr();
+              if (Array.isArray(chk)) {
+                var rr = null;
+                for (var k = chk.length - 1; k >= 0; k--) if (chk[k] && chk[k].kind === 'supfin') { rr = chk[k]; break; }
+                var bb = rr && (rr.ships || []).find(function(x){ return String(x.id) === String(batchId); });
+                if (bb && bb.accepted) done = true; else await new Promise(function(r){ setTimeout(r, 1500); });
+              }
+            }
+          } else if (b && b.accepted) done = true;
+        }
+      } catch (e) {}
+    }
+    BUSY = false;
+    if (btn) { btn.disabled = false; btn.textContent = done ? '✅ Подтверждено' : '✅ Товар получил'; }
+    render();
+  };
+
+  document.getElementById('btn-refresh').addEventListener('click', render);
+  setInterval(render, 30000);
+  render();
+})();
+</script>
+</body>
+</html>
