@@ -19,9 +19,17 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
 .big { font-size: 28px; font-weight: 900; }
 .hint { font-size: 12px; color: #9fb6d8; margin-top: 6px; line-height: 1.5; }
 .upd { font-size: 11px; color: #7e97bd; margin-top: 8px; }
-.batch { border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.inv { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 14px; margin-top: 10px; }
+.inv-hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.18); padding-bottom: 8px; }
+.inv-title { font-size: 13px; font-weight: 900; line-height: 1.3; }
+.inv-num { font-size: 15px; font-weight: 900; color: #ffd166; }
+.inv-date { font-size: 12px; color: #9fb6d8; margin-top: 4px; }
+table.inv-t { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+table.inv-t th { border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); padding: 5px 4px; font-size: 11px; color: #cdd9ee; }
+table.inv-t td { border: 1px solid rgba(255,255,255,0.14); padding: 6px 5px; vertical-align: top; }
+table.inv-t td.num { text-align: right; white-space: nowrap; font-weight: 700; }
+.inv-total { text-align: right; font-size: 14px; font-weight: 900; margin-top: 8px; }
 .b-row { font-size: 14px; margin-top: 4px; }
-.b-id { font-weight: 800; color: #fff; }
 .b-soft { color: #9fb6d8; font-size: 12px; }
 .ok { color: #4ade80; font-weight: 700; }
 .wait { color: #fbbf24; font-weight: 700; }
@@ -32,13 +40,12 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
   font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
 .btn-ok { background: #16a34a; color: #fff; }
 .btn-ok:disabled { background: #2a4d8f; color: #9fb6d8; cursor: default; }
-.pick { display: block; width: 100%; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
-  color: #eaf1ff; border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn-pr { background: rgba(255,255,255,0.1); color: #eaf1ff; border: 1px solid rgba(255,255,255,0.2); padding: 8px; font-size: 12px; }
 .p-row { font-size: 14px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.12); }
 .p-row:first-child { border-top: none; padding-top: 0; }
 .err { color: #f87171; font-weight: 700; }
 .footer { text-align: center; font-size: 11px; color: #7e97bd; margin-top: 26px; }
-.hidden { display: none; }
+@media print { body { background: #fff; color: #000; padding: 0; } .card, .header, .footer, .btn, .no-print { display: none !important; } .inv-print-wrap { display: block !important; background: #fff; } }
 </style>
 </head>
 <body>
@@ -48,11 +55,11 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
     <div class="sub">Поставщик · отгрузки, долг и оплаты</div>
   </div>
 
-  <div id="pickPane" class="hidden">
-    <div class="card">
-      <div class="card-title">Выберите вашу организацию</div>
-      <div id="pickList"></div>
-      <div class="hint">Обычно по QR-коду страница открывается сразу на вашей карточке. Выбор нужен только если вы открыли ссылку вручную.</div>
+  <div id="noQrPane" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:40px;">🔒</div>
+      <div class="card-title" style="margin-top:8px;">Отсканируйте QR-код из приложения DAHO</div>
+      <div class="hint">Страница поставщика открывается только по вашему личному QR-коду из приложения. Открыв её вручную без кода, данные не видны.</div>
     </div>
   </div>
 
@@ -66,7 +73,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
     </div>
 
     <div class="card">
-      <div class="card-title">Ваши отгрузки</div>
+      <div class="card-title">Ваши накладные</div>
       <div id="batchList"></div>
     </div>
 
@@ -76,28 +83,39 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
     </div>
 
     <div class="card" style="text-align:center;">
-      <button class="pick" id="btn-refresh" style="margin-top:0;">🔄 Обновить данные</button>
+      <button class="btn btn-pr" id="btn-refresh" style="margin-top:0;">🔄 Обновить данные</button>
     </div>
   </div>
 
-  <div class="footer">DAHO · Учёт поставок · v 28.12.24</div>
+  <div class="footer">DAHO · Учёт поставок · v 29.12.24</div>
 </div>
 
 <script>
 (function main() {
-  var DEFAULT_BIN = '01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
   var params = new URLSearchParams(location.search);
   var SUP_ID = (params.get('sup') || '').trim().toUpperCase();
-  var BIN = (params.get('bin') || '').trim() || DEFAULT_BIN;
+  var BIN = (params.get('bin') || '').trim();
+  if (!BIN) { showNoQr('Не указано хранилище. Отсканируйте QR-код из приложения DAHO.'); return; }
+  if (!SUP_ID) { showNoQr('Не указан поставщик. Отсканируйте QR-код из приложения DAHO.'); return; }
   var API = 'https://textdb.dev/api/data/' + BIN;
-  var BUSY = false, LAST_RECORD = null;
+  var BUSY = false;
+
+  function showNoQr(msg){
+    document.getElementById('noQrPane').classList.remove('hidden');
+    document.getElementById('mainPane').classList.add('hidden');
+    if (msg) document.getElementById('noQrPane').querySelector('.hint').textContent = msg;
+  }
 
   function pad(x){ return String(x).padStart(2,'0'); }
   function fmt(ts){
     var d = new Date(ts); if (isNaN(d)) return '';
     return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth()+1) + '.' + d.getFullYear();
   }
-  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function fmtDate(ts){
+    var d = new Date(ts); if (isNaN(d)) return '';
+    return pad(d.getDate()) + '.' + pad(d.getMonth()+1) + '.' + d.getFullYear();
+  }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>\"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[m]; }); }
   function rub(x){ return Math.round(Number(x) || 0).toLocaleString('ru-RU'); }
 
   async function getArr(){
@@ -111,11 +129,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
   async function getRecord(){
     var a = await getArr();
     if (!a) return null;
-    for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].kind === 'supfin') { LAST_RECORD = a; return a[i]; }
+    for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].kind === 'supfin') return a[i];
     return null;
   }
 
-  // Сколько оплачено по конкретной партии: сначала оплаты «за партию», затем нераспределённые по очереди
   function shipPaid(b, pays){
     var paid = 0;
     (pays || []).forEach(function(p){ if (p.forShip && String(p.forShip) === String(b.id)) paid += Number(p.amount) || 0; });
@@ -130,24 +147,50 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
     return paid;
   }
 
+  function invoiceHtml(b, supName){
+    var amt = Number(b.amount) || 0;
+    var rows;
+    if (Array.isArray(b.pos) && b.pos.length){
+      rows = '<table class="inv-t"><tr><th style="width:26px;">№</th><th>Наименование</th><th style="width:52px;">Кол-во</th><th style="width:70px;">Цена закупки</th><th style="width:74px;">Сумма</th></tr>'
+        + b.pos.map(function(pp, i){
+          return '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(pp.name) + '</td><td class="num">' + (Number(pp.qty) || 0) + '</td><td class="num">' + rub(pp.price) + '</td><td class="num">' + rub(pp.sum) + '</td></tr>';
+        }).join('')
+        + '</table><div class="inv-total">Итого на сумму: ' + rub(amt) + ' ₽</div>';
+    } else {
+      rows = '<div class="b-row">' + esc(b.items || 'состав не указан') + '</div>'
+        + '<div class="b-row b-soft">Сумма: <b style="color:#fff;">' + rub(amt) + ' ₽</b></div>';
+    }
+    return '<div class="inv" id="inv-' + esc(b.id) + '">'
+      + '<div class="inv-hd">'
+      + '<div class="inv-title">НАКЛАДНАЯ<br>НА ПРИХОД ТОВАРА</div>'
+      + '<div style="text-align:right;"><div class="inv-num">№ ' + esc(b.id) + '</div><div class="inv-date">Дата: ' + fmtDate(b.ts) + '</div></div>'
+      + '</div>'
+      + '<div class="b-row" style="margin-top:8px;font-size:12px;color:#9fb6d8;">Поставщик: <b style="color:#fff;">' + esc(supName) + '</b></div>'
+      + '<div class="b-row" style="font-size:12px;color:#9fb6d8;">Получатель: <b style="color:#fff;">Склад ДАНО</b></div>'
+      + rows
+      + '<div class="no-print" id="st-' + esc(b.id) + '" style="margin-top:10px;"></div>'
+      + '</div>';
+  }
+
   function render(){
     getRecord().then(function(rec){
       if (!rec || !Array.isArray(rec.sups) || !rec.sups.length){
-        document.getElementById('pickList').innerHTML = '<div class="hint">Данные поставщиков пока не заведены в приложении DAHO. Откройте эту страницу позже или по QR-коду из приложения.</div>';
-        document.getElementById('pickPane').classList.remove('hidden');
-        document.getElementById('mainPane').classList.add('hidden');
+        document.getElementById('mainPane').classList.remove('hidden');
+        document.getElementById('supName').textContent = '—';
+        document.getElementById('supDebt').textContent = '—';
+        document.getElementById('batchList').innerHTML = '<div class="hint">Данные поставщиков ещё не заведены в приложении DAHO. Попробуйте через минуту — обновление автоматическое.</div>';
+        document.getElementById('payList').innerHTML = '';
         return;
       }
-      var known = rec.sups.some(function(s){ return String(s.id) === SUP_ID; });
-      if (!SUP_ID || !known){
-        document.getElementById('pickList').innerHTML = rec.sups.map(function(s){
-          return '<button class="pick" onclick="location.search=\'?sup=' + encodeURIComponent(s.id) + (BIN ? '&bin=' + encodeURIComponent(BIN) : '') + '\'">' + esc(s.name) + '</button>';
-        }).join('');
-        document.getElementById('pickPane').classList.remove('hidden');
-        document.getElementById('mainPane').classList.add('hidden');
+      var me = rec.sups.filter(function(s){ return String(s.id) === SUP_ID; })[0];
+      if (!me){
+        document.getElementById('mainPane').classList.remove('hidden');
+        document.getElementById('supName').textContent = 'QR не опознан';
+        document.getElementById('supDebt').textContent = '—';
+        document.getElementById('batchList').innerHTML = '<div class="hint">Этот QR-код устарел: поставщик был переименован или удалён. Попросите в приложении DAHO выпустить новый QR — кнопка «QR для поставщика».</div>';
+        document.getElementById('payList').innerHTML = '';
         return;
       }
-      var me = rec.sups.find(function(s){ return String(s.id) === SUP_ID; });
       var ships = (rec.ships || []).filter(function(b){ return String(b.supId) === SUP_ID; });
       var pays  = (rec.pays  || []).filter(function(p){ return String(p.supId) === SUP_ID; });
       var debt = 0;
@@ -155,8 +198,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
       pays.forEach(function(p){ debt -= Number(p.amount) || 0; });
       debt = Math.round(debt * 100) / 100;
 
-      document.getElementById('pickPane').classList.add('hidden');
-      document.getElementById('mainPane').classList.remove('hidden');
       document.getElementById('supName').textContent = me.name || SUP_ID;
       document.getElementById('supDebt').textContent = rub(Math.max(0, debt)) + ' ₽';
       document.getElementById('supDebt').style.color = debt > 0.5 ? '#fbbf24' : '#4ade80';
@@ -175,16 +216,21 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
                       : '<span class="none">💰 пока не оплачено</span>');
         var btn = b.accepted ? ''
           : '<button class="btn btn-ok" id="btn-got-' + esc(b.id) + '" onclick="confirmGot(\'' + esc(b.id) + '\')">✅ Товар получил</button>';
-        return '<div class="batch">'
-          + '<div class="b-row"><span class="b-id">' + esc(b.id) + '</span> · ' + fmt(b.ts) + '</div>'
-          + '<div class="b-row">' + esc(b.items || 'состав не указан') + '</div>'
-          + '<div class="b-row b-soft">Сумма: <b style="color:#fff;">' + rub(amt) + ' ₽</b></div>'
-          + '<div class="b-row">' + paySt + '</div>'
-          + '<div class="b-row">' + st + '</div>'
-          + btn + '</div>';
+        return invoiceHtml(b, me.name || SUP_ID)
+          + '<div style="margin-top:6px;"><div class="b-row">' + paySt + '</div><div class="b-row">' + st + '</div></div>'
+          + btn
+          + '<button class="btn btn-pr no-print" onclick="printInvoice(\'' + esc(b.id) + '\')">🖨 Печать накладной</button>';
       }).join('');
       document.getElementById('batchList').innerHTML = bl || '<div class="hint">Отгрузок для вас пока не было.</div>';
-
+      document.querySelectorAll('.inv').forEach(function(invEl){
+        var bid = (invEl.id || '').replace('inv-', '');
+        var stEl = document.getElementById('st-' + bid);
+        if (!stEl) return;
+        var b = ships.filter(function(x){ return String(x.id) === bid; })[0];
+        if (b) stEl.innerHTML = '<span class="b-soft">Статус: </span>' + (b.accepted
+          ? '<span class="ok">принята ' + fmt(b.accepted.ts) + '</span>'
+          : '<span class="wait">ожидает подтверждения</span>');
+      });
       var pl = pays.slice().reverse().map(function(p){
         var forW = p.forShip ? 'за партию <b style="color:#fff;">' + esc(p.forShip) + '</b>' : 'по совокупности долга';
         return '<div class="p-row">💸 <b style="color:#fff;">' + rub(p.amount) + ' ₽</b> · ' + forW + ' · ' + fmt(p.ts) + '</div>';
@@ -194,6 +240,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
       document.getElementById('supUpd').innerHTML = '<span class="err">нет связи с хранилищем — проверьте интернет, повторим через 30 секунд</span>';
     });
   }
+
+  window.printInvoice = function(batchId){
+    var inv = document.getElementById('inv-' + batchId);
+    if (!inv) return;
+    var w = window.open('', '_blank', 'width=480,height=640');
+    if (!w) { alert('Разрешите всплывающие окна для печати.'); return; }
+    var styles = '';
+    document.querySelectorAll('style').forEach(function(st){ styles += st.textContent + '\n'; });
+    w.document.write('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Накладная ' + batchId + '</title><style>' + styles
+      + 'body{background:#fff;color:#000;padding:14px;font-family:Arial,sans-serif;} .inv{background:#fff;border:1px solid #999;color:#000;border-radius:8px;} .inv-title,.inv-num{color:#000;} table.inv-t th{background:#f0f0f0;color:#000;border-color:#999;} table.inv-t td{border-color:#999;color:#000;} .b-row{color:#000;} .b-soft{color:#444;} .inv-total{color:#000;}</style></head><body><div style="max-width:420px;margin:0 auto;">' + inv.outerHTML + '</div><script>setTimeout(function(){window.print();},300);<\/script></body></html>');
+    w.document.close();
+  };
 
   window.confirmGot = async function(batchId){
     if (BUSY) return;
@@ -213,7 +271,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial
             b.accepted = { ts: new Date().toISOString(), by: SUP_ID };
             var w = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(a) });
             if (w.ok) {
-              // проверяем, что отметка не затёрлась параллельной записью приложения
               var chk = await getArr();
               if (Array.isArray(chk)) {
                 var rr = null;
