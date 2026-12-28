@@ -1,783 +1,239 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAHO · Заявка</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAHO · Поставщик</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(160deg, #0e1e3a 0%, #142c54 55%, #1a3a6b 100%);
-    min-height: 100vh; color:#fff; padding:16px 14px 40px;
-  }
-  .wrap { max-width: 480px; margin: 0 auto; }
-  .header { text-align:center; padding: 18px 0 6px; }
-  .logo {
-    display:inline-block; background:#2ea8ff; color:#fff; font-weight:800;
-    letter-spacing:3px; padding:10px 26px; border-radius:14px; font-size:22px;
-    box-shadow:0 6px 18px rgba(46,168,255,.35);
-  }
-  .sub { color:#9fb6d8; font-size:13px; margin-top:10px; }
-  .card {
-    background: rgba(255,255,255,.055);
-    border:1px solid rgba(255,255,255,.10);
-    border-radius:16px; padding:16px; margin-top:14px;
-  }
-  .obj { display:flex; align-items:center; gap:12px; }
-  .obj .ico { font-size:30px; }
-  .obj .t1 { font-size:19px; font-weight:800; }
-  .obj .t2 { color:#9fb6d8; font-size:13px; margin-top:2px; }
-  .tabs { display:flex; gap:8px; margin-top:16px; }
-  .tab {
-    flex:1; text-align:center; padding:12px 6px; border-radius:12px;
-    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
-    color:#9fb6d8; font-weight:700; font-size:15px; cursor:pointer;
-  }
-  .tab.on { background:#2ea8ff; color:#fff; border-color:#2ea8ff; box-shadow:0 4px 14px rgba(46,168,255,.35); }
-  .pane { display:none; }
-  .pane.on { display:block; }
-  .sec { text-align:center; color:#cfe0f5; font-size:14px; font-weight:600;
-         letter-spacing:.5px; margin:20px 0 12px; }
-  .row {
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    background: rgba(255,255,255,.05);
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:14px; padding:12px 12px; margin-bottom:10px;
-  }
-  .row .name { font-size:15px; font-weight:700; flex:1; line-height:1.25; }
-  .ctrl { display:flex; align-items:center; gap:8px; }
-  .btn {
-    width:46px; height:46px; border:none; border-radius:12px; font-size:24px;
-    font-weight:800; color:#fff; background: rgba(120,170,235,.22);
-    cursor:pointer; transition:transform .08s, background .15s;
-  }
-  .btn:active { transform:scale(.92); background: rgba(120,170,235,.4); }
-  .val {
-    min-width:46px; height:46px; display:flex; align-items:center; justify-content:center;
-    background:#0c1930; border-radius:12px; font-size:20px; font-weight:800;
-  }
-  .total { text-align:center; color:#cfe0f5; font-size:14px; margin:14px 0 4px; }
-  .total b { color:#fff; font-size:16px; }
-  .status { text-align:center; min-height:26px; margin-top:12px; font-size:15px; line-height:1.4; }
-  .status.err { color:#ff9d9d; font-weight:600; }
-  .status.ok  { color:#8ef0b2; font-weight:600; }
-  .send {
-    display:block; width:100%; margin-top:14px; border:none; cursor:pointer;
-    background: linear-gradient(135deg,#2ea8ff,#1f8fe6);
-    color:#fff; font-size:19px; font-weight:800; padding:18px; border-radius:16px;
-    box-shadow:0 8px 22px rgba(46,168,255,.35); transition:transform .08s;
-  }
-  .send:active { transform:scale(.98); }
-  .send.rep { background: linear-gradient(135deg,#ffb454,#f0932b); box-shadow:0 8px 22px rgba(240,147,43,.35); }
-  .field { margin-top:12px; }
-  .field label { display:block; color:#9fb6d8; font-size:13px; margin-bottom:6px; font-weight:600; }
-  .field select, .field textarea {
-    width:100%; background:#0c1930; border:1px solid rgba(255,255,255,.14);
-    border-radius:12px; color:#fff; font-size:16px; padding:13px; font-family:inherit;
-  }
-  .field textarea { min-height:90px; resize:vertical; }
-  .urg { display:flex; gap:8px; }
-  .urg div {
-    flex:1; text-align:center; padding:12px; border-radius:12px; font-weight:700;
-    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
-    color:#9fb6d8; cursor:pointer; font-size:14px;
-  }
-  .urg div.on-u { background:#ff5a5a; border-color:#ff5a5a; color:#fff; }
-  .urg div.on-p { background:#2ea8ff; border-color:#2ea8ff; color:#fff; }
-  .hint { text-align:center; color:#8ea9cd; font-size:12.5px; margin-top:12px; line-height:1.5; }
-  .footer { text-align:center; color:#7b93b5; font-size:12px; margin-top:26px; }
-  .footer b { color:#2ea8ff; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: linear-gradient(160deg, #0d1b3d 0%, #132a5c 60%, #1a3a7a 100%);
+  min-height: 100vh; color: #eaf1ff; padding: 16px 14px 40px; }
+.wrap { max-width: 480px; margin: 0 auto; }
+.header { text-align: center; padding: 18px 0 10px; }
+.logo { font-size: 30px; font-weight: 900; letter-spacing: 4px; color: #ffd166; }
+.sub { font-size: 13px; color: #9fb6d8; margin-top: 4px; }
+.card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px; padding: 16px; margin-top: 14px; }
+.card-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; color: #ffd166; }
+.big { font-size: 28px; font-weight: 900; }
+.hint { font-size: 12px; color: #9fb6d8; margin-top: 6px; line-height: 1.5; }
+.upd { font-size: 11px; color: #7e97bd; margin-top: 8px; }
+.batch { border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.b-row { font-size: 14px; margin-top: 4px; }
+.b-id { font-weight: 800; color: #fff; }
+.b-soft { color: #9fb6d8; font-size: 12px; }
+.ok { color: #4ade80; font-weight: 700; }
+.wait { color: #fbbf24; font-weight: 700; }
+.paid { color: #4ade80; font-weight: 700; }
+.part { color: #fbbf24; font-weight: 700; }
+.none { color: #9fb6d8; }
+.btn { display: block; width: 100%; border: none; border-radius: 12px; padding: 13px; margin-top: 10px;
+  font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.btn-ok { background: #16a34a; color: #fff; }
+.btn-ok:disabled { background: #2a4d8f; color: #9fb6d8; cursor: default; }
+.pick { display: block; width: 100%; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+  color: #eaf1ff; border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.p-row { font-size: 14px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.12); }
+.p-row:first-child { border-top: none; padding-top: 0; }
+.err { color: #f87171; font-weight: 700; }
+.footer { text-align: center; font-size: 11px; color: #7e97bd; margin-top: 26px; }
+.hidden { display: none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="header">
     <div class="logo">DAHO</div>
-    <div class="sub">Заявка · сиропы и ремонт оборудования</div>
+    <div class="sub">Поставщик · отгрузки, долг и оплаты</div>
   </div>
 
-  <div class="card">
-    <div class="obj">
-      <div class="ico">🏪</div>
-      <div>
-        <div class="t1" id="objName">Объект</div>
-        <div class="t2" id="objSub">объект</div>
-      </div>
+  <div id="pickPane" class="hidden">
+    <div class="card">
+      <div class="card-title">Выберите вашу организацию</div>
+      <div id="pickList"></div>
+      <div class="hint">Обычно по QR-коду страница открывается сразу на вашей карточке. Выбор нужен только если вы открыли ссылку вручную.</div>
     </div>
   </div>
 
-  <div class="card" id="lockCard" style="text-align:center;">
-    <div style="font-size:30px;">🔐</div>
-    <div style="font-size:16px;font-weight:800;margin-top:6px;">Код доступа</div>
-    <div style="color:#9fb6d8;font-size:13px;margin-top:4px;line-height:1.5;">Введите четырёхзначный код объекта,<br>чтобы отправлять заявки.</div>
-    <input id="codeInput" inputmode="numeric" maxlength="4" autocomplete="off"
-      style="width:170px;text-align:center;letter-spacing:10px;font-size:26px;font-weight:800;background:#0c1930;border:1px solid rgba(255,255,255,.18);border-radius:12px;color:#fff;padding:12px;margin-top:14px;"
-      placeholder="••••">
-    <button id="unlockBtn" class="send" style="margin-top:12px;padding:14px;">🔓 Открыть</button>
-    <div class="status" id="lockStatus"></div>
-  </div>
-
-<div id="appBody" style="display:none;">
-  <div class="tabs">
-    <div class="tab on" id="tabS">🧴 Сиропы</div>
-    <div class="tab" id="tabR">🛠 Ремонт</div>
-  </div>
-
-  <div class="pane on" id="paneS">
-    <div class="sec">СИРОПЫ · УПАКОВКА 10 Л</div>
-    <div id="list"></div>
-    <div class="total">Выбрано: <b id="total">0</b> шт.</div>
-    <div class="status" id="statusS"></div>
-    <button class="send" id="sendOrderBtn">✅ Отправить заказ</button>
-    <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
-  </div>
-
-  <div class="pane" id="paneR">
-    <div class="sec">РЕМОНТ ОБОРУДОВАНИЯ</div>
-    <div class="field">
-      <label>Оборудование</label>
-      <select id="equip">
-        <option>Холодильник витрина</option>
-        <option>Морозильный ларь</option>
-        <option>Кофе-машина</option>
-        <option>Пост mixes / диспенсер</option>
-        <option>Другое</option>
-      </select>
+  <div id="mainPane" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div style="font-size:13px;color:#9fb6d8;">Поставщик</div>
+      <div id="supName" style="font-size:22px;font-weight:900;margin-top:4px;">—</div>
+      <div style="font-size:12px;color:#9fb6d8;margin-top:12px;">Задолженность DAHO перед вами</div>
+      <div id="supDebt" class="big">0 ₽</div>
+      <div id="supUpd" class="upd">обновляем…</div>
     </div>
-    <div class="field">
-      <label>Срочность</label>
-      <div class="urg">
-        <div id="urgU">🚨 Срочно</div>
-        <div id="urgP" class="on-p">🗓 Планово</div>
-      </div>
-    </div>
-    <div class="field">
-      <label>Что случилось</label>
-      <textarea id="desc" placeholder="Например: не морозит, течёт вода, не включается…"></textarea>
-    </div>
-    <div class="status" id="statusR"></div>
-    <button class="send rep" id="sendRepairBtn">✅ Отправить заявку на ремонт</button>
-    <div class="hint">Заявка уйдёт на склад DAHO и в WhatsApp управляющего.</div>
-  </div>
 
+    <div class="card">
+      <div class="card-title">Ваши отгрузки</div>
+      <div id="batchList"></div>
+    </div>
 
-  <div id="orderPanel" style="display:none;">
-    <div class="card" style="border-color:rgba(46,168,255,.35);">
-      <div id="opPanelTitle" style="font-size:12px;font-weight:800;letter-spacing:.6px;color:#8fb8ff;">📦 СТАТУС ЗАКАЗА</div>
-      <div id="opStatus" style="font-size:17px;font-weight:800;margin-top:8px;">…</div>
-      <div id="opItems" style="font-size:13px;color:#9fb6d8;margin-top:6px;line-height:1.5;"></div>
-      <div id="opNote" style="font-size:12px;color:#8fb8ff;margin-top:6px;"></div>
-      <div id="opBtns" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
-        <button id="opEdit" style="flex:1;min-width:100px;padding:11px 8px;border:none;border-radius:12px;font-size:13px;font-weight:800;background:#1a56db;color:#fff;cursor:pointer;">✏️ Изменить</button>
-        <button id="opAdd" style="flex:1;min-width:100px;padding:11px 8px;border:none;border-radius:12px;font-size:13px;font-weight:800;background:#0e9f6e;color:#fff;cursor:pointer;">➕ Пополнить</button>
-        <button id="opCancel" style="flex:1;min-width:100px;padding:11px 8px;border:none;border-radius:12px;font-size:13px;font-weight:800;background:rgba(224,36,36,.16);color:#ff8a8a;border:1px solid rgba(224,36,36,.5);cursor:pointer;">❌ Отменить</button>
-      </div>
+    <div class="card">
+      <div class="card-title">Оплаты от DAHO</div>
+      <div id="payList"></div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <button class="pick" id="btn-refresh" style="margin-top:0;">🔄 Обновить данные</button>
     </div>
   </div>
 
-  <div id="acceptPanel" style="display:none;">
-    <div class="card" style="border-color:rgba(46,224,139,.4);">
-      <div id="accBody"></div>
-    </div>
-  </div>
-
-  </div>
-
-  <div class="footer">DAHO · поставщик сиропов и оборудования · v 28.12.22</div>
+  <div class="footer">DAHO · Учёт поставок · v 28.12.24</div>
 </div>
 
 <script>
 (function main() {
-const API   = 'https://textdb.dev/api/data/01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
+  var DEFAULT_BIN = '01a2b4bf-66ab-7cb8-bf5b-2883382f35ca';
+  var params = new URLSearchParams(location.search);
+  var SUP_ID = (params.get('sup') || '').trim().toUpperCase();
+  var BIN = (params.get('bin') || '').trim() || DEFAULT_BIN;
+  var API = 'https://textdb.dev/api/data/' + BIN;
+  var BUSY = false, LAST_RECORD = null;
 
-/* ==== РЕЕСТР ОБЪЕКТОВ: ссылка вида ?id=DH-XXXX (без ключей) ==== */
-const REGISTRY = {
-  'DH-0004':{n:'Солбургер'},
-  'DH-0005':{n:'MyFood'},
-  'DH-0006':{n:'Мак Хаус Берёзка'},
-  'DH-0007':{n:'Очаг беркат ресторан'},
-  'DH-0008':{n:'Стрит Фуд Урус-Мартан'},
-  'DH-0009':{n:'Фаст Фуд Турбина'},
-  'DH-0010':{n:'Беркат Очаг Шаурма Экспресс'},
-  'DH-0011':{n:'ТЦ Рояна (Лорсанова 47)'},
-  'DH-0012':{n:'Крепость'},
-  'DH-0013':{n:'Мак Хаус Автотрест'},
-  'DH-0014':{n:'ГрозТек Черноречье Шаурма'},
-  'DH-0015':{n:'ГрозТек Аргун Шаурма'},
-  'DH-0016':{n:'ГрозТек Шаурма Петропавловское'},
-  'DH-0017':{n:'Илис Доставка'},
-  'DH-0018':{n:'Щедрин Бургер Червлённая'},
-  'DH-0019':{n:'Щедрин Бургер — Ново Щедрин'},
-  'DH-0020':{n:'Щедрин Бургер Каргалинская'},
-  'DH-0021':{n:'Шаурма очаг беркат'},
-  'DH-0022':{n:'БФС фастфуд'},
-  'DH-0023':{n:'Кей Бар'},
-  'DH-0024':{n:'СФС Сунжа САМОВЫВОЗ'},
-  'DH-0025':{n:'Фуд трак Бислан'},
-  'DH-0026':{n:'Б-Бай Микрорайон'}
-};
-const OBJECT_ID = (new URLSearchParams(location.search).get('id') || '').trim().toUpperCase();
-if (!REGISTRY[OBJECT_ID]) {
-  document.body.innerHTML =
-    '<div class="wrap">' +
-      '<div class="header"><div class="logo">DAHO</div><div class="sub">Заказ сиропов и ремонт оборудования</div></div>' +
-      '<div class="card" style="text-align:center;">' +
-        '<div style="font-size:46px;">🔒</div>' +
-        '<div style="font-size:20px;font-weight:800;margin-top:8px;">Объект не определён</div>' +
-        '<div style="color:#9fb6d8;font-size:14px;margin-top:8px;line-height:1.6;">Страница открывается по QR-наклейке объекта.<br>Отсканируйте наклейку ещё раз — и заявка уйдёт на склад DAHO.</div>' +
-      '</div>' +
-    '</div>';
-  return;
-}
-let OBJECT = REGISTRY[OBJECT_ID].n || ('Объект ' + OBJECT_ID);
-document.getElementById('objName').textContent = OBJECT;
-document.getElementById('objSub').textContent  = 'объект ' + OBJECT_ID;
-/* ==== КОД ДОСТУПА 8888 ==== */
-const CODE = '8888';
-const BLK_KEY = 'daho_block_until';
-const SES_KEY = 'daho_unlocked';
-let failCnt = 0;
-
-function openApp() {
-  document.getElementById('lockCard').style.display = 'none';
-  document.getElementById('appBody').style.display = 'block';
-}
-
-function tryUnlock() {
-  const st = document.getElementById('lockStatus');
-  const until = parseInt(localStorage.getItem(BLK_KEY) || '0', 10);
-  if (until > Date.now()) {
-    const m = Math.ceil((until - Date.now()) / 60000);
-    st.textContent = '🔒 Слишком много попыток — подождите ' + m + ' мин.';
-    st.className = 'status err';
-    return;
+  function pad(x){ return String(x).padStart(2,'0'); }
+  function fmt(ts){
+    var d = new Date(ts); if (isNaN(d)) return '';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth()+1) + '.' + d.getFullYear();
   }
-  const v = (document.getElementById('codeInput').value || '').trim();
-  if (v === CODE) {
-    sessionStorage.setItem(SES_KEY, '1');
-    openApp();
-    return;
-  }
-  failCnt++;
-  if (failCnt >= 3) {
-    localStorage.setItem(BLK_KEY, String(Date.now() + 30 * 60 * 1000));
-    st.textContent = '🔒 Неверный код. Блокировка на 30 минут.';
-    st.className = 'status err';
-    document.getElementById('unlockBtn').disabled = true;
-  } else {
-    st.textContent = 'Неверный код — попыток осталось: ' + (3 - failCnt);
-    st.className = 'status err';
-    document.getElementById('codeInput').value = '';
-  }
-}
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function rub(x){ return Math.round(Number(x) || 0).toLocaleString('ru-RU'); }
 
-document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
-document.getElementById('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
-
-(function initLock() {
-  const until = parseInt(localStorage.getItem(BLK_KEY) || '0', 10);
-  const st = document.getElementById('lockStatus');
-  if (until > Date.now()) {
-    const m = Math.ceil((until - Date.now()) / 60000);
-    st.textContent = '🔒 Блокировка ещё ' + m + ' мин. Повторите позже.';
-    st.className = 'status err';
-    document.getElementById('unlockBtn').disabled = true;
-  } else if (sessionStorage.getItem(SES_KEY) === '1') {
-    openApp();
-  }
-})();
-
-const PHONE     = '79637055581';
-const CALLMEBOT_KEY = ''; // ключ CallMeBot (если пусто — открывается WhatsApp)
-
-const ITEMS = [
-  "Сироп Кола 10л.",
-  "Сироп Пепси 10л.",
-  "Сироп Миринда 10л.",
-  "Сироп Севен-Ап 10л.",
-  "Сироп Мохито 10л.",
-  "Сироп Гранат 10л.",
-  "Сироп Кола Зеро без сах. 10л.",
-  "Сироп Энергетик 10л.",
-  "Сироп Чай Чёрный Липтон Персик 10л."
-];
-
-const counts = ITEMS.map(() => 0);
-const list = document.getElementById('list');
-ITEMS.forEach((name, i) => {
-  const row = document.createElement('div');
-  row.className = 'row';
-  row.innerHTML =
-    '<div class="name">' + name + '</div>' +
-    '<div class="ctrl">' +
-      '<button class="btn" id="minus' + i + '">−</button>' +
-      '<div class="val" id="v' + i + '">0</div>' +
-      '<button class="btn" id="plus' + i + '">+</button>' +
-    '</div>';
-  list.appendChild(row);
-  document.getElementById('minus' + i).addEventListener('click', () => ch(i, -1));
-  document.getElementById('plus' + i).addEventListener('click', () => ch(i, 1));
-});
-
-function showPane(p) {
-  document.getElementById('paneS').classList.toggle('on', p === 's');
-  document.getElementById('paneR').classList.toggle('on', p === 'r');
-  document.getElementById('tabS').classList.toggle('on', p === 's');
-  document.getElementById('tabR').classList.toggle('on', p === 'r');
-}
-
-function ch(i, d) {
-  counts[i] = Math.max(0, counts[i] + d);
-  document.getElementById('v' + i).textContent = counts[i];
-  document.getElementById('total').textContent = counts.reduce((a, b) => a + b, 0);
-  const st = document.getElementById('statusS');
-  st.textContent = ''; st.className = 'status';
-}
-
-let urg = 'p';
-function setUrg(u) {
-  urg = u;
-  document.getElementById('urgU').className = u === 'u' ? 'on-u' : '';
-  document.getElementById('urgP').className = u === 'p' ? 'on-p' : '';
-  const st = document.getElementById('statusR');
-  st.textContent = ''; st.className = 'status';
-}
-
-function nowStamp() {
-  const d = new Date();
-  const pad = x => String(x).padStart(2, '0');
-  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ', ' +
-         pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
-}
-
-// Добавление заявки в склад: сначала читаем текущий список, потом дописываем в конец.
-// Никакой перезаписи — заявки накапливаются.
-async function pushEntry(entry) {
-  let arr = [];
-  try {
-    const r = await fetch(API, { cache: 'no-store' });
-    if (r.ok) {
-      const t = (await r.text()).trim();
-      try { const a = JSON.parse(t); if (Array.isArray(a)) arr = a; } catch (e) {}
-    }
-  } catch (e) {}
-  arr.push(entry);
-  if (arr.length > 200) arr = arr.slice(-200);
-  const w = await fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify(arr)
-  });
-  return w.ok;
-}
-
-async function notifyWhatsApp(text) {
-  if (CALLMEBOT_KEY) {
-    try {
-      const u = 'https://api.callmebot.com/whatsapp.php?phone=%2B' + PHONE +
-                '&text=' + encodeURIComponent(text) + '&apikey=' + encodeURIComponent(CALLMEBOT_KEY);
-      await fetch(u);
-      return true;
-    } catch (e) {}
-  }
-  window.open('https://wa.me/' + PHONE + '?text=' + encodeURIComponent(text), '_blank');
-  return false;
-}
-
-function blank(title, lines) {
-  const sep = '━━━━━━━━━━━━━━━';
-  return ['🏪 *DAHO · ' + title + '*', sep, '📍 *' + OBJECT + '*', '🔖 объект ' + OBJECT_ID, sep, ...lines, sep, '🕐 ' + nowStamp()].join('\n');
-}
-
-async function sendOrder() {
-  const st = document.getElementById('statusS');
-  let n = 0;
-  const items = [];
-  ITEMS.forEach((name, i) => {
-    if (counts[i] > 0) { items.push({ n: name, q: counts[i] }); n += counts[i]; }
-  });
-  if (n === 0) {
-    st.textContent = 'Выберите хотя бы один сироп — кнопки «+» справа.';
-    st.className = 'status err';
-    return;
-  }
-  st.textContent = 'Отправляю…'; st.className = 'status';
-
-  const entry = {
-    ts: new Date().toISOString(),
-    kind: 'order',
-    id: OBJECT_ID,
-    obj: OBJECT,
-    client: '',
-    items: items,
-    done: false,
-    st: 'new'
-  };
-
-  let delivered = false;
-  if (editingMode && curOrder) {
-    try { delivered = await updateMyOrder(curOrder.ts, items, editingNote()); } catch (e) { delivered = false; }
-  }
-  if (!delivered) {
-    try { delivered = await pushEntry(entry); } catch (e) { delivered = false; }
-  }
-  editingMode = false;
-  refreshOrderPanel();
-
-  const lines = ['*Состав заявки:*'];
-  items.forEach((it, k) => lines.push((k + 1) + '. ' + it.n + ' — *' + it.q + '*'));
-
-  if (delivered) {
-    st.textContent = '✅ Заявка доставлена в программу и WhatsApp!';
-    st.className = 'status ok';
-  } else {
-    st.textContent = '⚠️ В программу не попала — отправляем через WhatsApp.';
-    st.className = 'status err';
-  }
-  notifyWhatsApp(blank('ЗАЯВКА', lines));
-}
-
-async function sendRepair() {
-  const st = document.getElementById('statusR');
-  const equip = document.getElementById('equip').value;
-  const desc  = document.getElementById('desc').value.trim();
-  if (!desc) {
-    st.textContent = 'Опишите, что случилось с оборудованием.';
-    st.className = 'status err';
-    return;
-  }
-  st.textContent = 'Отправляю…'; st.className = 'status';
-
-  const entry = {
-    ts: new Date().toISOString(),
-    kind: 'repair',
-    id: OBJECT_ID,
-    obj: OBJECT,
-    client: '',
-    items: [],
-    equip: equip,
-    urg: urg === 'u' ? 'Срочно' : 'Планово',
-    txt: desc,
-    done: false
-  };
-
-  let delivered = false;
-  try { delivered = await pushEntry(entry); } catch (e) { delivered = false; }
-
-  const lines = [
-    '*Тип заявки:* ремонт оборудования',
-    '*Оборудование:* ' + equip,
-    '*Срочность:* ' + (urg === 'u' ? '🚨 Срочно' : '🗓 Планово'),
-    '*Проблема:* ' + desc
-  ];
-
-  if (delivered) {
-    st.textContent = '✅ Заявка доставлена в программу и WhatsApp!';
-    st.className = 'status ok';
-  } else {
-    st.textContent = '⚠️ В программу не попала — отправляем через WhatsApp.';
-    st.className = 'status err';
-  }
-  notifyWhatsApp(blank('ЗАЯВКА', lines));
-}
-
-/* ==== ОТСЛЕЖИВАНИЕ ЗАКАЗА ==== */
-const ST_LABEL = {
-  new:    ['🆕 Заказ отправлен — обрабатывается', '#2ea8ff'],
-  work:   ['🔧 Заказ взят в работу', '#f0b429'],
-  road:   ['🚚 Машина выехала с заказом', '#f0b429'],
-  done:   ['✅ Заказ доставлен', '#2ecc71'],
-  cancel: ['❌ Заказ отменён', '#ff6b6b']
-};
-const REP_LABEL = {
-  new:    ['🆕 Заявка отправлена — обрабатывается', '#2ea8ff'],
-  work:   ['🔧 Взята в работу — мастер готовится', '#f0b429'],
-  road:   ['🚚 Мастер выехал к вам', '#f0b429'],
-  done:   ['✅ Выполнено', '#2ecc71']
-};
-
-let editingMode = false;
-let curOrder    = null;
-
-function editingNote() { return 'обновлено клиентом ' + nowStamp(); }
-
-async function findMyEntry() {
-  try {
-    const r = await fetch(API, { cache: 'no-store' });
+  async function getArr(){
+    var r = await fetch(API, { cache: 'no-store' });
     if (!r.ok) return null;
-    const t = (await r.text()).trim();
-    let a; try { a = JSON.parse(t); } catch (e) { return null; }
-    if (!Array.isArray(a)) return null;
-    const mine = a.filter(e => e && (e.kind === 'order' || e.kind === 'repair') && e.id === OBJECT_ID);
-    if (!mine.length) return null;
-    mine.sort((x, y) => String(y.ts).localeCompare(String(x.ts)));
-    return mine[0];
-  } catch (e) { return null; }
-}
+    var t = (await r.text()).trim();
+    var a; try { a = JSON.parse(t); } catch (e) { return null; }
+    return Array.isArray(a) ? a : null;
+  }
 
-async function updateMyOrder(ts, items, note) {
-  try {
-    const r = await fetch(API, { cache: 'no-store' });
-    if (!r.ok) return false;
-    const t = (await r.text()).trim();
-    let a; try { a = JSON.parse(t); } catch (e) { return false; }
-    if (!Array.isArray(a)) return false;
-    const z = a.find(e => e && e.ts === ts && e.kind === 'order');
-    if (!z) return false;
-    z.items = items;
-    z.note  = note;
-    z.st    = z.st || 'new';
-    const w = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(a)
-    });
-    return w.ok;
-  } catch (e) { return false; }
-}
+  async function getRecord(){
+    var a = await getArr();
+    if (!a) return null;
+    for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].kind === 'supfin') { LAST_RECORD = a; return a[i]; }
+    return null;
+  }
 
-async function refreshOrderPanel() {
-  const panel = document.getElementById('orderPanel');
-  if (!panel) return;
-  const z = await findMyEntry();
-  if (!z) { panel.style.display = 'none'; curOrder = null; return; }
-  curOrder = z;
-  panel.style.display = 'block';
-  const isRep = z.kind === 'repair';
-  document.getElementById('opPanelTitle').textContent = isRep ? '🛠 СТАТУС ЗАЯВКИ' : '📦 СТАТУС ЗАКАЗА';
-  const st = (isRep ? REP_LABEL : ST_LABEL)[z.st || 'new'];
-  const opSt = document.getElementById('opStatus');
-  opSt.textContent = st[0];
-  opSt.style.color = st[1];
-  document.getElementById('opItems').textContent = isRep
-    ? (z.equip || '') + (z.urg ? ' · ' + z.urg : '')
-    : (z.items || []).map(it => it.n + ' × ' + it.q).join(', ');
-  document.getElementById('opNote').textContent = isRep
-    ? (z.txt ? z.txt : '')
-    : (z.note ? ('✏️ ' + z.note) : '');
-  const editable = !isRep && (!z.st || z.st === 'new');
-  document.getElementById('opBtns').style.display = editable ? 'flex' : 'none';
-  renderAccept(z);
-}
+  // Сколько оплачено по конкретной партии: сначала оплаты «за партию», затем нераспределённые по очереди
+  function shipPaid(b, pays){
+    var paid = 0;
+    (pays || []).forEach(function(p){ if (p.forShip && String(p.forShip) === String(b.id)) paid += Number(p.amount) || 0; });
+    var rest = (Number(b.amount) || 0) - paid;
+    (pays || []).filter(function(p){ return !p.forShip && String(p.supId) === String(b.supId); })
+      .sort(function(x, y){ return new Date(x.ts) - new Date(y.ts); })
+      .forEach(function(p){
+        if (rest <= 0) return;
+        var d = Math.min(rest, Number(p.amount) || 0);
+        paid += d; rest -= d;
+      });
+    return paid;
+  }
 
-function restoreCounts(z) {
-  ITEMS.forEach((name, i) => { counts[i] = 0; document.getElementById('v' + i).textContent = 0; });
-  (z.items || []).forEach(it => {
-    const i = ITEMS.indexOf(it.n);
-    if (i >= 0) { counts[i] = it.q; document.getElementById('v' + i).textContent = it.q; }
-  });
-  document.getElementById('total').textContent = counts.reduce((a, b) => a + b, 0);
-  const st = document.getElementById('statusS');
-  st.textContent = ''; st.className = 'status';
-  showPane('s');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-document.getElementById('opEdit').addEventListener('click', () => { if (curOrder && curOrder.kind === 'order') { editingMode = true;  restoreCounts(curOrder); } });
-document.getElementById('opAdd').addEventListener('click', () => { if (curOrder && curOrder.kind === 'order') { editingMode = true;  restoreCounts(curOrder); } });
-
-document.getElementById('opCancel').addEventListener('click', async () => {
-  if (!curOrder || curOrder.kind !== 'order') return;
-  if (!confirm('Отменить заказ? Заявка на складе получит пометку «отменена клиентом».')) return;
-  const btn = document.getElementById('opCancel');
-  btn.disabled = true; btn.textContent = 'Отменяю…';
-  let ok = false;
-  try {
-    const r = await fetch(API, { cache: 'no-store' });
-    if (r.ok) {
-      const t = (await r.text()).trim();
-      let a; try { a = JSON.parse(t); } catch (e) { a = null; }
-      if (Array.isArray(a)) {
-        const z = a.find(e => e && e.ts === curOrder.ts && e.kind === 'order');
-        if (z) {
-          z.st = 'cancel';
-          const w = await fetch(API, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify(a)
-          });
-          ok = w.ok;
-        }
+  function render(){
+    getRecord().then(function(rec){
+      if (!rec || !Array.isArray(rec.sups) || !rec.sups.length){
+        document.getElementById('pickList').innerHTML = '<div class="hint">Данные поставщиков пока не заведены в приложении DAHO. Откройте эту страницу позже или по QR-коду из приложения.</div>';
+        document.getElementById('pickPane').classList.remove('hidden');
+        document.getElementById('mainPane').classList.add('hidden');
+        return;
       }
-    }
-  } catch (e) {}
-  btn.disabled = false; btn.textContent = '❌ Отменить';
-  if (ok) {
-    curOrder.st = 'cancel';
-    refreshOrderPanel();
-    notifyWhatsApp(blank('ОТМЕНА ЗАКАЗА', ['*Клиент отменил заказ.*']));
-  } else {
-    const st = document.getElementById('opStatus');
-    st.textContent = '⚠️ Не удалось отменить — проверьте интернет и нажмите ещё раз.';
-    st.style.color = '#ff6b6b';
-  }
-});
+      var known = rec.sups.some(function(s){ return String(s.id) === SUP_ID; });
+      if (!SUP_ID || !known){
+        document.getElementById('pickList').innerHTML = rec.sups.map(function(s){
+          return '<button class="pick" onclick="location.search=\'?sup=' + encodeURIComponent(s.id) + (BIN ? '&bin=' + encodeURIComponent(BIN) : '') + '\'">' + esc(s.name) + '</button>';
+        }).join('');
+        document.getElementById('pickPane').classList.remove('hidden');
+        document.getElementById('mainPane').classList.add('hidden');
+        return;
+      }
+      var me = rec.sups.find(function(s){ return String(s.id) === SUP_ID; });
+      var ships = (rec.ships || []).filter(function(b){ return String(b.supId) === SUP_ID; });
+      var pays  = (rec.pays  || []).filter(function(p){ return String(p.supId) === SUP_ID; });
+      var debt = 0;
+      ships.forEach(function(b){ debt += Number(b.amount) || 0; });
+      pays.forEach(function(p){ debt -= Number(p.amount) || 0; });
+      debt = Math.round(debt * 100) / 100;
 
-/* ==== ПОДТВЕРЖДЕНИЕ ПРИЁМКИ ТОВАРА ==== */
-let accOpen = false
-let accChoice = null, accDraft = '', lastAccSig = 'init';
+      document.getElementById('pickPane').classList.add('hidden');
+      document.getElementById('mainPane').classList.remove('hidden');
+      document.getElementById('supName').textContent = me.name || SUP_ID;
+      document.getElementById('supDebt').textContent = rub(Math.max(0, debt)) + ' ₽';
+      document.getElementById('supDebt').style.color = debt > 0.5 ? '#fbbf24' : '#4ade80';
+      var upd = rec.upd ? fmt(rec.upd) : fmt(new Date().toISOString());
+      document.getElementById('supUpd').textContent = 'обновлено ' + upd + ' · обновляется автоматически каждые 30 секунд';
 
-function accFmtTime(iso) {
-  const d = new Date(iso);
-  if (isNaN(d)) return iso || '';
-  const pad = x => String(x).padStart(2, '0');
-  return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ', ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1);
-}
+      var bl = ships.slice().reverse().map(function(b){
+        var amt = Number(b.amount) || 0;
+        var paid = shipPaid(b, pays);
+        var full = amt > 0 && paid >= amt - 0.5;
+        var st = b.accepted
+          ? '<span class="ok">✅ отгрузка принята · ' + fmt(b.accepted.ts) + '</span>'
+          : '<span class="wait">⏳ ожидает вашего подтверждения</span>';
+        var paySt = full ? '<span class="paid">💰 оплачено полностью</span>'
+          : (paid > 0 ? '<span class="part">💰 оплачено ' + rub(paid) + ' из ' + rub(amt) + ' ₽</span>'
+                      : '<span class="none">💰 пока не оплачено</span>');
+        var btn = b.accepted ? ''
+          : '<button class="btn btn-ok" id="btn-got-' + esc(b.id) + '" onclick="confirmGot(\'' + esc(b.id) + '\')">✅ Товар получил</button>';
+        return '<div class="batch">'
+          + '<div class="b-row"><span class="b-id">' + esc(b.id) + '</span> · ' + fmt(b.ts) + '</div>'
+          + '<div class="b-row">' + esc(b.items || 'состав не указан') + '</div>'
+          + '<div class="b-row b-soft">Сумма: <b style="color:#fff;">' + rub(amt) + ' ₽</b></div>'
+          + '<div class="b-row">' + paySt + '</div>'
+          + '<div class="b-row">' + st + '</div>'
+          + btn + '</div>';
+      }).join('');
+      document.getElementById('batchList').innerHTML = bl || '<div class="hint">Отгрузок для вас пока не было.</div>';
 
-async function pushAccept(ts, res, note) {
-  try {
-    const r = await fetch(API, { cache: 'no-store' });
-    if (!r.ok) return false;
-    const t = (await r.text()).trim();
-    let a; try { a = JSON.parse(t); } catch (e) { return false; }
-    if (!Array.isArray(a)) return false;
-    const z = a.find(e => e && e.ts === ts && e.kind === 'order');
-    if (!z) return false;
-    z.accept = { res: res, note: note || '', ts: new Date().toISOString() };
-    const w = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(a)
+      var pl = pays.slice().reverse().map(function(p){
+        var forW = p.forShip ? 'за партию <b style="color:#fff;">' + esc(p.forShip) + '</b>' : 'по совокупности долга';
+        return '<div class="p-row">💸 <b style="color:#fff;">' + rub(p.amount) + ' ₽</b> · ' + forW + ' · ' + fmt(p.ts) + '</div>';
+      }).join('');
+      document.getElementById('payList').innerHTML = pl || '<div class="hint">Оплат пока не было.</div>';
+    }).catch(function(){
+      document.getElementById('supUpd').innerHTML = '<span class="err">нет связи с хранилищем — проверьте интернет, повторим через 30 секунд</span>';
     });
-    return w.ok;
-  } catch (e) { return false; }
-}
+  }
 
-function accSig(z) {
-  if (!z || z.kind !== 'order' || (z.st || 'new') !== 'done') return 'none';
-  return 'done|' + (z.accept ? z.accept.res : '-') + '|' + (accChoice || '-') + '|' + (accOpen ? 'o' : '-');
-}
-
-function renderAccept(z) {
-  const panel = document.getElementById('acceptPanel');
-  const body  = document.getElementById('accBody');
-  if (!panel || !body) return;
-  const sig = accSig(z);
-  if (sig === lastAccSig && accChoice) return;
-  lastAccSig = sig;
-  if (sig === 'none') { panel.style.display = 'none'; return; }
-  panel.style.display = 'block';
-  body.textContent = '';
-
-  if (z.accept) {
-    const R = {
-      full:     ['✅ Товар получен полностью', '#2ecc71'],
-      part:     ['⚠️ Принято частично', '#f0b429'],
-      mismatch: ['🚩 Есть расхождение', '#ff6b6b']
-    };
-    const a = z.accept;
-    const r = R[a.res] || R.full;
-    const l1 = document.createElement('div');
-    l1.style.cssText = 'font-size:16px;font-weight:800;margin-top:8px;color:' + r[1] + ';';
-    l1.textContent = r[0];
-    body.appendChild(l1);
-    const l2 = document.createElement('div');
-    l2.style.cssText = 'font-size:12px;color:#9fb6d8;margin-top:4px;line-height:1.5;';
-    l2.textContent = 'Отметка сохранена ' + accFmtTime(a.ts) + ' — подтверждение клиентом. Это ваше доказательство доставки.';
-    body.appendChild(l2);
-    if (a.note) {
-      const l3 = document.createElement('div');
-      l3.style.cssText = 'font-size:13px;color:#cfe0f5;margin-top:6px;line-height:1.45;';
-      l3.textContent = '📝 ' + a.note;
-      body.appendChild(l3);
+  window.confirmGot = async function(batchId){
+    if (BUSY) return;
+    BUSY = true;
+    var btn = document.getElementById('btn-got-' + batchId);
+    if (btn) { btn.disabled = true; btn.textContent = 'Отправляю…'; }
+    var done = false;
+    for (var attempt = 0; attempt < 3 && !done; attempt++) {
+      try {
+        var a = await getArr();
+        if (!Array.isArray(a)) break;
+        var rec = null;
+        for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].kind === 'supfin') { rec = a[i]; break; }
+        if (rec) {
+          var b = (rec.ships || []).find(function(x){ return String(x.id) === String(batchId); });
+          if (b && !b.accepted) {
+            b.accepted = { ts: new Date().toISOString(), by: SUP_ID };
+            var w = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(a) });
+            if (w.ok) {
+              // проверяем, что отметка не затёрлась параллельной записью приложения
+              var chk = await getArr();
+              if (Array.isArray(chk)) {
+                var rr = null;
+                for (var k = chk.length - 1; k >= 0; k--) if (chk[k] && chk[k].kind === 'supfin') { rr = chk[k]; break; }
+                var bb = rr && (rr.ships || []).find(function(x){ return String(x.id) === String(batchId); });
+                if (bb && bb.accepted) done = true; else await new Promise(function(r){ setTimeout(r, 1500); });
+              }
+            }
+          } else if (b && b.accepted) done = true;
+        }
+      } catch (e) {}
     }
-    return;
-  }
+    BUSY = false;
+    if (btn) { btn.disabled = false; btn.textContent = done ? '✅ Подтверждено' : '✅ Товар получил'; }
+    render();
+  };
 
-  const info = document.createElement('div');
-  info.style.cssText = 'color:#9fb6d8;font-size:13px;margin-top:6px;line-height:1.5;';
-  info.textContent = 'Заказ доставлен. Попросите клиента подтвердить приёмку — отметка сохранится как доказательство.';
-  body.appendChild(info);
-
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:12px;';
-
-  const okBtn = document.createElement('button');
-  okBtn.id = 'accConfirmBtn';
-  okBtn.style.cssText = 'padding:16px;border:none;border-radius:14px;font-size:17px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2ecc71,#27ae60);box-shadow:0 4px 14px rgba(0,0,0,.25);';
-  okBtn.textContent = '✅ Товар получен — отправить';
-  okBtn.addEventListener('click', () => doAccept('full', ''));
-  wrap.appendChild(okBtn);
-
-  const alt = document.createElement('button');
-  alt.style.cssText = 'padding:10px;border:none;border-radius:12px;font-size:14px;font-weight:600;color:#9fb6d8;cursor:pointer;background:rgba(255,255,255,.06);';
-  alt.textContent = 'Есть расхождение? Сообщить';
-  alt.addEventListener('click', () => { accOpen = true; accChoice = null; accDraft = ''; lastAccSig = ''; renderAccept(curOrder); });
-  wrap.appendChild(alt);
-  body.appendChild(wrap);
-
-  if (!accOpen) return;
-
-  const opts = [
-    ['part',     '⚠️ Получено частично', 'linear-gradient(135deg,#f0b429,#dd920b)'],
-    ['mismatch', '🚩 Есть расхождение',  'linear-gradient(135deg,#ff6b6b,#e02424)']
-  ];
-  const wrap2 = document.createElement('div');
-  wrap2.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:4px;';
-  opts.forEach(o => {
-    const b = document.createElement('button');
-    b.style.cssText = 'padding:14px;border:none;border-radius:14px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;background:' + o[2] + ';box-shadow:0 4px 14px rgba(0,0,0,.25);';
-    b.textContent = o[1] + (accChoice === o[0] ? '  ✓' : '');
-    b.addEventListener('click', () => { accChoice = o[0]; renderAccept(curOrder); });
-    wrap2.appendChild(b);
-  });
-  body.appendChild(wrap2);
-
-  if (!accChoice) return;
-
-  const fl = document.createElement('div');
-  fl.style.cssText = 'margin-top:12px;';
-  const lb = document.createElement('div');
-  lb.style.cssText = 'color:#9fb6d8;font-size:13px;margin-bottom:6px;font-weight:600;';
-  lb.textContent = 'Что именно не так (необязательно):';
-  const ta = document.createElement('textarea');
-  ta.id = 'accNote';
-  ta.style.cssText = 'width:100%;background:#0c1930;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;font-size:16px;padding:12px;font-family:inherit;min-height:70px;resize:vertical;';
-  ta.value = accDraft;
-  ta.addEventListener('input', () => { accDraft = ta.value; });
-  fl.appendChild(lb); fl.appendChild(ta);
-  body.appendChild(fl);
-
-  const send2 = document.createElement('button');
-  send2.id = 'accSendBtn';
-  send2.style.cssText = 'display:block;width:100%;margin-top:12px;border:none;cursor:pointer;background:linear-gradient(135deg,#2ea8ff,#1f8fe6);color:#fff;font-size:17px;font-weight:800;padding:16px;border-radius:14px;';
-  send2.textContent = '📨 Отправить';
-  send2.addEventListener('click', () => doAccept(accChoice, accDraft));
-  body.appendChild(send2);
-}
-
-async function doAccept(res, note) {
-  if (!curOrder) return;
-  const st = document.getElementById('accStatus');
-  const btn = document.getElementById('accConfirmBtn') || document.getElementById('accSendBtn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Отправляю…'; }
-  if (st) { st.textContent = 'Сохраняю…'; st.style.color = ''; }
-  const ok = await pushAccept(curOrder.ts, res, note);
-  if (btn) { btn.disabled = false; btn.textContent = 'Отправляю…'; }
-  if (ok) {
-    curOrder.accept = { res: res, note: note, ts: new Date().toISOString() };
-    accChoice = null; accDraft = ''; accOpen = false; lastAccSig = '';
-    renderAccept(curOrder);
-    const RES = { full: 'Товар получен полностью', part: 'Получено частично', mismatch: 'Есть расхождение' };
-    const lines = ['*Результат:* ' + (RES[res] || res), '*Подтверждено клиентом с его телефона*'];
-    if (note) lines.splice(1, 0, '*Примечание:* ' + note);
-    notifyWhatsApp(blank('ПРИЁМКА ТОВАРА', lines));
-  } else {
-    if (btn) { btn.textContent = 'Отправить ещё раз'; }
-    if (st) { st.textContent = 'Не удалось сохранить — проверьте интернет и повторите.'; st.style.color = '#ff9d9d'; }
-  }
-}
-
-document.getElementById('tabS').addEventListener('click', () => showPane('s'));
-document.getElementById('tabR').addEventListener('click', () => showPane('r'));
-document.getElementById('urgU').addEventListener('click', () => setUrg('u'));
-document.getElementById('urgP').addEventListener('click', () => setUrg('p'));
-document.getElementById('sendOrderBtn').addEventListener('click', sendOrder);
-document.getElementById('sendRepairBtn').addEventListener('click', sendRepair);
-
-setInterval(refreshOrderPanel, 30000);
-refreshOrderPanel();
+  document.getElementById('btn-refresh').addEventListener('click', render);
+  setInterval(render, 30000);
+  render();
 })();
 </script>
 </body>
