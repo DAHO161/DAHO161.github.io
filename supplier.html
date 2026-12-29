@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAHO · Поставщик</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PT Sans", "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg, #1d2b50 0%, #18223f 60%, #151d38 100%);
+    min-height: 100vh;
+    color: #dce4f2;
+    padding: 16px 14px 34px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .card {
+    background: rgba(44, 62, 106, 0.92);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin-top: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+  }
+  .card.muted { background: rgba(38, 54, 94, 0.75); }
+  .cap { font-size: 13px; color: #aab8d6; text-align: center; }
+  .name { font-size: 26px; font-weight: 800; color: #fff; text-align: center; margin-top: 2px; }
+  .debt-cap { font-size: 14px; color: #aab8d6; text-align: center; margin-top: 10px; }
+  .debt { font-size: 34px; font-weight: 900; color: #fbbf24; text-align: center; margin-top: 2px; letter-spacing: 0.3px; }
+  .upd { font-size: 11.5px; color: #8fa0c4; text-align: center; margin-top: 8px; line-height: 1.5; }
+  .h2 { font-size: 16px; font-weight: 800; color: #fbbf24; margin: 4px 2px 2px; }
+  .inv {
+    background: rgba(52, 72, 120, 0.9);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .inv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px; }
+  .inv-title { font-size: 14px; font-weight: 800; color: #eaf0fa; line-height: 1.35; letter-spacing: 0.2px; }
+  .inv-no { font-size: 16px; font-weight: 900; color: #fbbf24; white-space: nowrap; }
+  .inv-date { font-size: 12px; color: #8fa0c4; text-align: right; }
+  .inv-meta { font-size: 13px; color: #aab8d6; margin-top: 8px; line-height: 1.6; }
+  .inv-meta b { color: #fff; }
+  .tbl-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { color: #aab8d6; font-weight: 700; text-align: left; padding: 6px 6px; border-bottom: 1px solid rgba(255,255,255,0.14); white-space: nowrap; }
+  td { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #e6ecf7; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .total { text-align: right; font-size: 14.5px; font-weight: 800; color: #fff; margin-top: 10px; }
+  .status-line { font-size: 13px; color: #aab8d6; margin-top: 10px; }
+  .st-full { color: #34d399; font-weight: 800; }
+  .st-part { color: #fbbf24; font-weight: 800; }
+  .st-wait { color: #8fa0c4; font-weight: 700; }
+  .pay-line { font-size: 13.5px; color: #e6ecf7; line-height: 1.55; padding: 6px 2px; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+  .pay-line:last-child { border-bottom: none; }
+  .pay-amt { font-weight: 800; color: #fff; }
+  .pay-when { color: #8fa0c4; font-size: 12px; }
+  .footer { text-align: center; font-size: 12px; color: #7288b0; margin-top: 26px; }
+  .empty { text-align: center; color: #aab8d6; font-size: 13.5px; padding: 16px 6px; line-height: 1.6; }
+  .err-box { text-align: center; padding: 40px 10px; }
+  .err-box .big { font-size: 42px; }
+  .err-box .t1 { font-size: 17px; font-weight: 800; color: #fff; margin-top: 10px; }
+  .err-box .t2 { font-size: 13px; color: #aab8d6; margin-top: 8px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div id="root">
+  <div class="card muted err-box"><div class="big">📡</div><div class="t1">Загрузка данных…</div><div class="t2">Подключаемся к хранилищу DAHO</div></div>
+</div>
+
+<div class="footer">DAHO · Учёт поставок · v 29.12.24</div>
+
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var supId = (params.get('sup') || '').trim();
+  var bin = (params.get('bin') || '').trim();
+  var root = document.getElementById('root');
+  var lastSig = '';
+
+  function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function fmt(n){ var s = String(Math.round(Number(n) || 0)); var out = ''; while (s.length > 3){ out = ' ' + s.slice(-3) + out; s = s.slice(0, -3); } return (s || '0') + out; }
+  function ts2dt(ts){
+    try {
+      var d = new Date(ts);
+      if (isNaN(d.getTime())) return '';
+      var hh = String(d.getHours()).replace(/^\d$/, '0$&');
+      var mm = String(d.getMinutes()).replace(/^\d$/, '0$&');
+      return hh + ':' + mm + ', ' + d.getDate() + '.' + (d.getMonth()+1) + '.' + d.getFullYear();
+    } catch(e){ return ''; }
+  }
+  function ts2date(ts){
+    try { var d = new Date(ts); if (isNaN(d.getTime())) return '';
+      return d.getDate() + '.' + (d.getMonth()+1) + '.' + d.getFullYear(); } catch(e){ return ''; }
+  }
+
+  function statusHtml(sh){
+    if (sh.accepted) return '<span class="st-full">✅ Товар получен полностью' + (sh.accepted === true ? '' : (typeof sh.accepted === 'string' ? '' : '')) + '</span>';
+    if (sh.acceptedPartial) return '<span class="st-part">⚠️ Товар получен частично</span>';
+    return '<span class="st-wait">⏳ ожидает приёмки DAHO</span>';
+  }
+
+  function render(rec, nowStr){
+    var sup = null;
+    (rec.sups || []).forEach(function(s){ if (String(s.id) === supId) sup = s; });
+    if (!sup){ root.innerHTML = '<div class="card muted err-box"><div class="big">❓</div><div class="t1">Поставщик не найден</div><div class="t2">Ссылка устарела. Попросите DAHO показать актуальный QR-код.</div></div>'; return; }
+    var ships = (rec.ships || []).filter(function(s){ return String(s.supId) === supId; });
+    var pays = (rec.pays || []).filter(function(p){ return String(p.supId) === supId; });
+    var shipSum = 0, paySum = 0;
+    ships.forEach(function(s){ shipSum += Number(s.amount) || 0; });
+    pays.forEach(function(p){ paySum += Number(p.amount) || 0; });
+    var debt = Math.max(0, shipSum - paySum);
+
+    var inv = '';
+    if (ships.length){
+      ships.slice().reverse().forEach(function(sh){
+        var rows = '';
+        var hasPos = Array.isArray(sh.pos) && sh.pos.length;
+        if (hasPos){
+          sh.pos.forEach(function(pp, i){
+            rows += '<tr><td class="num">' + (i+1) + '</td><td>' + esc(pp.name) + '</td><td class="num">' + fmt(pp.qty) + '</td><td class="num">' + fmt(pp.buyPrice) + '</td><td class="num">' + fmt(pp.sum || ((Number(pp.qty)||0) * (Number(pp.buyPrice)||0))) + '</td></tr>';
+          });
+        }
+        var body = hasPos
+          ? '<div class="tbl-wrap"><table><thead><tr><th class="num">№</th><th>Наименование</th><th class="num">Кол-во</th><th class="num">Цена закупки</th><th class="num">Сумма</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+              + '<div class="total">Итого на сумму: ' + fmt(sh.amount) + ' ₽</div>'
+          : '<div class="inv-meta" style="font-size:14px;color:#e6ecf7;">' + esc(sh.items || '') + '</div><div class="total">Сумма: ' + fmt(sh.amount) + ' ₽</div>';
+        inv += '<div class="inv">'
+          + '<div class="inv-top"><div class="inv-title">НАКЛАДНАЯ<br>НА ПРИХОД ТОВАРА</div><div><div class="inv-no">№ ' + esc(sh.id) + '</div><div class="inv-date">Дата: ' + ts2date(sh.ts) + '</div></div></div>'
+          + '<div class="inv-meta">Поставщик: <b>' + esc(sh.supName || sup.name) + '</b><br>Получатель: <b>Склад ДАНО</b></div>'
+          + body
+          + '<div class="status-line">Статус: ' + statusHtml(sh) + (sh.accepted ? ' <span style="color:#8fa0c4;font-weight:400;">' + ts2dt(sh.accepted) + '</span>' : '') + '</div>'
+          + '</div>';
+      });
+    } else {
+      inv = '<div class="empty">Накладных пока нет.</div>';
+    }
+
+    var payHtml = '';
+    if (pays.length){
+      pays.slice().reverse().forEach(function(p){
+        payHtml += '<div class="pay-line">💸 <span class="pay-amt">' + fmt(p.amount) + ' ₽</span> · ' + esc(p.forShip || 'по совокупности долга') + ' · <span class="pay-when">' + ts2dt(p.ts) + '</span></div>';
+      });
+    } else {
+      payHtml = '<div class="empty">Оплат пока нет.</div>';
+    }
+
+    root.innerHTML =
+      '<div class="card">'
+      + '<div class="cap">Поставщик</div>'
+      + '<div class="name">' + esc(sup.name) + '</div>'
+      + '<div class="debt-cap">Задолженность DAHO перед вами</div>'
+      + '<div class="debt">' + fmt(debt) + ' ₽</div>'
+      + '<div class="upd">обновлено ' + nowStr + ' · обновляется автоматически<br>каждые 30 секунд</div>'
+      + '</div>'
+      + '<div class="card"><div class="h2">Ваши накладные</div>' + inv + '</div>'
+      + '<div class="card"><div class="h2">Оплаты от DAHO</div>' + payHtml + '</div>';
+  }
+
+  async function load(){
+    var rec = null;
+    try {
+      if (bin){
+        var r = await fetch('https://textdb.dev/api/data/' + encodeURIComponent(bin), {cache: 'no-store'});
+        if (r.ok){
+          var arr = [];
+          try { arr = JSON.parse((await r.text()).trim()); } catch(e){ arr = []; }
+          if (!Array.isArray(arr)) arr = [];
+          for (var i = arr.length - 1; i >= 0; i--){
+            if (arr[i] && arr[i].kind === 'supfin'){ rec = arr[i]; break; }
+          }
+        }
+      }
+    } catch(e){}
+    if (!supId || !rec){ root.innerHTML = '<div class="card muted err-box"><div class="big">🔗</div><div class="t1">Нет данных для этой ссылки</div><div class="t2">Проверьте ссылку или попросите DAHO показать актуальный QR-код.</div></div>'; return; }
+    var d = new Date();
+    var nowStr = String(d.getHours()).replace(/^\d$/, '0$&') + ':' + String(d.getMinutes()).replace(/^\d$/, '0$&') + ', ' + d.getDate() + '.' + (d.getMonth()+1) + '.' + d.getFullYear();
+    var sig = JSON.stringify(rec);
+    if (sig !== lastSig || !root.querySelector('.inv')){ lastSig = sig; render(rec, nowStr); }
+    else {
+      var u = root.querySelector('.upd');
+      if (u) u.innerHTML = 'обновлено ' + nowStr + ' · обновляется автоматически<br>каждые 30 секунд';
+    }
+  }
+
+  load();
+  setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>
