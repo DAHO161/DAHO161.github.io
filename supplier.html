@@ -110,7 +110,18 @@
     var ships = (rec.ships || []).filter(function(s){ return String(s.supId) === supId; });
     var pays = (rec.pays || []).filter(function(p){ return String(p.supId) === supId; });
     var shipSum = 0, paySum = 0;
-    ships.forEach(function(s){ shipSum += Number(s.amount) || 0; });
+    function accAmt(sh){
+      if (!sh) return 0;
+      if (sh.accepted) return Number(sh.amount) || 0;
+      var acc = sh.accQty;
+      if (sh.acceptedPartial && acc && Array.isArray(sh.pos)){
+        var s2 = 0;
+        sh.pos.forEach(function(pp, i){ s2 += (Number((acc && acc[i]) || 0) || 0) * (Number(pp.price) || 0); });
+        return Math.round(s2 * 100) / 100;
+      }
+      return 0;
+    }
+    ships.forEach(function(s){ shipSum += accAmt(s) || 0; });
     pays.forEach(function(p){ paySum += Number(p.amount) || 0; });
     var debt = Math.max(0, shipSum - paySum);
 
