@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAHO · Песочница v2</title>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PT Sans", "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg, #1d2b50 0%, #18223f 60%, #151d38 100%);
+    color: #dce4f2; min-height: 100vh; padding: 16px 14px 40px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1 { text-align: center; font-size: 22px; margin: 6px 0 2px; }
+  .sub { text-align: center; font-size: 13px; color: #9fb0d0; margin-bottom: 18px; }
+  .card {
+    background: rgba(44, 62, 106, 0.92);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+  }
+  .card h2 { font-size: 16px; margin-bottom: 10px; color: #ffffff; }
+  .card .num {
+    display: inline-block; background: #3b82f6; color: #fff; border-radius: 8px;
+    font-size: 12px; padding: 2px 8px; margin-right: 8px;
+  }
+  label { display: block; font-size: 13px; color: #9fb0d0; margin: 10px 0 4px; }
+  input, textarea {
+    width: 100%; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(15, 23, 48, 0.7); color: #eef2fb; font-size: 16px;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  .btn {
+    display: block; width: 100%; border: none; border-radius: 14px;
+    padding: 14px; font-size: 16px; font-weight: 600; margin-top: 12px;
+    cursor: pointer; color: #fff;
+  }
+  .btn-scan { background: #2563eb; }
+  .btn-stop  { background: #7c3aed; }
+  .btn-send  { background: #16a34a; }
+  .btn-clear { background: #475569; font-weight: 400; }
+  video, canvas { width: 100%; border-radius: 12px; margin-top: 10px; background: #0b1024; }
+  canvas { display: none; }
+  #scanStatus { font-size: 13px; color: #9fb0d0; margin-top: 8px; min-height: 18px; }
+  .ok  { color: #4ade80; }
+  .err { color: #f87171; }
+  .logitem {
+    background: rgba(15, 23, 48, 0.6); border-radius: 12px;
+    padding: 10px 12px; margin-top: 8px; font-size: 14px; line-height: 1.4;
+  }
+  .logitem .t { color: #7f93b8; font-size: 12px; }
+  .hint { font-size: 12px; color: #7f93b8; margin-top: 8px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<h1>DAHO · Песочница v2</h1>
+<div class="sub">Тест сканирования QR и отправки заявки — не связана с приложением</div>
+
+<div class="card">
+  <h2><span class="num">1</span>Настройки</h2>
+  <label>Телефон для тестовых заявок (ваш номер)</label>
+  <input id="phone" inputmode="tel" placeholder="+7 900 000-00-00">
+  <div class="hint">Номер сохраняется на этом телефоне. Используется только для пробных сообщений.</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">2</span>Сканер QR</h2>
+  <button class="btn btn-scan" id="btnScan" onclick="startScan()">Включить камеру и сканировать</button>
+  <video id="video" playsinline muted></video>
+  <canvas id="canvas"></canvas>
+  <div id="scanStatus"></div>
+  <div class="hint">Наведите камеру на QR-код — поля заявки заполнятся сами.</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">3</span>Заявка</h2>
+  <label>Поставщик</label>
+  <input id="fSup" placeholder="Например: Поставщик Тест">
+  <label>Товар</label>
+  <input id="fItem" placeholder="Например: Сироп Манго">
+  <label>Количество</label>
+  <input id="fQty" inputmode="numeric" placeholder="Например: 12">
+  <button class="btn btn-send" onclick="sendWa()">Отправить заявку в WhatsApp</button>
+  <div class="hint">В сообщении будет пометка [ТЕСТ]. Реальные поставщики и заявки не затрагиваются.</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">4</span>Журнал пробных заявок</h2>
+  <div id="log"><div class="hint">Пока пусто — заявки появятся после отправки.</div></div>
+  <button class="btn btn-clear" onclick="clearLog()">Очистить журнал</button>
+</div>
+
+<script>
+var KEY_PHONE = 'daho_sandbox2_phone';
+var KEY_LOG   = 'daho_sandbox2_log';
+var stream = null, rafId = null;
+
+document.getElementById('phone').value = localStorage.getItem(KEY_PHONE) || '';
+document.getElementById('phone').addEventListener('input', function () {
+  localStorage.setItem(KEY_PHONE, this.value);
+});
+renderLog();
+
+function parseCode(text) {
+  text = (text || '').trim();
+  if (!text) return null;
+  if (text[0] === '{') {
+    try {
+      var j = JSON.parse(text);
+      return { sup: j.sup || j['поставщик'] || '', item: j.item || j['товар'] || '', qty: j.qty || j['количество'] || '' };
+    } catch (e) { return null; }
+  }
+  var p = text.split('|');
+  if (p.length >= 3) return { sup: p[0].trim(), item: p[1].trim(), qty: p[2].trim() };
+  return null;
+}
+
+function applyCode(text) {
+  var d = parseCode(text);
+  if (!d) { setStatus('QR прочитан, но не похож на заявку: ' + text, 'err'); return; }
+  document.getElementById('fSup').value = d.sup;
+  document.getElementById('fItem').value = d.item;
+  document.getElementById('fQty').value = d.qty;
+  setStatus('Распознано: ' + d.sup + ' · ' + d.item + ' · ' + d.qty, 'ok');
+}
+
+function setStatus(msg, cls) {
+  var el = document.getElementById('scanStatus');
+  el.textContent = msg;
+  el.className = cls || '';
+}
+
+function startScan() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus('Браузер не даёт доступ к камере. Откройте страницу в Chrome по ссылке https://…', 'err');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+    stream = s;
+    var v = document.getElementById('video');
+    v.srcObject = s;
+    v.play();
+    var btn = document.getElementById('btnScan');
+    btn.textContent = 'Остановить камеру';
+    btn.classList.remove('btn-scan');
+    btn.classList.add('btn-stop');
+    btn.onclick = stopScan;
+    setStatus('Камера включена — наведите на QR-код…');
+    tick();
+  }).catch(function (e) {
+    setStatus('Камера недоступна: ' + (e.name || 'ошибка') + '. Разрешите доступ в настройках браузера.', 'err');
+  });
+}
+
+function stopScan() {
+  if (rafId) cancelAnimationFrame(rafId);
+  if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+  stream = null; rafId = null;
+  var btn = document.getElementById('btnScan');
+  btn.textContent = 'Включить камеру и сканировать';
+  btn.classList.remove('btn-stop');
+  btn.classList.add('btn-scan');
+  btn.onclick = startScan;
+  setStatus('Камера остановлена.');
+}
+
+function tick() {
+  var v = document.getElementById('video');
+  var c = document.getElementById('canvas');
+  if (!stream || v.readyState !== v.HAVE_ENOUGH_DATA) { rafId = requestAnimationFrame(tick); return; }
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.style.display = 'none';
+  var ctx = c.getContext('2d');
+  ctx.drawImage(v, 0, 0);
+  var img = ctx.getImageData(0, 0, c.width, c.height);
+  var code = null;
+  try {
+    if (window.jsQR) code = jsQR(img.data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+    else if (window.BarcodeDetector) { /* fallback ниже */ }
+  } catch (e) {}
+  if (!code && window.BarcodeDetector) {
+    var det = new window.BarcodeDetector({ formats: ['qr_code'] });
+    det.detect(v).then(function (bars) {
+      if (bars && bars[0] && bars[0].rawValue) { applyCode(bars[0].rawValue); stopScan(); }
+    }).catch(function () {});
+  }
+  if (code && code.data) { applyCode(code.data); stopScan(); return; }
+  rafId = requestAnimationFrame(tick);
+}
+
+function sendWa() {
+  var phone = (document.getElementById('phone').value || '').replace(/[^0-9]/g, '');
+  var sup = document.getElementById('fSup').value.trim();
+  var item = document.getElementById('fItem').value.trim();
+  var qty = document.getElementById('fQty').value.trim();
+  if (!phone) { alert('Сначала впишите телефон в разделе 1.'); return; }
+  if (!sup || !item) { alert('Заполните поставщика и товар (или отсканируйте QR).'); return; }
+  if (phone[0] === '8') phone = '7' + phone.slice(1);
+  if (phone[0] !== '7') phone = '7' + phone;
+  var text = '[ТЕСТ] Заявка сиропов\\nПоставщик: ' + sup + '\\nТовар: ' + item + '\\nКоличество: ' + qty;
+  var url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+  addLog(sup, item, qty);
+  window.open(url, '_blank');
+}
+
+function addLog(sup, item, qty) {
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem(KEY_LOG) || '[]'); } catch (e) {}
+  log.unshift({ t: new Date().toLocaleString('ru-RU'), sup: sup, item: item, qty: qty });
+  if (log.length > 30) log = log.slice(0, 30);
+  localStorage.setItem(KEY_LOG, JSON.stringify(log));
+  renderLog();
+}
+
+function renderLog() {
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem(KEY_LOG) || '[]'); } catch (e) {}
+  var el = document.getElementById('log');
+  if (!log.length) { el.innerHTML = '<div class="hint">Пока пусто — заявки появятся после отправки.</div>'; return; }
+  el.innerHTML = log.map(function (r) {
+    return '<div class="logitem"><span class="t">' + r.t + '</span><br>Поставщик: <b>' + esc(r.sup) +
+           '</b> · Товар: <b>' + esc(r.item) + '</b> · Кол-во: <b>' + esc(r.qty) + '</b></div>';
+  }).join('');
+}
+
+function clearLog() {
+  localStorage.removeItem(KEY_LOG);
+  renderLog();
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+</script>
+
+</body>
+</html>
