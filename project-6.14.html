@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Техника 6.14</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:#f2f1ea;color:#1c1c1a;padding-bottom:76px}
+.blob{position:fixed;border-radius:50%;z-index:0;pointer-events:none}
+.blob1{width:420px;height:420px;background:#cfe6a8;left:-160px;bottom:-120px}
+.blob2{width:300px;height:300px;background:#e4f0c9;right:-120px;top:-100px}
+#app{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:12px}
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 4px}
+.hdr .burger{font-size:22px;background:none;border:none;cursor:pointer}
+.hdr h1{font-size:20px;flex:1}
+.badge{background:#e7f0d8;color:#4a7a1f;font-weight:700;font-size:12px;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.bell{position:relative;font-size:20px}
+.bell b{position:absolute;top:-6px;right:-10px;background:#d93025;color:#fff;font-size:10px;border-radius:8px;padding:1px 5px}
+.card{background:#fbfaf6;border-radius:18px;box-shadow:0 2px 8px rgba(60,60,40,.08);padding:14px;margin-bottom:12px}
+.card h2{font-size:18px;margin-bottom:10px}
+.btn{display:block;width:100%;padding:13px;border-radius:14px;border:2px solid #e6e4dc;background:#fbfaf6;font-size:16px;font-weight:600;color:#1c1c1a;margin:8px 0;cursor:pointer;text-align:center}
+.btn.green{background:#7cb342;border-color:#7cb342;color:#fff}
+.btn.red{background:#d93025;border-color:#d93025;color:#fff}
+.btn[disabled]{opacity:.4;cursor:default}
+.tile{background:#f5f4ee;border-radius:18px;box-shadow:0 2px 6px rgba(60,60,40,.08);padding:14px 6px;text-align:center;cursor:pointer}
+.tile .ic{width:52px;height:52px;border-radius:14px;background:#edece6;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 8px}
+.tile .n{font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fbfaf6;display:flex;border-top:1px solid #e6e4dc;z-index:5}
+.nav button{flex:1;padding:12px;background:none;border:none;font-size:15px;font-weight:600;color:#1c1c1a;cursor:pointer}
+.nav button.act{color:#7cb342}
+input,select{width:100%;padding:12px;border:2px solid #e6e4dc;border-radius:12px;background:#fbfaf6;font-size:16px;margin:6px 0;font-family:inherit}
+.photo{display:inline-block;margin:4px;text-align:center;vertical-align:top}
+.photo img{width:84px;height:84px;object-fit:cover;border-radius:10px;display:block;border:1px solid #e6e4dc}
+.photo .cap{font-size:10px;color:#7a786e;max-width:84px}
+.tag{display:inline-block;padding:3px 10px;border-radius:10px;font-size:12px;font-weight:700}
+.tag.red{background:#fde8e6;color:#c5221f}
+.tag.green{background:#e7f0d8;color:#4a7a1f}
+.tag.gray{background:#e9e7e0;color:#55534a}
+.tag.orange{background:#fdeec9;color:#a05c00}
+.sos{position:fixed;right:14px;bottom:88px;background:#d93025;color:#fff;border:none;border-radius:50%;width:64px;height:64px;font-weight:800;font-size:13px;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:6;cursor:pointer}
+.mini{font-size:12px;color:#7a786e}
+.warn{background:#fdeec9;border-radius:12px;padding:10px;font-size:13px;margin:8px 0}
+.ok{background:#e7f0d8;border-radius:12px;padding:10px;font-size:13px;margin:8px 0}
+.sum{background:#eef2e4;border-radius:12px;padding:10px;margin-top:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row .grow{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;display:flex;align-items:flex-end}
+.sheet{background:#fbfaf6;border-radius:18px 18px 0 0;padding:16px;max-height:82vh;overflow:auto;width:100%}
+.sheet h3{margin-bottom:8px}
+.sheet .close{float:right;background:none;border:none;font-size:20px;cursor:pointer}
+.cambox{background:#1c1c1a;border-radius:18px;height:260px;position:relative;overflow:hidden}
+.cambox video{width:100%;height:100%;object-fit:cover}
+.cambox .corner{position:absolute;inset:30px;border:2px dashed #7cb342;border-radius:12px}
+.cambox .hint{position:absolute;bottom:10px;left:0;right:0;color:#fff;text-align:center;font-size:13px}
+.itemrow{display:flex;gap:8px;align-items:center;background:#f5f4ee;border-radius:12px;padding:8px 10px;margin:6px 0}
+.itemrow .grow{flex:1}
+.itemrow button{background:none;border:none;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="blob blob1"></div><div class="blob blob2"></div>
+<div id="app"></div>
+<script>
+var PRICE=[
+["3","Диагностика и поиск причины неисправности",400],
+["4","Замена термостата",800],
+["5","Чистка дренажа",600],
+["6","Заправка фреоном",1500],
+["7","Замена уплотнителя двери",900],
+["8","Замена компрессора",3500],
+["9","Замена вентилятора",1200],
+["10","Замена платы управления",2800],
+["11","Устранение утечки хладагента",2000],
+["11.1","Промывка испарителя",900],
+["11.2","Замена датчика температуры",850],
+["12","Ремонт проводки",1000],
+["13","Замена лампочки освещения",500],
+["14","Ремонт петли двери",700],
+["15","Замена таймера оттайки",1300],
+["16","Прочистка капиллярной трубки",1600],
+["17","Замена фильтра-осушителя",1100],
+["18","Устранение наледи испарителя",900],
+["19","Ремонт дренажной системы",1100],
+["20","Замена ручки двери",500],
+["21","Выравнивание по уровню",400],
+["22","Замена полки",600],
+["23","Замена ящика морозильной камеры",700],
+["24","Замена кронштейна компрессора",1300],
+["25","Устранение шума компрессора",1400],
+["26","Замена резиновых ножек",450],
+["27","Диагностика после ремонта",400]
+];
+var PARTS=["Компрессор","Термостат","Уплотнитель двери","Вентилятор","Плата управления","Лампа освещения","Фильтр-осушитель","Датчик температуры","Пусковое реле","Дренажный шланг","Таймер оттайки","Ручка двери"];
+var TECHS=["Ахмед","Муса","Ислам"];
+function O(id,client,addr,model,serial,km,status){return{id:id,client:client,addr:addr,model:model,serial:serial,km:km,status:status,stage:"start",before:[],after:[],items:[],parts:[],checked:false,pauses:[],edits:[],log:[],assigned:(status==="Назначена"?"Ахмед":null),closed:false};}
+var orders=[
+O("T-2107","Магазин «Иман»","с. Чермен, ул. Мира, 7","Полюс ДМ-2","7451239082",12,"Назначена"),
+O("T-2108","Супермаркет «Беркат»","г. Грозный, ул. Исакова, 104","Sagi 125","RU3291759476",4,"Назначена"),
+O("T-2109","Кафе «Ассалам»","г. Грозный, пр. Путина, 32","Birus 2С","9217345581",6,"Новая"),
+O("T-2110","Магазин «Даймохк»","г. Урус-Мартан, ул. Мебельная, 5","Атлант МХ","6631200945",18,"Новая"),
+O("T-2111","Пекарня «Сулеймани»","с. Гойты, ул. Хасиева, 12","Sagi 180","5482210337",9,"Новая"),
+O("T-2112","Минимаркет «Беркат-2»","г. Гудермес, ул. Эсамбаева, 3","Sagi 125","4712098815",25,"Новая"),
+O("T-2113","Магазин «Нохчи»","г. Грозный, ул. Димаева, 11","Полюс ДМ-2","3321457808",3,"Новая"),
+O("T-2114","Столовая №3","г. Грозный, ул. Маташа-Мазаева, 9","Birus 3С","5567342190",2,"Новая")
+];
+var user=null;var screen="login";var curId=null;var searchQ="";var lastSeen=null;var openOrderIds={};
+var shiftOpen=false;var notifSeen=false;
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function nowT(){return new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});}
+function grozny(o){return /грозный/i.test(o.addr);}
+function pOf(n){var f=null;for(var i=0;i<PRICE.length;i++){if(PRICE[i][0]===n)f=PRICE[i];}return f;}
+function pName(n){var f=pOf(n);return f?f[1]:"Пункт "+n;}
+function pPrice(n){var f=pOf(n);return f?f[2]:0;}
+function total(o){var s=100+(grozny(o)?100:0);for(var i=0;i<o.items.length;i++)s+=pPrice(o.items[i]);s+=(o.km||0)*2*19;return s;}
+function record(o){var r="1"+(grozny(o)?"/1.1":"");for(var i=0;i<o.items.length;i++)r+="/"+o.items[i];return r+"/";}
+function log(o,t){o.log.push({t:nowT(),m:t});lastSeen=Date.now();}
+function fmt(v){return v+" ₽";}
+function hdr(t){var n=0;if(user&&user.role==="coord"){for(var i=0;i<orders.length;i++)if(orders[i].status==="Новая")n++;}
+else if(user){for(var j=0;j<orders.length;j++)if(orders[j].assigned===user.name&&!orders[j].closed)n++;}
+var bell="";if(n>0)bell='<span class="bell" onclick="bell()">🔔<b>'+n+'</b></span>';
+return '<div class="hdr"><button class="burger" onclick="show(\'menu\')">☰</button><h1>'+esc(t)+'</h1><span class="badge">Техника 6.14</span>'+bell+'</div>';}
+function bell(){notifSeen=true;toast("Уведомления: новые заявки и напоминания показаны в списках.");}
+function show(s){screen=s;render();}
+function toast(m){var d=document.createElement("div");d.style.cssText="position:fixed;left:14px;right:14px;bottom:90px;background:#1c1c1a;color:#fff;padding:12px;border-radius:12px;z-index:20;font-size:14px";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}
+function findO(id){for(var i=0;i<orders.length;i++)if(orders[i].id===id)return orders[i];return null;}
+function nav(){if(!user)return "";if(user.role==="tech")return '<div class="nav"><button class="'+(screen==="scan"||screen==="menu"?"act":"")+'" onclick="show(\'scan\')">📷 Сканер</button><button class="'+(screen==="reqs"||screen==="order"?"act":"")+'" onclick="show(\'reqs\')">📋 Заявки</button></div>';
+return '<div class="nav"><button class="'+(screen==="board"||screen==="newreq"?"act":"")+'" onclick="show(\'board\')">📋 Доска</button><button class="'+(screen==="report"||screen==="menu"?"act":"")+'" onclick="show(\'report\')">🧾 Отчёты</button></div>';}
+function photoHtml(list){var h="";for(var i=0;i<list.length;i++){h+='<span class="photo"><img src="'+list[i].src+'"><span class="cap">'+(list[i].gal?"фото добавлено из галереи":"камера")+"</span></span>";}return h;}
+function green(a){return a?' class="btn green"':' class="btn" disabled';}
+function scanHtml(){var h=hdr("Сканер");h+='<div class="card"><h2>Сканирование серийного номера</h2><div class="cambox"><video id="cam" autoplay muted playsinline></video><div class="corner"></div><div class="hint">Наведите камеру на шильдик с серийным номером</div></div>';
+h+='<input id="serial" inputmode="numeric" placeholder="Введите серийный номер вручную">';
+h+='<button class="btn green" onclick="doScan()">Сканировать</button><div class="mini">Камера включается сразу после входа техника. Если камера недоступна — введите номер вручную.</div></div>';return h;}
+function startCam(){var v=$("cam");if(!v)return;if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(s){v.srcObject=s;}).catch(function(){});}}
+function doScan(){var v=$("serial").value.replace(/\s/g,"");var o=null;for(var i=0;i<orders.length;i++){if(orders[i].serial.indexOf(v)>=0&&v.length>3)o=orders[i];}
+if(!o){toast("Серийный номер не найден. Проверьте ввод.");return;}
+if(o.assigned!==user.name){toast("Заявка "+o.id+" назначена другому технику.");return;}
+curId=o.id;openOrderIds[o.id]=true;o.opened=nowT();log(o,"Заявка открыта сканером");show("order");}
+function reqsHtml(){var h=hdr("Заявки");h+='<div class="card"><input id="q" placeholder="🔍 Поиск: номер, адрес, серийник" value="'+esc(searchQ)+'" oninput="searchQ=this.value;renderReqList()"><div id="rlist">'+reqList()+'</div></div>';return h;}
+function renderReqList(){var e=$("rlist");if(e)e.innerHTML=reqList();}
+function reqList(){var h="";for(var i=0;i<orders.length;i++){var o=orders[i];
+if(user.role==="tech"&&o.assigned!==user.name)continue;
+if(searchQ&&((o.id+" "+o.client+" "+o.addr+" "+o.serial).toLowerCase().indexOf(searchQ.toLowerCase())<0))continue;
+var st=o.closed?'<span class="tag green">Закрыта</span>':'<span class="tag '+(o.status==="Новая"?"orange":"red")+'">'+esc(o.status)+"</span>";
+h+='<div class="itemrow"><div class="grow"><b>'+o.id+'</b> — '+esc(o.client)+'<div class="mini">'+esc(o.addr)+'</div><div class="mini">Серийник: '+o.serial+"</div></div><div>"+st+'</div><button class="btn green" style="width:auto;padding:8px 12px;margin:0" onclick="openReq(\''+o.id+'\')">Открыть</button></div>';}
+if(!h)h='<div class="mini">Ничего не найдено.</div>';return h;}
+function openReq(id){var o=findO(id);if(user.role==="tech"&&o.assigned!==user.name)return;curId=id;screen="order";render();}
+function orderHtml(o){var h='<button class="sos" onclick="sos()">SOS ЧП</button>'+hdr("Заявка "+o.id);
+h+='<div class="card"><h2>'+o.id+' — '+esc(o.client)+'</h2><div class="mini">'+esc(o.addr)+"</div><div class=\"mini\">Модель: "+esc(o.model)+'</div><div class="mini">Серийный номер: '+o.serial+'</div><span class="tag '+(o.closed?"green":"red")+'">'+(o.closed?"Закрыта":esc(o.status))+'</span><button class="btn" onclick="map(\''+o.id+'\')">🗺 Показать на карте</button></div>';
+if(o.paused){h+='<div class="warn">⏸ Приостановлено: '+esc(o.paused.r)+(o.paused.until?" · таймер 20 мин":"")+' <button class="btn" style="padding:8px;margin-top:6px" onclick="resume(\''+o.id+'\')">Продолжить работу</button></div>';}
+var photos='<div class="card"><h2>Фотографии</h2>'+photoHtml(o.before);
+if(o.after.length)h2a=photoHtml(o.after);else h2a="";
+h+=photos+"</div>";
+var inputs='<input type="file" accept="image/*" capture="environment" id="f_b" style="display:none" onchange="gotPhoto(\''+o.id+'\',\'before\',this)"><input type="file" accept="image/*" id="f_g" style="display:none" onchange="gotPhoto(\''+o.id+'\',\'before\',this,true)"><input type="file" accept="image/*" capture="environment" id="f_a" style="display:none" onchange="gotPhoto(\''+o.id+'\',\'after\',this)">';
+if(o.stage==="start"){
+h+='<div class="card"><h2>Первый шаг</h2><button'+green(false)+' onclick="photoBefore(\''+o.id+'\')">📷 Сделать первое фото «до»</button>';
+h+='<button class="btn" onclick="gallery(\''+o.id+'\')">🖼 Добавить из галереи</button>';
+h+='<button class="btn" onclick="fixOk(\''+o.id+'\')">❄️ Холодильник работает исправно</button>';
+h+='<div class="mini">Пункты ремонтов откроются только после первого фото.</div></div>';
+}else if(o.stage==="work"){
+var gItem=(o.items.length===0),gAfter=(o.items.length>0&&o.after.length===0),gFin=(o.after.length>0);
+h+='<div class="card"><h2>Работа по заявке</h2>';
+if(o.after.length===0)h+='<button'+green(gAfter)+' onclick="photoAfter(\''+o.id+'\')">📷 Добавить фотографию после</button>';
+h+='<button'+green(gItem)+' onclick="addItems(\''+o.id+'\')">＋ Добавить пункт</button>';
+h+='<button class="btn" onclick="photoBefore(\''+o.id+'\')">📷 Ещё фото «до»</button>';
+h+='<button class="btn" onclick="gallery(\''+o.id+'\')">🖼 Добавить из галереи</button>';
+h+='<button class="btn" onclick="editOpen(\''+o.id+'\')">✏️ Редактировать пункты и запчасти</button>';
+h+='<button class="btn" onclick="pauseOpen(\''+o.id+'\')">⏸ Приостановить</button>';
+h+='<button'+green(gFin)+' onclick="finish(\''+o.id+'\')">→ К завершению</button></div>';
+}else if(o.stage==="finishing"){
+var gA=(o.after.length===0),gC=(o.after.length>0&&!o.checked),gCl=(o.after.length>0&&o.checked);
+h+='<div class="card"><h2>Завершение</h2>';
+h+='<button'+green(gA)+' onclick="photoAfter(\''+o.id+'\')">📷 Фото внешнего вида</button>';
+h+='<button'+green(gC)+' onclick="checkIt(\''+o.id+'\')">'+(o.checked?"✅ Всё проверено — отмечено":"✅ Всё проверено")+'</button>';
+h+='<div class="row"><div class="grow"><input id="km" inputmode="numeric" value="'+(o.km||0)+'" placeholder="Километраж, км"></div></div>';
+h+='<button'+green(gCl)+' onclick="closeReq(\''+o.id+'\')">✅ Закрыть заявку</button>';
+h+='<button class="btn" onclick="backWork(\''+o.id+'\')">← Вернуться к работе</button></div>';
+}
+if(o.items.length){h+='<div class="card"><h2>2.4 Пункты работы</h2>';
+for(var i=0;i<o.items.length;i++){h+='<div class="itemrow"><div class="grow"><b>'+o.items[i]+'</b> '+esc(pName(o.items[i]))+'</div><div>'+fmt(pPrice(o.items[i]))+'</div></div>';}
+var ps=0;for(var q=0;q<o.items.length;q++)ps+=pPrice(o.items[q]);var trec="";for(var q2=0;q2<o.items.length;q2++)trec+=(q2?"/":"")+o.items[q2];trec+="/";h+='<div class="sum">Запись: '+esc(trec)+'<br>Сумма пунктов: '+fmt(ps)+"</div></div>";}
+h+='<div class="card"><h2>2.5 Запчасти (без цен)</h2>';
+if(!o.parts.length)h+='<div class="mini">Запчастей пока нет</div>';
+for(var j=0;j<o.parts.length;j++)h+='<div class="itemrow"><div class="grow">'+esc(o.parts[j])+'</div></div>';
+h+='<button class="btn" onclick="partsOpen(\''+o.id+'\')">＋ Добавить запчасть</button></div>';
+if(o.log.length){h+='<div class="card"><h2>История</h2>';for(var k=0;k<o.log.length;k++)h+='<div class="mini">'+o.log[k].t+' — '+esc(o.log[k].m)+"</div>";h+="</div>";}
+h+=inputs;return h;}
+function map(id){var o=findO(id);alert("Открыть карту: "+o.addr);}
+function sos(){location.href="tel:112";}
+function gotPhoto(id,kind,inp,gal){var f=inp.files&&inp.files[0];if(!f)return;var o=findO(id);var r=new FileReader();r.onload=function(){o[kind].push({src:r.result,gal:!!gal});
+if(kind==="before"&&o.stage==="start"){o.stage="work";log(o,"Добавлено фото «до»"+(gal?" (из галереи)":""));toast("Первое фото добавлено. Теперь добавьте пункт.");}
+else if(kind==="after"){log(o,"Добавлено фото внешнего вида");}
+inp.value="";render();};r.readAsDataURL(f);}
+function photoBefore(id){$("f_b").click();}
+function gallery(id){$("f_g").click();}
+function photoAfter(id){$("f_a").click();}
+function fixOk(id){var o=findO(id);o.fixed=true;o.stage="finishing";log(o,"Отметка: холодильник работает исправно");toast("Заявка уходит к завершению. Сделайте фото внешнего вида.");render();}
+function addItems(id){var o=findO(id);var h='<button class="close" onclick="closeSheet()">✕</button><h3>Выбор пункта работы</h3><div class="mini">Пункты 1 и 1.1 добавляются автоматически и здесь не выбираются.</div>';
+for(var i=0;i<PRICE.length;i++){var has=false;for(var j=0;j<o.items.length;j++)if(o.items[j]===PRICE[i][0])has=true;
+h+='<div class="itemrow"><div class="grow"><b>'+PRICE[i][0]+'</b> '+esc(PRICE[i][1])+(has?' <span class="tag gray">добавлен</span>':"")+'</div><div>'+fmt(PRICE[i][2])+'</div><button class="btn green" style="width:auto;padding:8px 12px;margin:0" '+(has?"disabled":"")+' onclick="pickItem(\''+id+"','"+PRICE[i][0]+'\')">＋</button></div>';}
+sheet(h);}
+function pickItem(id,n){var o=findO(id);for(var j=0;j<o.items.length;j++)if(o.items[j]===n){toast("Пункт "+n+" уже добавлен — каждый пункт ставится один раз.");return;}
+o.items.push(n);o.stage="work";log(o,"Добавлен пункт "+n);closeSheet();toast("Пункт "+n+" добавлен. Теперь добавьте фотографию после.");render();}
+function finish(id){var o=findO(id);if(!o.items.length){toast("Сначала добавьте пункт работы.");return;}o.stage="finishing";render();}
+function checkIt(id){var o=findO(id);if(!o.after.length){toast("Сначала фото внешнего вида.");return;}o.checked=true;log(o,"Отметка: всё проверено");render();}
+function closeReq(id){var o=findO(id);if(!o.after.length){toast("Нужно фото внешнего вида.");return;}if(!o.checked){toast("Поставьте галочку «Всё проверено».");return;}
+var kmEl=$("km");if(kmEl)o.km=parseInt(kmEl.value,10)||0;
+o.closed=true;o.status="Закрыта";log(o,"Заявка закрыта");curId=null;show("reqs");}
+function backWork(id){var o=findO(id);o.stage="work";render();}
+function pauseOpen(id){var h='<button class="close" onclick="closeSheet()">✕</button><h3>Приостановить работу</h3>';
+var rs=["Поломка машины","Болезнь","Другое"];for(var i=0;i<rs.length;i++)h+='<button class="btn" onclick="doPause(\''+id+"','"+rs[i]+'\')">⏸ '+rs[i]+'</button>';
+h+='<button class="btn red" onclick="doPause(\''+id+'\',\'Клиент недоступен\',1)">🕒 Клиент недоступен (20 минут)</button>';sheet(h);}
+function doPause(id,r,timer){var o=findO(id);o.paused={r:r,until:timer?(Date.now()+20*60000):null};log(o,"Приостановка: "+r);closeSheet();render();}
+function resume(id){var o=findO(id);log(o,"Работа продолжена");o.paused=null;render();}
+function editOpen(id){var o=findO(id);var h='<button class="close" onclick="closeSheet()">✕</button><h3>Редактирование пунктов и запчастей</h3><div class="mini">Фотографии остаются на месте. Меняйте пункты, запчасти и километраж.</div>';
+for(var i=0;i<o.items.length;i++){var opts="";for(var j=0;j<PRICE.length;j++)opts+='<option value="'+PRICE[j][0]+'"'+(o.items[i]===PRICE[j][0]?" selected":"")+'>'+PRICE[j][0]+" "+esc(PRICE[j][1])+"</option>";
+h+='<div class="itemrow"><select onchange="editItem(\''+id+"',"+i+",this.value)\" style=\"margin:0\">"+opts+'</select><button onclick="delItem(\''+id+"',"+i+')">✕</button></div>';}
+if(!o.items.length)h+='<div class="mini">Пунктов пока нет — добавьте через «＋ Добавить пункт».</div>';
+h+='<h3>Запчасти</h3>';
+for(var k=0;k<o.parts.length;k++)h+='<div class="itemrow"><input style="margin:0" value="'+esc(o.parts[k])+'" onchange="editPart(\''+id+"',"+k+",this.value)"+'"><button onclick="delPart(\''+id+"',"+k+')">✕</button></div>';
+h+='<button class="btn" onclick="partsOpen(\''+id+'\')">＋ Добавить запчасть</button>';
+h+='<h3>Километраж</h3><input id="km_e" inputmode="numeric" value="'+(o.km||0)+'" placeholder="км (×2 × 19 ₽)">';
+h+='<button class="btn green" onclick="editSave(\''+id+'\')">Сохранить правку</button>';sheet(h);}
+function editItem(id,i,v){var o=findO(id);o.items[i]=v;render();}
+function delItem(id,i){var o=findO(id);o.items.splice(i,1);o.edits.push({t:nowT(),m:"Убран пункт"});render();editOpen(id);}
+function editPart(id,k,v){var o=findO(id);o.parts[k]=v;}
+function delPart(id,k){var o=findO(id);o.parts.splice(k,1);render();editOpen(id);}
+function editSave(id){var o=findO(id);var e=$("km_e");if(e)o.km=parseInt(e.value,10)||0;o.edits.push({t:nowT(),m:"Правка пунктов/запчастей/километража"});log(o,"Внесены правки");closeSheet();toast("Правка сохранена. Фотографии не тронуты.");render();}
+function partsOpen(id){var o=findO(id);var h='<button class="close" onclick="closeSheet()">✕</button><h3>Добавить запчасть</h3>';
+for(var i=0;i<PARTS.length;i++)h+='<div class="itemrow"><div class="grow">'+esc(PARTS[i])+'</div><button class="btn green" style="width:auto;padding:8px 12px;margin:0" onclick="addPart(\''+id+"','"+PARTS[i]+'\')">＋</button></div>';sheet(h);}
+function addPart(id,n){var o=findO(id);o.parts.push(n);log(o,"Добавлена запчасть: "+n);closeSheet();render();}
+function closeSheet(){var m=document.querySelector(".modal");if(m)m.remove();}
+function sheet(h){closeSheet();var m=document.createElement("div");m.className="modal";m.innerHTML='<div class="sheet">'+h+"</div>";document.body.appendChild(m);}
+function menuTHtml(){var h=hdr("Меню");h+='<div class="card"><h2>Техник · '+esc(user.name)+'</h2><div class="mini">Смена '+(shiftOpen?"открыта":"закрыта")+'</div><button class="btn" onclick="shiftOpen=!shiftOpen;render();">Открыть/закрыть смену</button></div>';
+h+='<div class="grid">';
+var t=[["📋","Заявки","reqs"],["📷","Сканер","scan"],["🧾","Отчёты","myreport"],["🔧","Запчасти","parts"],["🚨","ЧП","sos"],["⚙️","Настройки","settings"],["👤","Профиль","profile"],["🗺","Маршруты","map"],["📖","Справочник","parts"]];
+for(var i=0;i<t.length;i++)h+='<div class="tile" onclick="tileAct(\''+t[i][2]+'\')"><div class="ic">'+t[i][0]+'</div><div class="n">'+t[i][1]+"</div></div>";
+h+="</div>";return h;}
+function tileAct(a){if(a==="sos")return sos();if(a==="map"){toast("Маршруты: заявок на сегодня нет.");return;}show(a);}
+function myreportHtml(){var h=hdr("Мои отчёты");h+='<div class="card"><h2>Закрытые заявки</h2>';
+var any=false;for(var i=0;i<orders.length;i++){var o=orders[i];if(o.closed&&o.assigned===user.name){any=true;h+=repBlock(o);}}
+if(!any)h+='<div class="mini">Закрытых заявок пока нет.</div>';return h+"</div>";}
+function repBlock(o){var s='<div class="sum"><b>'+o.id+'</b> — '+esc(o.client)+'<div class="mini">Запись: <b>'+record(o)+'</b></div>';
+s+='<div class="mini">1 Выезд <span class="tag gray">авто</span> — 100 ₽</div>';
+if(grozny(o))s+='<div class="mini">1.1 По городу <span class="tag gray">авто</span> — 100 ₽</div>';
+for(var i=0;i<o.items.length;i++)s+='<div class="mini">'+o.items[i]+" "+esc(pName(o.items[i]))+" — "+fmt(pPrice(o.items[i]))+"</div>";
+s+='<div class="mini">Километраж: '+(o.km||0)+' км × 2 × 19 ₽ = '+fmt((o.km||0)*2*19)+"</div>";
+if(o.edits.length){s+='<div><span class="tag red">Правки</span> ';for(var k=0;k<o.edits.length;k++)s+=esc(o.edits[k].m)+" ("+o.edits[k].t+"); ";s+="</div>";}
+s+='<div><b>Итого: '+fmt(total(o))+"</b></div></div>";return s;}
+function partsHtml(){var h=hdr("Справочник запчастей");h+='<div class="card">';for(var i=0;i<PARTS.length;i++)h+='<div class="itemrow"><div class="grow">'+esc(PARTS[i])+"</div></div>";return h+"</div>";}
+function profileHtml(){var h=hdr("Профиль");h+='<div class="card"><h2>'+esc(user.name)+'</h2><div class="mini">Роль: '+(user.role==="tech"?"Техник":"Координатор")+'</div><div class="mini">Статус: '+(shiftOpen?"на смене":"вне смены")+'</div><button class="btn" onclick="logout()">Выйти</button></div>';return h;}
+function settingsHtml(){return hdr("Настройки")+'<div class="card"><h2>Настройки</h2><div class="mini">Автообновление заявок: будни 9:00–18:00.</div><div class="mini">Напоминания о долгах: 12:00 и 17:00.</div><div class="mini">Километраж: ×2 × 19 ₽. Выезд: 100 ₽. По городу (Грозный): 100 ₽.</div></div>';}
+function menuCHtml(){var h=hdr("Меню");h+='<div class="grid">';
+var t=[["📋","Доска заявок","board"],["➕","Подать заявку","newreq"],["🧾","Отчёты","report"],["👷","Техники","techs"],["⚙️","Настройки","settings"],["👤","Профиль","profile"]];
+for(var i=0;i<t.length;i++)h+='<div class="tile" onclick="show(\''+t[i][2]+'\')"><div class="ic">'+t[i][0]+'</div><div class="n">'+t[i][1]+"</div></div>";
+h+="</div>";
+h+='<div class="card"><h2>Техники</h2>';
+for(var j=0;j<TECHS.length;j++){var seen=(TECHS[j]===user.name&&lastSeen)?nowT():"—";
+h+='<div class="itemrow"><div class="grow"><b>'+TECHS[j]+'</b><div class="mini">последний раз в сети: '+seen+"</div></div></div>";}
+return h+"</div>";}
+function boardHtml(){var h=hdr("Доска заявок");h+='<div class="card"><button class="btn green" onclick="show(\'newreq\')">➕ Подать заявку</button></div>';
+for(var i=0;i<orders.length;i++){var o=orders[i];
+h+='<div class="card"><b>'+o.id+'</b> — '+esc(o.client)+' <span class="tag '+(o.closed?"green":(o.status==="Новая"?"orange":"red"))+'">'+esc(o.status)+'</span><div class="mini">'+esc(o.addr)+'</div><div class="mini">Модель: '+esc(o.model)+' · Серийник: '+o.serial+"</div>";
+if(!o.assigned)h+='<button class="btn" onclick="assignOpen(\''+o.id+'\')">Назначить технику</button>';
+else h+='<div class="mini">Техник: '+esc(o.assigned)+(o.closed?" · закрыта":"")+"</div>";
+if(o.closed)h+='<button class="btn green" onclick="show(\'report\')">Отчёт по заявке</button>';
+if(o.assigned&&!o.closed)h+='<div class="mini">Статус: '+(o.paused?"приостановлена — "+esc(o.paused.r):(o.stage==="start"?"ожидает первого фото":(o.stage==="work"?"в работе":"на завершении")))+"</div>";
+h+="</div>";}
+return h;}
+function assignOpen(id){var h='<button class="close" onclick="closeSheet()">✕</button><h3>Назначить технику</h3>';
+for(var i=0;i<TECHS.length;i++)h+='<button class="btn" onclick="assignTo(\''+id+"','"+TECHS[i]+'\')">👷 '+TECHS[i]+"</button>";sheet(h);}
+function assignTo(id,t){var o=findO(id);o.assigned=t;o.status="Назначена";closeSheet();toast("Заявка "+id+" назначена: "+t);render();}
+function newreqHtml(){return hdr("Подать заявку")+'<div class="card"><h2>Новая заявка</h2><input id="n_cl" placeholder="Клиент"><input id="n_ad" placeholder="Адрес (город важен для п. 1.1)"><input id="n_md" placeholder="Модель холодильника"><input id="n_sr" placeholder="Серийный номер"><input id="n_ph" inputmode="tel" placeholder="Телефон клиента"><button class="btn green" onclick="newReqGo()">Подать заявку</button><div class="mini">Пункты 1 (выезд) и 1.1 (по городу) координатор не выбирает — они ставятся автоматически в отчёте.</div></div>';}
+function newReqGo(){var c=$("n_cl").value.trim(),a=$("n_ad").value.trim(),m=$("n_md").value.trim(),s=$("n_sr").value.trim(),p=$("n_ph").value.trim();
+if(!c||!a||!s){toast("Заполните клиента, адрес и серийник.");return;}
+var id="T-"+(2115+ (function(){var n=0;for(var i=0;i<orders.length;i++)if(orders[i].id.indexOf("T-21")===0)n++;return n;})());
+orders.push(O(id,c,a,m,s,0,"Новая"));toast("Заявка "+id+" подана.");show("board");}
+function reportHtml(){var h=hdr("Отчёты координатора");h+='<div class="card"><h2>Закрытые заявки</h2>';
+var any=false;for(var i=0;i<orders.length;i++)if(orders[i].closed){any=true;h+=repBlock(orders[i]);}
+if(!any)h+='<div class="mini">Закрытых заявок пока нет.</div>';
+h+='<div class="mini" style="margin-top:8px">Пункт 1 (выезд 100 ₽) ставится на каждую заявку. Пункт 1.1 (по городу 100 ₽) — только для адресов в Грозном. Оба — автоматически, в меню техника их нет.</div>';
+return h+"</div>";}
+function techsHtml(){var h=hdr("Техники");for(var j=0;j<TECHS.length;j++){var n=0;for(var i=0;i<orders.length;i++)if(orders[i].assigned===TECHS[j]&&!orders[i].closed)n++;
+h+='<div class="card"><h2>'+TECHS[j]+'</h2><div class="mini">Активных заявок: '+n+"</div><div class=\"mini\">последний раз в сети: "+((TECHS[j]===user.name&&lastSeen)?nowT():"—")+"</div></div>";}return h;}
+function loginHtml(){return '<div class="card" style="text-align:center;margin-top:40px"><h1 style="margin-bottom:6px">🧊 Техника</h1><div class="mini">Ремонт холодильного оборудования · заявки в телефоне</div><span class="badge">Версия 6.14</span></div>'+
+'<button class="btn green" onclick="login(\'tech\')">👷 Войти как Техник</button>'+
+'<button class="btn" onclick="login(\'coord\')">🗂 Войти как Координатор</button>';}
+function login(role){user=role==="tech"?{role:"tech",name:"Ахмед"}:{role:"coord",name:"Координатор"};lastSeen=Date.now();screen=role==="tech"?"scan":"menu";render();}
+function logout(){user=null;screen="login";render();}
+function render(){var h="";
+if(!user)h=hdr("Вход")+loginHtml();
+else if(user.role==="tech"){
+if(screen==="scan")h=scanHtml();
+else if(screen==="reqs")h=reqsHtml();
+else if(screen==="order")h=orderHtml(findO(curId));
+else if(screen==="menu")h=menuTHtml();
+else if(screen==="myreport")h=myreportHtml();
+else if(screen==="parts")h=partsHtml();
+else if(screen==="profile")h=profileHtml();
+else if(screen==="settings")h=settingsHtml();
+else h=scanHtml();
+}else{
+if(screen==="menu")h=menuCHtml();
+else if(screen==="board")h=boardHtml();
+else if(screen==="newreq")h=newreqHtml();
+else if(screen==="report")h=reportHtml();
+else if(screen==="techs")h=techsHtml();
+else if(screen==="profile")h=profileHtml();
+else if(screen==="settings")h=settingsHtml();
+else h=menuCHtml();
+}
+$("app").innerHTML=h+nav();
+if(user&&user.role==="tech"&&screen==="scan")startCam();}
+render();
+</script>
+</body>
+</html>
