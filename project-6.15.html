@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Техника</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#efece0;min-height:100vh;color:#1a1a1a;padding-bottom:20px;position:relative;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(40px);z-index:0;pointer-events:none}
+.b1{width:340px;height:340px;background:#b5e04a;left:-140px;bottom:-120px;opacity:.55}
+.b2{width:260px;height:260px;background:#d3ef8f;right:-90px;top:-80px;opacity:.5}
+.screen{display:none;position:relative;z-index:1;max-width:560px;margin:0 auto;padding:12px 14px 90px}
+.screen.on{display:block}
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 2px 14px}
+.hdr h1{font-size:20px;font-weight:800;flex:1}
+.badge{background:#dcefff;color:#1668c1;font-weight:700;font-size:12px;padding:4px 10px;border-radius:14px;white-space:nowrap}
+.bell{position:relative;font-size:22px;background:none;border:none;cursor:pointer;padding:4px}
+.bell .cnt{position:absolute;top:-4px;right:-6px;background:#e53935;color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center}
+.logo{font-size:26px;font-weight:900;color:#1a1a1a;letter-spacing:-1px}
+.card{background:#fffdf7;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h2{font-size:17px;font-weight:800;margin-bottom:10px;color:#2c3a2a}
+.muted{color:#6b6f66;font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:9px;background:#1a6ee0;color:#fff;transition:.15s}
+.btn.ghost{background:#fffdf7;color:#2c3a2a;border:1.5px solid #cfd6c8}
+.btn.green{background:#2e9e4f;color:#fff;box-shadow:0 3px 10px rgba(46,158,79,.4)}
+.btn.blue{background:#1a6ee0}
+.btn.gray{background:#e7e4d8;color:#4a4a44}
+.btn.red{background:#d32f2f;color:#fff}
+.btn.orange{background:#f5a623;color:#fff}
+.btn:disabled{opacity:.4;pointer-events:none}
+.tile{background:#fffdf7;border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.07);text-align:center}
+.tile .ic{width:44px;height:44px;border-radius:12px;background:#eceae0;display:flex;align-items:center;justify-content:center;font-size:22px}
+.tile span{font-size:12.5px;font-weight:600;color:#333}
+.tilegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chip{display:inline-block;padding:6px 12px;border-radius:14px;font-size:12.5px;font-weight:700;margin:0 6px 6px 0;border:none;cursor:pointer;background:#eceae0;color:#444}
+.chip.act{background:#1a6ee0;color:#fff}
+.status{display:inline-block;padding:4px 12px;border-radius:14px;font-size:13px;font-weight:700}
+.st-new{background:#d9d9d9;color:#333}
+.st-work{background:#ffe1c9;color:#b25f00}
+.st-pause{background:#fff3b0;color:#8a6d00}
+.st-fin{background:#d6e9ff;color:#155ab6}
+.st-done{background:#d3efc2;color:#2c6e1f}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.thumb{width:86px;height:86px;border-radius:10px;object-fit:cover;border:2px solid #d9e8c8}
+.pwrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1.5px solid #e3e0d2;border-radius:12px;margin-bottom:8px;background:#fbfaf2}
+.pwrap .nm{flex:1;font-weight:700;font-size:14px}
+.pwrap .pr{font-weight:800;color:#1a6ee0;white-space:nowrap}
+.mini{padding:4px 10px;border-radius:9px;border:none;font-weight:800;cursor:pointer;font-size:13px}
+.mini.del{background:#d32f2f;color:#fff}
+.mini.add{background:#1a6ee0;color:#fff}
+.mini.num{background:#fffdf7;border:1.5px solid #cfd6c8;color:#333}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fffdf7;border-radius:18px 18px 0 0;padding:16px;z-index:50;max-width:560px;margin:0 auto;box-shadow:0 -6px 24px rgba(0,0,0,.25);display:none;max-height:70vh;overflow:auto}
+.sheet.on{display:block}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sheet .hd b{font-size:17px}
+.x{font-size:20px;background:#333;color:#fff;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-weight:700}
+.rowline{display:flex;align-items:center;gap:8px;padding:9px;border:1.5px solid #e3e0d2;border-radius:11px;margin-bottom:7px;cursor:pointer;background:#fbfaf2}
+.rowline.sel{border-color:#2e9e4f;background:#eaf7e6}
+.rowline .rn{flex:1;font-weight:600;font-size:14px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fffdf7;display:flex;z-index:40;max-width:560px;margin:0 auto;border-top:1.5px solid #e3e0d2;padding:4px 0 8px}
+.bn{flex:1;text-align:center;padding:8px 0;border:none;background:none;cursor:pointer;font-size:13px;font-weight:700;color:#777}
+.bn.act{color:#1a6ee0}
+.sos{position:fixed;right:14px;bottom:76px;width:64px;height:64px;border-radius:50%;background:#e53935;color:#fff;font-weight:900;font-size:13px;border:none;cursor:pointer;z-index:45;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #cfd6c8;border-radius:11px;font-size:14px;background:#fffdf7;margin-bottom:8px;font-family:inherit}
+.fld{margin-bottom:10px}
+.fld label{display:block;font-size:12.5px;font-weight:700;color:#555;margin-bottom:4px}
+.fld input{margin-bottom:0}
+.warn{background:#fff3b0;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:10px;color:#7a5c00}
+.oknote{background:#eaf7e6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:10px;color:#2c6e1f}
+.hist{font-size:12.5px;color:#555;border-top:1.5px dashed #d9d6c6;padding-top:8px;margin-top:8px}
+.hist div{margin-bottom:5px}
+.gal-tag{font-size:11px;color:#8a6d00;background:#fff3b0;padding:2px 7px;border-radius:8px;display:inline-block;margin-top:2px}
+.sosbtn{position:static;display:flex;align-items:center;justify-content:center;gap:8px;width:64px;height:64px;border-radius:50%;background:#e53935;color:#fff;font-weight:900;font-size:12.5px;border:none;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.searchrow{display:flex;gap:8px;margin-bottom:10px}
+.searchrow input{margin:0}
+.setsec{margin-bottom:14px}
+.setsec h3{font-size:15px;font-weight:800;margin-bottom:8px;color:#2c3a2a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.logred{background:#ffe1e1;color:#b71c1c;padding:3px 9px;border-radius:10px;font-size:11.5px;font-weight:800;display:inline-block}
+.autotag{background:#dcefff;color:#1668c1;padding:2px 8px;border-radius:9px;font-size:11px;font-weight:800;display:inline-block;margin-left:4px}
+.timer{font-weight:800;color:#b25f00;font-size:15px}
+.prof{display:flex;align-items:center;gap:12px;background:#fffdf7;border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-top:14px}
+.prof .av{width:44px;height:44px;border-radius:50%;background:#d3ef8f;display:flex;align-items:center;justify-content:center;font-size:22px}
+.backbtn{background:none;border:none;font-size:22px;cursor:pointer;padding:2px 6px}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<!-- ВХОД -->
+<div class="screen on" id="scr-login">
+  <div style="text-align:center;padding:40px 0 10px"><div class="logo">🧊 Техника</div><div class="muted">Ремонт холодильного оборудования</div></div>
+  <div class="card">
+    <h2>Вход в систему</h2>
+    <button class="btn blue" onclick="login('tech')">👷 Войти как Техник</button>
+    <button class="btn ghost" onclick="login('coord')">🧭 Войти как Координатор</button>
+  </div>
+</div>
+
+<!-- МЕНЮ ТЕХНИК -->
+<div class="screen" id="scr-menu">
+  <div class="hdr"><button class="backbtn" onclick="show('scr-login')">☰</button><h1 id="menuTitle1">Техника</h1><span class="badge" id="badge1"></span><button class="bell" onclick="openNotifs()">🔔<span class="cnt" id="bell1"></span></button></div>
+  <div class="card"><div class="tilegrid" id="tileGrid1"></div></div>
+  <button class="btn gray" id="settingsBtn1" onclick="openSettings()">⚙️ Настройки</button>
+  <div class="prof"><div class="av">👷</div><div style="flex:1"><b id="profTech"></b><div class="muted">Техник · в сети</div></div><button class="mini num" onclick="logout()">Выход</button></div>
+  <div class="bottomnav"><button class="bn" id="bn1" onclick="show('scr-scan')">📷 Сканер</button><button class="bn act" id="bn2" onclick="show('scr-orders')">📋 Заявки</button></div>
+</div>
+
+<!-- МЕНЮ КООРДИНАТОР -->
+<div class="screen" id="scr-menu-c">
+  <div class="hdr"><button class="backbtn" onclick="show('scr-login')">☰</button><h1 id="menuTitle2">Техника</h1><span class="badge" id="badge2"></span><button class="bell" onclick="openNotifs()">🔔<span class="cnt" id="bell2"></span></button></div>
+  <div class="card"><div class="tilegrid" id="tileGrid2"></div></div>
+  <button class="btn gray" id="settingsBtn2" onclick="openSettings()">⚙️ Настройки</button>
+  <div class="prof"><div class="av">🧭</div><div style="flex:1"><b id="profCoord"></b><div class="muted">Координатор · в сети</div></div><button class="mini num" onclick="logout()">Выход</button></div>
+</div>
+
+<!-- СКАНЕР -->
+<div class="screen" id="scr-scan">
+  <div class="hdr"><button class="backbtn" onclick="goMenu()">←</button><h1>📷 Сканер</h1><span class="badge" id="badge3"></span></div>
+  <div class="card">
+    <h2>Сканирование серийного номера</h2>
+    <div class="warn">Камера включается сразу. Наведите на шильдик холодильника или введите номер вручную.</div>
+    <input type="file" accept="image/*" capture="environment" id="camInp" style="display:none" onchange="camShot()">
+    <button class="btn blue" onclick="document.getElementById('camInp').click()">📷 Открыть камеру</button>
+    <div id="camPrev"></div>
+    <div class="fld"><label>Серийный номер (полный код или только цифры)</label><input id="serialInp" inputmode="numeric" placeholder="Например: 3291759476"></div>
+    <button class="btn green" onclick="doScan()">Сканировать</button>
+    <div class="muted">Известные серийники в базе: RU3291759476 (Т-2108), RU3291759475 (Т-2107) — и новые от координатора.</div>
+  </div>
+  <div class="bottomnav"><button class="bn act" id="bn3" onclick="show('scr-scan')">📷 Сканер</button><button class="bn" id="bn4" onclick="show('scr-orders')">📋 Заявки</button></div>
+</div>
+
+<!-- СПИСОК ЗАЯВОК -->
+<div class="screen" id="scr-orders">
+  <div class="hdr"><button class="backbtn" onclick="goMenu()">←</button><h1>📋 Заявки</h1><span class="badge" id="badge4"></span></div>
+  <div class="card">
+    <div class="searchrow"><input id="ordSearch" placeholder="🔍 Номер, адрес, серийник" oninput="renderOrders()"></div>
+    <div id="ordFilters"></div>
+    <div id="ordersList"></div>
+  </div>
+  <div class="bottomnav"><button class="bn" id="bn5" onclick="show('scr-scan')">📷 Сканер</button><button class="bn act" id="bn6" onclick="show('scr-orders')">📋 Заявки</button></div>
+</div>
+
+<!-- КАРТОЧКА ЗАЯВКИ -->
+<div class="screen" id="scr-order"><div id="orderBody"></div>
+  <button class="sosbtn" onclick="sosCall()">SOS ЧП</button>
+</div>
+
+<!-- КООРДИНАТОР -->
+<div class="screen" id="scr-coord">
+  <div class="hdr"><button class="backbtn" onclick="goMenu()">←</button><h1>🧭 Доска заявок</h1><span class="badge" id="badge5"></span></div>
+  <div id="coordBody"></div>
+</div>
+
+<!-- ОТЧЁТЫ -->
+<div class="screen" id="scr-reports">
+  <div class="hdr"><button class="backbtn" onclick="goMenu()">←</button><h1>🧾 Отчёты</h1><span class="badge" id="badge6"></span></div>
+  <div id="reportsBody"></div>
+</div>
+
+<!-- НАСТРОЙКИ -->
+<div class="screen" id="scr-settings">
+  <div class="hdr"><button class="backbtn" onclick="goMenu()">←</button><h1>⚙️ Настройки</h1><span class="badge" id="badge7"></span></div>
+  <div id="settingsBody"></div>
+</div>
+
+<!-- УВЕДОМЛЕНИЯ -->
+<div class="screen" id="scr-notifs">
+  <div class="hdr"><button class="backbtn" onclick="goMenu()">←</button><h1>🔔 Уведомления</h1></div>
+  <div class="card" id="notifsBody"></div>
+</div>
+
+<div class="sheet" id="sheet"><div class="hd"><b id="sheetTitle"></b><button class="x" onclick="closeSheet()">✕</button></div><div id="sheetBody"></div></div>
+<div id="toast" style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#2c3a2a;color:#fff;padding:10px 18px;border-radius:20px;font-size:13.5px;font-weight:600;z-index:99;display:none;max-width:88%;text-align:center"></div>
+
+<script>
+const DEF={appName:'Техника',version:'6.15',techName:'Техник Ахмед',coordName:'Координатор Савелий',sos:'112',clientWait:20,
+priceVisit:100,cityFee:100,kmPrice:19,kmMult:2,
+points:[{n:'2',name:'Диагностика системы охлаждения',p:500},{n:'4',name:'Чистка конденсатора',p:600},{n:'13',name:'Замена терморегулятора',p:800},{n:'14',name:'Замена компрессора',p:3500}],
+parts:['Компрессор Sagi 125','Терморегулятор','Хладагент R-600a','Уплотнитель двери'],
+reasons:['Поломка машины','Болезнь','Клиент недоступен','Дождь / плохая дорога'],
+tilesT:[{e:'📷',l:'Сканер',go:'scr-scan',on:true},{e:'📋',l:'Заявки',go:'scr-orders',on:true},{e:'🕘',l:'История',go:'scr-orders',on:true},{e:'🧾',l:'Отчёты',go:'scr-reports',on:true},{e:'❄️',l:'Холодильники',go:'scr-orders',on:true},{e:'📞',l:'Помощь',go:'scr-notifs',on:true}],
+tilesC:[{e:'📋',l:'Заявки',go:'scr-coord',on:true},{e:'➕',l:'Подать заявку',go:'newreq',on:true},{e:'🧾',l:'Отчёты',go:'scr-reports',on:true},{e:'🔔',l:'Уведомления',go:'scr-notifs',on:true},{e:'🗺',l:'Точки на карте',go:'scr-orders',on:true},{e:'👷',l:'Техники',go:'scr-coord',on:true}]};
+const KEY='techapp_cfg_615';
+let cfg;try{cfg=JSON.parse(localStorage.getItem(KEY))||null}catch(e){cfg=null}
+if(!cfg)cfg=JSON.parse(JSON.stringify(DEF));
+function saveCfg(){try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}}
+function seed(){return[
+{id:'Т-2107',market:'Магазин «Чермен»',addr:'с. Чермен, ул. Центральная, 5',model:'Sagi 125',serial:'RU3291759475',city:false},
+{id:'Т-2108',market:'Супермаркет «Беркат»',addr:'г. Грозный, ул. Исакова, 104',model:'Sagi 125',serial:'RU3291759476',city:true},
+{id:'Т-2109',market:'Минимаркет «Аргун»',addr:'г. Аргун, ул. Шерипова, 12',model:'Polycool 200',serial:'RU3291759477',city:false},
+{id:'Т-2110',market:'Супермаркет «Грозный-Сити»',addr:'г. Грозный, пр. Путина, 30',model:'Sagi 125',serial:'RU3291759478',city:true},
+{id:'Т-2111',market:'Магазин «Гудермес»',addr:'г. Гудермес, ул. Эсетхановой, 7',model:'Polycool 200',serial:'RU3291759479',city:false},
+{id:'Т-2112',market:'Супермаркет «Урус-Мартан»',addr:'г. Урус-Мартан, ул. Матаева, 44',model:'Sagi 125',serial:'RU3291759480',city:false},
+{id:'Т-2113',market:'Магазин «Шали»',addr:'г. Шали, ул. Гуммаева, 18',model:'Crio Star 90',serial:'RU3291759481',city:false},
+{id:'Т-2114',market:'Супермаркет «Аргун-2»',addr:'г. Аргун, ул. Исаева, 3',model:'Sagi 125',serial:'RU3291759482',city:false}
+].map(o=>Object.assign(o,{status:'Новая',stage:'first',before:[],after:[],final:null,checked:false,points:[],parts:[],km:null,wasOK:false,paused:null,edits:[],hist:[],assigned:null,notifs:[]}))}
+let orders=null;try{orders=JSON.parse(localStorage.getItem('techapp_orders_615'))}catch(e){}
+if(!orders||!orders.length)orders=seed();
+function saveOrders(){try{localStorage.setItem('techapp_orders_615',JSON.stringify(orders))}catch(e){}}
+let role=null,curOrder=null,filter='Все',notifs=[],notifCnt=0;
+function stTime(){const d=new Date();return d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',2600)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+function goMenu(){show(role==='tech'?'scr-menu':'scr-menu-c')}
+function login(r){role=r;if(r==='tech')show('scr-menu');else show('scr-menu-c');renderAll()}
+function logout(){role=null;show('scr-login')}
+function sosCall(){location.href='tel:'+cfg.sos}
+function mapLink(addr){return 'https://yandex.ru/maps/?text='+encodeURIComponent(addr)}
+function openNotifs(){renderNotifs();show('scr-notifs')}
+function notif(txt){notifs.unshift({t:stTime(),txt});notifCnt++;renderBells()}
+function renderBells(){const c=notifCnt?String(notifCnt):'';['bell1','bell2'].forEach(i=>{const b=document.getElementById(i);if(b)b.textContent=c})}
+function fmtMoney(n){return n+' ₽'}
+function ordSum(o){let s=cfg.priceVisit;if(o.city)s+=cfg.cityFee;o.points.forEach(n=>{const p=cfg.points.find(x=>x.n===n);if(p)s+=p.p});if(o.km)s+=o.km*cfg.kmMult*cfg.kmPrice;return s}
+function ordRecord(o){let r='1/'+(o.city?'1.1/':'');o.points.forEach(n=>r+=n+'/');return r}
+function findSerial(inp){const d=inp.replace(/\D/g,'');if(!d)return null;return orders.find(o=>o.serial.replace(/\D/g,'')===d)}
+function logH(o,txt){o.hist.push({t:stTime(),txt})}
+function renderAll(){renderMenus();renderBells();renderScanner();renderOrders();renderCoord();renderReports();renderSettings();renderNotifs()}
+function renderMenus(){
+ document.getElementById('badge1').textContent=cfg.appName+' '+cfg.version;document.getElementById('badge2').textContent=cfg.appName+' '+cfg.version;
+ document.getElementById('menuTitle1').textContent=cfg.appName;document.getElementById('menuTitle2').textContent=cfg.appName;
+ document.getElementById('profTech').textContent=cfg.techName;document.getElementById('profCoord').textContent=cfg.coordName;
+ document.getElementById('bell1').parentElement.querySelector('.cnt').textContent=notifCnt||'';
+ renderTiles('tileGrid1',cfg.tilesT);renderTiles('tileGrid2',cfg.tilesC)}
+function renderTiles(id,arr){const g=document.getElementById(id);g.innerHTML='';arr.filter(t=>t.on).forEach(t=>{const d=document.createElement('div');d.className='tile';d.innerHTML='<div class="ic">'+t.e+'</div><span>'+t.l+'</span>';d.onclick=()=>{if(t.go==='newreq'){openNewReq()}else{show(t.go);if(t.go==='scr-coord')renderCoord();if(t.go==='scr-reports')renderReports();if(t.go==='scr-orders')renderOrders();if(t.go==='scr-notifs')renderNotifs()}};g.appendChild(d)})}
+function renderScanner(){document.getElementById('badge3').textContent=cfg.appName+' '+cfg.version}
+function camShot(){const inp=document.getElementById('camInp');if(!inp.files||!inp.files[0])return;const f=inp.files[0];const r=new FileReader();r.onload=e=>{document.getElementById('camPrev').innerHTML='<img src="'+e.target.result+'" class="thumb" style="width:100%;height:120px;object-fit:cover">';toast('Кадр сделан. Введите номер вручную, если он не читается')};r.readAsDataURL(f)}
+function doScan(){const v=document.getElementById('serialInp').value.trim();if(!v){toast('Введите серийный номер');return}const o=findSerial(v);if(!o){toast('Серийник не найден. Проверьте цифры');return}openOrder(o.id)}
+function openOrder(id){curOrder=orders.find(o=>o.id===id);if(!curOrder)return;if(curOrder.status==='Новая'){curOrder.status='В работе';logH(curOrder,'Заявка открыта сканером')}renderOrder();show('scr-order')}
+function statusCls(s){return {'Новая':'st-new','В работе':'st-work','Приостановлена':'st-pause','На завершении':'st-fin','Закрыта':'st-done'}[s]||'st-new'}
+function renderOrders(){const q=(document.getElementById('ordSearch').value||'').toLowerCase();const fl=document.getElementById('ordFilters');fl.innerHTML='';['Все','Новые','В работе','Приостановлены','Закрытые'].forEach(f=>{const b=document.createElement('button');b.className='chip'+(filter===f?' act':'');b.textContent=f;b.onclick=()=>{filter=f;renderOrders()};fl.appendChild(b)});
+ const L=document.getElementById('ordersList');L.innerHTML='';const list=orders.filter(o=>filter==='Все'||(filter==='Новые'&&o.status==='Новая')||(filter==='В работе'&&(o.status==='В работе'||o.status==='На завершении'))||(filter==='Приостановлены'&&o.status==='Приостановлена')||(filter==='Закрытые'&&o.status==='Закрыта')).filter(o=>!q||(o.id+' '+o.market+' '+o.addr+' '+o.serial).toLowerCase().includes(q));
+ if(!list.length)L.innerHTML='<div class="muted">Ничего не найдено</div>';
+ list.forEach(o=>{const d=document.createElement('div');d.className='card';d.innerHTML='<b style="font-size:16px">'+o.id+' — '+o.market+'</b><div class="muted">'+o.addr+'</div><div style="margin:6px 0"><span class="status '+statusCls(o.status)+'">'+o.status+'</span></div><div class="muted">Модель: '+o.model+' · '+o.serial+'</div><div style="text-align:right"><button class="btn ghost" style="display:inline-block;width:auto;padding:8px 16px;margin:8px 0 0" onclick="openOrder(\''+o.id+'\')">Открыть</button></div>';L.appendChild(d)})}
+function photoInput(id,label,capture){return '<input type="file" accept="image/*" '+(capture?'capture="environment" ':'')+'id="'+id+'" style="display:none" onchange="photoTake(this,\''+id+'\')"><button class="btn ghost" onclick="document.getElementById(\''+id+'\').click()">'+label+'</button>'}
+function photoTake(inp,id){if(!inp.files||!inp.files[0])return;const f=inp.files[0];const r=new FileReader();r.onload=e=>{const o=curOrder;const fromGallery=inp.getAttribute('capture')!=='environment';if(id==='p-before'){o.before.push({src:e.target.result,gal:fromGallery});logH(o,fromGallery?'Фото «до» добавлено из галереи':'Сделано фото «до»');o.stage='work'}
+else if(id==='p-after'){o.after.push({src:e.target.result,gal:fromGallery});logH(o,fromGallery?'Фото «после» добавлено из галереи':'Сделано фото «после»');o.needAfter=false}
+else if(id==='p-final'){o.final={src:e.target.result,gal:fromGallery};logH(o,fromGallery?'Фото внешнего вида добавлено из галереи':'Сделано фото внешнего вида')}
+renderOrder();saveOrders()};r.readAsDataURL(f)}
+function renderOrder(){const o=curOrder;if(!o)return;
+ let h='<div class="hdr"><button class="backbtn" onclick="show(\'scr-orders\');renderOrders()">←</button><h1>'+o.id+'</h1><span class="badge">'+cfg.appName+' '+cfg.version+'</span></div>';
+ h+='<div class="card"><h2>'+o.id+' — '+o.market+'</h2><div class="muted">'+o.addr+'</div><div class="muted">Модель: '+o.model+'</div><div class="muted">Серийный номер: '+o.serial+'</div><div style="margin:8px 0"><span class="status '+statusCls(o.status)+'">'+o.status+'</span>'+(o.assigned?' <span class="autotag">'+o.assigned+'</span>':'')+'</div><button class="btn ghost" onclick="window.open(\''+mapLink(o.addr)+'\',\'_blank\')">🗺 Показать на карте</button></div>';
+ if(o.status==='Закрыта'){h+='<div class="card"><h2>Заявка закрыта</h2><div class="oknote">Запись отчёта: <b>'+ordRecord(o)+'</b></div><div class="muted">Итоговая сумма: <b>'+fmtMoney(ordSum(o))+'</b></div><div class="muted">Километраж: '+(o.km?o.km+' км × '+cfg.kmMult+' × '+cfg.kmPrice+' ₽':'не указан')+'</div></div>'+histHtml(o);document.getElementById('orderBody').innerHTML=h;return}
+ if(o.paused){h+='<div class="card"><h2>⏸ Приостановлена</h2><div class="warn">Причина: <b>'+o.paused.reason+'</b>'+(o.paused.reason==='Клиент недоступен'?' — таймер <span class="timer" id="cwTimer"></span>':'')+'</div><button class="btn green" onclick="resumeOrder()">▶️ Возобновить работу</button></div>'+histHtml(o);document.getElementById('orderBody').innerHTML=h;return}
+ // ШАГ 1
+ if(o.stage==='first'){h+='<div class="card"><h2>Первый шаг</h2>'+photoInput('p-before','📷 Сделать первое фото «до»',true)+'<div class="thumbs">'+o.before.map((p,i)=>'<div><img src="'+p.src+'" class="thumb">'+(p.gal?'<span class="gal-tag">фото добавлено из галереи</span>':'')+'</div>').join('')+'</div>'+photoInput('g-before','🖼 Добавить из галереи',false)+'<button class="btn blue" onclick="markOK()">❄️ Холодильник работает исправно</button><div class="muted">Пункты ремонтов откроются только после первого фото.</div></div>'+histHtml(o);document.getElementById('orderBody').innerHTML=h;return}
+ // ШАГ 2 — работа
+ h+='<div class="card"><h2>2.3 Фото «до»</h2><div class="thumbs">'+o.before.map(p=>'<div><img src="'+p.src+'" class="thumb">'+(p.gal?'<span class="gal-tag">фото добавлено из галереи</span>':'')+'</div>').join('')+'</div>'+photoInput('p-before2','📷 Сделать фото «до»',true)+'</div>';
+ h+='<div class="card"><h2>2.4 Пункты работы</h2>';
+ o.points.forEach((n,i)=>{const p=cfg.points.find(x=>x.n===n)||{name:'Пункт '+n,p:0};h+='<div class="pwrap"><div class="nm"><b>'+n+'</b> '+p.name+' — '+fmtMoney(p.p)+'</div><div><button class="mini num" onclick="rmPoint('+i+')">−</button> <button class="mini del" onclick="delPoint('+i+')">✕</button></div></div>'});
+ if(!o.points.length)h+='<div class="muted">Пунктов пока нет. Каждый пункт ставится один раз.</div>';
+ h+='<button class="btn blue" id="btnAddPoint" onclick="openPointSheet()">＋ Добавить пункт</button>';
+ if(o.points.length){let rec='';o.points.forEach(n=>rec+=n+'/');h+='<div style="background:#fbfaf2;border-radius:12px;padding:10px"><div class="muted">Запись: <b>'+rec+'</b></div><b>Сумма пунктов: '+fmtMoney(o.points.reduce((s,n)=>{const p=cfg.points.find(x=>x.n===n);return s+(p?p.p:0)},0))+' ₽</b></div>'}
+ h+='<button class="btn ghost" onclick="openEdit()">✏️ Редактировать пункты и запчасти</button></div>';
+ if(o.needAfter)h+='<div class="card"><h2>📷 Добавить фотографию после</h2><div class="oknote">Пункт добавлен — теперь снимите фото «после».</div>'+photoInput('p-after','📷 Добавить фотографию после',true)+'<div class="thumbs">'+o.after.map(p=>'<div><img src="'+p.src+'" class="thumb">'+(p.gal?'<span class="gal-tag">фото добавлено из галереи</span>':'')+'</div>').join('')+'</div></div>';
+ else if(o.after.length)h+='<div class="card"><h2>📷 Фото «после»</h2><div class="thumbs">'+o.after.map(p=>'<div><img src="'+p.src+'" class="thumb">'+(p.gal?'<span class="gal-tag">фото добавлено из галереи</span>':'')+'</div>').join('')+'</div>'+photoInput('p-after2','📷 Ещё фото «после»',true)+'</div>';
+ h+='<div class="card"><h2>2.5 Запчасти (без цен)</h2>';
+ if(!o.parts.length)h+='<div class="muted">Запчастей пока нет</div>';
+ o.parts.forEach((p,i)=>{h+='<div class="pwrap"><div class="nm">🔧 '+p+'</div><button class="mini del" onclick="delPart('+i+')">✕</button></div>'});
+ h+='<button class="btn blue" onclick="openPartSheet()">＋ Добавить запчасть</button></div>';
+ h+='<div class="card"><h2>🛣 Километраж</h2><div class="fld"><label>Расстояние до точки, км</label><input type="number" id="kmInp" value="'+(o.km!=null?o.km:'')+'" placeholder="0" onchange="setKm(this.value)"></div><div class="muted">Расчёт: км × '+cfg.kmMult+' × '+cfg.kmPrice+' ₽ = '+fmtMoney(o.km?o.km*cfg.kmMult*cfg.kmPrice:0)+'</div></div>';
+ h+='<div class="card"><h2>2.1 Статус и действия</h2><button class="btn orange" onclick="openPauseSheet()">⏸ Приостановить</button><button class="btn blue" onclick="toFinish()">→ К завершению</button></div>';
+ h+='<div class="card"><h2>✅ Завершение заявки</h2>'+photoInput('p-final','📷 Фото внешнего вида (после всех работ)',true);
+ if(o.final)h+='<div class="thumbs"><div><img src="'+o.final.src+'" class="thumb">'+(o.final.gal?'<span class="gal-tag">фото добавлено из галереи</span>':'')+'</div></div>';
+ h+='<button class="btn '+(o.final?(o.checked?'ghost green':'green'):'gray')+'" id="btnCheck" onclick="toggleCheck()" '+(o.final?'':'disabled')+'>'+(o.checked?'☑':'☐')+' Всё проверено</button>';
+ h+='<button class="btn green" id="btnClose" onclick="closeOrder()" '+(o.final&&o.checked?'':'disabled')+'>✅ Закрыть заявку</button>';
+ if(o.edits.length)h+='<div><span class="logred">Правки: '+o.edits.length+'</span></div>';
+ h+='</div>'+histHtml(o);
+ document.getElementById('orderBody').innerHTML=h}
+function histHtml(o){let s='<div class="card"><h2>🕘 История заявки</h2><div class="hist">';if(!o.hist.length)s+='<div class="muted">Пока пусто</div>';o.hist.forEach(x=>s+='<div>🕐 '+x.t+' — '+x.txt+'</div>');if(o.edits.length)s+='<div class="logred" style="margin-top:6px">Правок: '+o.edits.length+'</div>';return s+'</div></div>'}
+function markOK(){const o=curOrder;o.wasOK=true;o.stage='finish';logH(o,'Отмечено: холодильник работает исправно');renderOrder();saveOrders()}
+function openPointSheet(){const o=curOrder;const used=o.points;let s='<div class="muted" style="margin-bottom:8px">Каждый пункт ставится один раз.</div>';cfg.points.forEach(p=>{const sel=used.includes(p.n);s+='<div class="rowline'+(sel?' sel':'')+'" onclick="pickPoint(\''+p.n+'\')"><div class="rn"><b>'+p.n+'</b> '+p.name+'</div><div class="pr">'+fmtMoney(p.p)+'</div></div>'});openSheet('Выбор пункта',s)}
+function pickPoint(n){const o=curOrder;if(o.points.includes(n)){toast('Этот пункт уже стоит — повторно нельзя');return}o.points.push(n);logH(o,'Добавлен пункт '+n);o.needAfter=true;closeSheet();renderOrder();saveOrders()}
+function rmPoint(i){const o=curOrder;openEdit()}
+function delPoint(i){openEdit()}
+function openPartSheet(){const o=curOrder;let s='<div class="fld"><label>Название запчасти</label><input id="newPart" placeholder="Например: компрессор Sagi 125"></div><button class="btn green" onclick="addPart()">Добавить</button>';cfg.parts.forEach(p=>{s+='<div class="rowline" onclick="addPartName(\''+p+'\')"><div class="rn">🔧 '+p+'</div></div>'});openSheet('Добавить запчасть',s)}
+function addPartName(p){const o=curOrder;o.parts.push(p);logH(o,'Добавлена запчасть: '+p);closeSheet();renderOrder();saveOrders()}
+function addPart(){const v=document.getElementById('newPart').value.trim();if(!v){toast('Введите название');return}addPartName(v)}
+function delPart(i){const o=curOrder;openEdit()}
+function setKm(v){const o=curOrder;o.km=v===''?null:Number(v);if(o.km)logH(o,'Километраж: '+o.km+' км');renderOrder();saveOrders()}
+function openPauseSheet(){let s='';cfg.reasons.forEach(r=>{s+='<div class="rowline" onclick="pauseOrder(\''+r+'\')"><div class="rn">⏸ '+r+'</div></div>'});openSheet('Причина приостановки',s)}
+function pauseOrder(r){const o=curOrder;o.paused={reason:r,start:Date.now()};o.status='Приостановлена';logH(o,'Приостановка: '+r+(r==='Клиент недоступен'?' — таймер '+cfg.clientWait+' мин':''));if(r==='Клиент недоступен')notif(o.id+': клиент недоступен, таймер '+cfg.clientWait+' мин');closeSheet();renderOrder();saveOrders()}
+function resumeOrder(){const o=curOrder;o.paused=null;o.status='В работе';logH(o,'Работа возобновлена');renderOrder();saveOrders()}
+function toFinish(){const o=curOrder;if(!o.points.length){toast('Сначала добавьте хотя бы один пункт');return}o.stage='finish';o.status='На завершении';renderOrder();saveOrders()}
+function toggleCheck(){const o=curOrder;o.checked=!o.checked;if(o.checked)logH(o,'Отметка «Всё проверено»');renderOrder();saveOrders()}
+function closeOrder(){const o=curOrder;if(!o.final||!o.checked){toast('Нужны фото внешнего вида и галочка «Всё проверено»');return}o.status='Закрыта';o.stage='closed';logH(o,'Заявка закрыта. Запись: '+ordRecord(o));notif(o.id+' закрыта техником');renderOrder();saveOrders();toast('Заявка закрыта')}
+function openEdit(){const o=curOrder;let s='<div class="setsec"><h3>Пункты заявки</h3>';cfg.points.forEach(p=>{const sel=o.points.includes(p.n);s+='<div class="rowline'+(sel?' sel':'')+'" onclick="editTogglePoint(\''+p.n+'\')"><div class="rn"><b>'+p.n+'</b> '+p.name+'</div><div class="pr">'+fmtMoney(p.p)+'</div></div>'});s+='</div><div class="setsec"><h3>Запчасти</h3>';o.parts.forEach((p,i)=>{s+='<div class="rowline" onclick="editDelPart('+i+')"><div class="rn">🔧 '+p+'</div><button class="mini del">✕</button></div>'});s+='<div class="fld"><label>Добавить запчасть вручную</label><input id="editNewPart" placeholder="Название"></div><button class="mini add" onclick="editAddPart()">+ Добавить запчасть</button></div><div class="setsec"><h3>Километраж</h3><div class="fld"><label>Расстояние, км</label><input type="number" id="editKm" value="'+(o.km!=null?o.km:'')+'"></div></div><button class="btn green" onclick="saveEdit()">💾 Сохранить правку</button><button class="btn ghost" onclick="closeSheet()">Отмена</button>';openSheet('✏️ Редактирование',s)}
+function editTogglePoint(n){const o=curOrder;const i=o.points.indexOf(n);const before=o.points.join();if(i>=0){o.points.splice(i,1);logH(o,'Правка: убран пункт '+n)}else{o.points.push(n);logH(o,'Правка: добавлен пункт '+n)}saveEditState(o,before);openEdit()}
+function editDelPart(i){const o=curOrder;const nm=o.parts[i];o.parts.splice(i,1);logH(o,'Правка: убрана запчасть '+nm);openEdit()}
+function editAddPart(){const v=document.getElementById('editNewPart').value.trim();const o=curOrder;if(v){o.parts.push(v);logH(o,'Правка: добавлена запчасть '+v)}openEdit()}
+function saveEditState(o,before){o.km=Number(document.getElementById('editKm').value)||null;const after=o.points.join();if(before!==after)o.edits.push({t:stTime(),txt:'пункты: '+ordRecord(o)+' (км: '+(o.km!=null?o.km:'—')+')'});else o.edits.push({t:stTime(),txt:'км: '+(o.km!=null?o.km:'—')});notif(o.id+': внесены правки');closeSheet();renderOrder();saveOrders();toast('Правка сохранена, фото остались')}
+function saveEdit(){saveEditState(curOrder,curOrder.points.join())}
+// КООРДИНАТОР
+function renderCoord(){document.getElementById('badge5').textContent=cfg.appName+' '+cfg.version;const B=document.getElementById('coordBody');let h='<div class="card"><h2>Подать заявку</h2><div class="fld"><label>Название точки</label><input id="rqMarket" placeholder="Супермаркет «...»"></div><div class="fld"><label>Адрес</label><input id="rqAddr" placeholder="г. Грозный, ул. ..., д. ..."></div><div class="two"><div class="fld"><label>Модель</label><input id="rqModel" value="Sagi 125"></div><div class="fld"><label>Город</label><select id="rqCity"><option value="1">Грозный</option><option value="0">Вне города</option></select></div></div><div class="fld"><label>Серийный номер</label><input id="rqSerial" placeholder="RU..."></div><button class="btn green" onclick="submitReq()">Подать заявку</button></div>';
+ h+='<div class="card"><h2>Все заявки</h2>';orders.forEach(o=>{h+='<div class="pwrap"><div class="nm"><b>'+o.id+'</b> '+o.market+'<div class="muted">'+o.addr+'</div><span class="status '+statusCls(o.status)+'">'+o.status+'</span>'+(o.assigned?' <span class="autotag">'+o.assigned+'</span>':'')+'</div><div>'+(o.status==='Новая'?'<button class="mini add" onclick="assignTech(\''+o.id+'\')">Назначить</button>':'')+'</div></div>'});h+='</div>';B.innerHTML=h}
+function submitReq(){const m=document.getElementById('rqMarket').value.trim(),a=document.getElementById('rqAddr').value.trim(),mo=document.getElementById('rqModel').value.trim(),sn=document.getElementById('rqSerial').value.trim(),cy=document.getElementById('rqCity').value==='1';if(!m||!a||!sn){toast('Заполните точку, адрес и серийник');return}const num=orders.length+2107;const id='Т-'+num;orders.push({id,market:m,addr:a,model:mo||'—',serial:sn,city:cy,status:'Новая',stage:'first',before:[],after:[],final:null,checked:false,points:[],parts:[],km:null,wasOK:false,paused:null,edits:[],hist:[{t:stTime(),txt:'Заявка подана координатором'}],assigned:null});notif('Новая заявка '+id+' — '+m);saveOrders();renderAll();toast('Заявка '+id+' подана')}
+function assignTech(id){const o=orders.find(x=>x.id===id);o.assigned=cfg.techName;o.status='В работе';logH(o,'Назначен: '+cfg.techName);notif(o.id+' назначена: '+cfg.techName);saveOrders();renderAll();toast('Назначено')}
+// ОТЧЁТЫ
+function renderReports(){document.getElementById('badge6').textContent=cfg.appName+' '+cfg.version;const B=document.getElementById('reportsBody');let h='<div class="card"><h2>Отчёт по закрытым заявкам</h2>';
+ const cl=orders.filter(o=>o.status==='Закрыта');if(!cl.length)h+='<div class="muted">Закрытых заявок пока нет</div>';
+ cl.forEach(o=>{h+='<div style="border:1.5px solid #e3e0d2;border-radius:12px;padding:10px;margin-bottom:8px;background:#fbfaf2"><b>'+o.id+' — '+o.market+'</b><div class="muted">'+o.addr+'</div><div style="margin:6px 0;font-size:15px">Запись: <b>'+ordRecord(o)+'</b><span class="autotag">1 — авто</span>'+(o.city?'<span class="autotag">1.1 — авто (Грозный)</span>':'')+'</div><div class="muted">Выезд: '+fmtMoney(cfg.priceVisit)+(o.city?' · Городская надбавка: '+fmtMoney(cfg.cityFee):'')+'</div><div class="muted">Пункты: '+(o.points.length?o.points.map(n=>{const p=cfg.points.find(x=>x.n===n);return p?n+' — '+fmtMoney(p.p):n}).join('; '):'—')+'</div><div class="muted">Километраж: '+(o.km?o.km+' км × '+cfg.kmMult+' × '+fmtMoney(cfg.kmPrice)+' = '+fmtMoney(o.km*cfg.kmMult*cfg.kmPrice):'не указан')+'</div>'+(o.edits.length?'<div style="margin-top:4px"><span class="logred">Правки: '+o.edits.length+'</span> <span class="muted">'+o.edits.map(e=>e.txt).join('; ')+'</span></div>':'')+'<div style="margin-top:6px;font-size:16px">Итого: <b>'+fmtMoney(ordSum(o))+'</b></div></div>'});
+ h+='</div>';B.innerHTML=h}
+// УВЕДОМЛЕНИЯ
+function renderNotifs(){const B=document.getElementById('notifsBody');if(!notifs.length)B.innerHTML='<div class="muted">Уведомлений нет</div>';else{notifCnt=0;renderBells();B.innerHTML=notifs.map(n=>'<div style="border-bottom:1.5px dashed #d9d6c6;padding:8px 0"><span class="autotag">'+n.t+'</span> '+n.txt+'</div>').join('')}}
+// НАСТРОЙКИ
+function openSettings(){show('scr-settings');renderSettings()}
+function renderSettings(){document.getElementById('badge7').textContent=cfg.appName+' '+cfg.version;const B=document.getElementById('settingsBody');
+ let h='<div class="card"><h2>Общие</h2><div class="two"><div class="fld"><label>Название приложения</label><input id="stName" value="'+cfg.appName+'"></div><div class="fld"><label>Версия</label><input id="stVer" value="'+cfg.version+'"></div></div><div class="two"><div class="fld"><label>Имя техника</label><input id="stTech" value="'+cfg.techName+'"></div><div class="fld"><label>Имя координатора</label><input id="stCoord" value="'+cfg.coordName+'"></div></div><div class="two"><div class="fld"><label>Номер ЧП</label><input id="stSos" value="'+cfg.sos+'"></div><div class="fld"><label>Таймер «клиент недоступен», мин</label><input type="number" id="stWait" value="'+cfg.clientWait+'"></div></div></div>';
+ h+='<div class="card"><h2>Прайс</h2><div class="two"><div class="fld"><label>Выезд, ₽</label><input type="number" id="stVisit" value="'+cfg.priceVisit+'"></div><div class="fld"><label>Городская надбавка, ₽</label><input type="number" id="stCity" value="'+cfg.cityFee+'"></div></div><div class="two"><div class="fld"><label>Цена км, ₽</label><input type="number" id="stKm" value="'+cfg.kmPrice+'"></div><div class="fld"><label>Множитель км</label><input type="number" id="stKmM" value="'+cfg.kmMult+'"></div></div><div class="muted">Итог километража: км × '+cfg.kmMult+' × '+cfg.kmPrice+' ₽</div></div>';
+ h+='<div class="card"><h2>Пункты работ</h2>';cfg.points.forEach((p,i)=>{h+='<div class="pwrap"><div style="flex:1"><div class="two" style="gap:6px"><input value="'+p.n+'" id="ptn'+i+'" placeholder="№"><input value="'+p.p+'" id="ptp'+i+'" type="number" placeholder="₽"></div><input value="'+p.name+'" id="ptl'+i+'"></div><button class="mini del" onclick="delCfgPoint('+i+')">✕</button></div>'});h+='<button class="btn blue" onclick="addCfgPoint()">+ Добавить пункт</button></div>';
+ h+='<div class="card"><h2>Запчасти (без цен)</h2>';cfg.parts.forEach((p,i)=>{h+='<div class="pwrap"><div class="nm">🔧 '+p+'</div><button class="mini del" onclick="delCfgPart('+i+')">✕</button></div>'});h+='<div class="fld"><input id="stNewPart" placeholder="Название запчасти"></div><button class="btn blue" onclick="addCfgPart()">+ Добавить запчасть</button></div>';
+ h+='<div class="card"><h2>Причины приостановки</h2>';cfg.reasons.forEach((r,i)=>{h+='<div class="pwrap"><div class="nm">⏸ '+r+'</div><button class="mini del" onclick="delCfgReason('+i+')">✕</button></div>'});h+='<div class="fld"><input id="stNewReason" placeholder="Новая причина"></div><button class="btn blue" onclick="addCfgReason()">+ Добавить причину</button></div>';
+ h+='<div class="card"><h2>Плитки меню техника</h2>';cfg.tilesT.forEach((t,i)=>{h+='<div class="pwrap"><div class="nm">'+t.e+' <input value="'+t.l+'" id="ttl'+i+'" style="width:70%;display:inline-block;padding:6px;margin:0"></div><div><button class="mini '+(t.on?'add':'num')+'" onclick="tglTileT('+i+')">'+(t.on?'ВКЛ':'ВЫКЛ')+'</button> <button class="mini del" onclick="delTileT('+i+')">✕</button></div></div>'});h+='<div class="fld"><input id="stNewTile" placeholder="Название новой плитки"></div><button class="btn blue" onclick="addCfgTile()">+ Добавить плитку</button></div>';
+ h+='<div class="card"><h2>Плитки меню координатора</h2>';cfg.tilesC.forEach((t,i)=>{h+='<div class="pwrap"><div class="nm">'+t.e+' <input value="'+t.l+'" id="ttc'+i+'" style="width:70%;display:inline-block;padding:6px;margin:0"></div><div><button class="mini '+(t.on?'add':'num')+'" onclick="tglTileC('+i+')">'+(t.on?'ВКЛ':'ВЫКЛ')+'</button> <button class="mini del" onclick="delTileC('+i+')">✕</button></div></div>'});h+='</div>';
+ h+='<button class="btn green" onclick="saveSettings()">💾 Сохранить настройки</button><button class="btn red" onclick="resetCfg()">↩️ Сбросить к заводским</button><div class="muted" style="margin:8px 0 20px">Настройки меняют прайс, пункты, запчасти, причины, плитки, имена и номер ЧП по всему приложению. Что удалить — скажете отдельно.</div>';
+ B.innerHTML=h}
+function readSettings(){cfg.appName=document.getElementById('stName').value||DEF.appName;cfg.version=document.getElementById('stVer').value||DEF.version;cfg.techName=document.getElementById('stTech').value;cfg.coordName=document.getElementById('stCoord').value;cfg.sos=document.getElementById('stSos').value;cfg.clientWait=Number(document.getElementById('stWait').value)||20;cfg.priceVisit=Number(document.getElementById('stVisit').value)||0;cfg.cityFee=Number(document.getElementById('stCity').value)||0;cfg.kmPrice=Number(document.getElementById('stKm').value)||0;cfg.kmMult=Number(document.getElementById('stKmM').value)||2;cfg.points=cfg.points.map((p,i)=>({n:document.getElementById('ptn'+i).value||p.n,name:document.getElementById('ptl'+i).value||p.name,p:Number(document.getElementById('ptp'+i).value)||p.p}));cfg.tilesT.forEach((t,i)=>{t.l=document.getElementById('ttl'+i).value||t.l});cfg.tilesC.forEach((t,i)=>{t.l=document.getElementById('ttc'+i).value||t.l})}
+function saveSettings(){readSettings();saveCfg();renderAll();toast('Настройки сохранены и применены ко всему меню')}
+function resetCfg(){cfg=JSON.parse(JSON.stringify(DEF));saveCfg();renderAll();toast('Настройки сброшены к заводским')}
+function addCfgPoint(){readSettings();cfg.points.push({n:String(15+cfg.points.length),name:'Новый пункт',p:0});saveCfg();renderSettings()}
+function delCfgPoint(i){readSettings();cfg.points.splice(i,1);saveCfg();renderSettings()}
+function addCfgPart(){readSettings();const v=document.getElementById('stNewPart').value.trim();if(v)cfg.parts.push(v);saveCfg();renderSettings()}
+function delCfgPart(i){readSettings();cfg.parts.splice(i,1);saveCfg();renderSettings()}
+function addCfgReason(){readSettings();const v=document.getElementById('stNewReason').value.trim();if(v)cfg.reasons.push(v);saveCfg();renderSettings()}
+function delCfgReason(i){readSettings();cfg.reasons.splice(i,1);saveCfg();renderSettings()}
+function addCfgTile(){readSettings();const v=document.getElementById('stNewTile').value.trim();if(v)cfg.tilesT.push({e:'⭐',l:v,go:'scr-orders',on:true});saveCfg();renderSettings()}
+function delTileT(i){readSettings();cfg.tilesT.splice(i,1);saveCfg();renderSettings()}
+function tglTileT(i){readSettings();cfg.tilesT[i].on=!cfg.tilesT[i].on;saveCfg();renderSettings()}
+function delTileC(i){readSettings();cfg.tilesC.splice(i,1);saveCfg();renderSettings()}
+function tglTileC(i){readSettings();cfg.tilesC[i].on=!cfg.tilesC[i].on;saveCfg();renderSettings()}
+// ШТОРКА
+function openSheet(title,body){document.getElementById('sheetTitle').textContent=title;document.getElementById('sheetBody').innerHTML=body;document.getElementById('sheet').classList.add('on')}
+function closeSheet(){document.getElementById('sheet').classList.remove('on')}
+// ТАЙМЕР КЛИЕНТ НЕДОСТУПЕН
+setInterval(()=>{if(!curOrder||!curOrder.paused)return;if(curOrder.paused.reason!=='Клиент недоступен')return;const el=document.getElementById('cwTimer');if(!el)return;const left=cfg.clientWait*60000-(Date.now()-curOrder.paused.start);if(left<=0){if(!curOrder.paused.fired){curOrder.paused.fired=true;notif(curOrder.id+': срок «клиент недоступен» истёк');toast('Срок истёк — свяжитесь с клиентом или возобновите');saveOrders()}el.textContent='00:00 — срок истёк'}else{const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}},1000);
+document.addEventListener('click',e=>{const sh=document.getElementById('sheet');if(sh.classList.contains('on')&&!sh.contains(e.target)&&!e.target.closest('.btn'))closeSheet()});
+renderAll();
+</script>
+</body>
+</html>
