@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Техника 6.23</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#FAF6EE;color:#22301f;min-height:100vh;padding-bottom:84px}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(220px 160px at 8% 4%,rgba(88,160,96,.16),transparent 70%),
+ radial-gradient(260px 200px at 96% 12%,rgba(88,160,96,.13),transparent 70%),
+ radial-gradient(300px 220px at 12% 96%,rgba(88,160,96,.14),transparent 70%),
+ radial-gradient(240px 180px at 92% 88%,rgba(88,160,96,.12),transparent 70%)}
+header{position:sticky;top:0;z-index:20;background:rgba(250,246,238,.94);backdrop-filter:blur(6px);display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e8e2d4}
+header .burger{font-size:20px;background:none;border:0}
+header h1{flex:1;font-size:18px;font-weight:700}
+.badge{background:#2e7d43;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.bell{position:relative;font-size:20px;background:none;border:0}
+.bell .cnt{position:absolute;top:-6px;right:-8px;background:#d84a3a;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.bk{border:0;background:#e6f2e8;color:#2e7d43;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.shbk{border:0;background:#e6f2e8;color:#2e7d43;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;margin-right:8px;white-space:nowrap}
+main{padding:14px;max-width:560px;margin:0 auto}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(60,70,50,.08);margin-bottom:12px}
+.card h3{font-size:15px;margin-bottom:8px}
+.muted{color:#8a8778;font-size:12.5px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:#fff;border-radius:16px;padding:16px 8px;text-align:center;box-shadow:0 2px 10px rgba(60,70,50,.08);border:0;font-size:14px}
+.tile .ic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 auto 8px;background:#f1efe6;border-radius:12px;font-size:22px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:600;background:#eef1e6;color:#22301f;margin-bottom:8px;text-align:center}
+.btn.green{background:#3e9b57;color:#fff}
+.btn.red{background:#d84a3a;color:#fff}
+.btn.ghost{background:#f1efe6}
+.btn:disabled{background:#eceade;color:#a6a294;box-shadow:none}
+.btn.hint{font-weight:400;font-size:13px}
+.btn.sos{width:56px;height:56px;border-radius:50%;background:#d84a3a;color:#fff;font-size:13px;font-weight:700;padding:0;position:fixed;right:16px;bottom:96px;z-index:15;box-shadow:0 4px 14px rgba(216,74,58,.4)}
+.sub{font-size:12.5px;color:#8a8778;margin:-4px 0 10px}
+.srow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.srow .btn{padding:10px;font-size:12.5px;margin:0;border-radius:12px;background:#f1efe6;font-weight:500}
+.chip{display:inline-block;background:#eef1e6;border-radius:10px;padding:4px 10px;font-size:12.5px;margin:3px 4px 3px 0}
+.chip.on{background:#3e9b57;color:#fff}
+.chip.warn{background:#fdecea;color:#b03a2e}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.row .grow{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e8e2d4;display:flex;z-index:20}
+nav button{flex:1;border:0;background:none;padding:12px 0 14px;font-size:13px;color:#8a8778}
+nav button.on{color:#2e7d43;font-weight:700}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:16px 16px 24px;z-index:40;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet .sh{display:flex;align-items:center;margin-bottom:10px}
+.sheet .sh b{flex:1;font-size:16px}
+.sheet .sh button{border:0;background:#f1efe6;width:34px;height:34px;border-radius:50%;font-size:16px}
+.dim{position:fixed;inset:0;background:rgba(20,25,15,.4);z-index:35}
+.photo{width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid #e8e2d4}
+.phrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.phitem{position:relative}
+.phitem .tag{position:absolute;bottom:2px;left:2px;right:2px;font-size:8.5px;background:rgba(20,25,15,.6);color:#fff;border-radius:6px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold{border:1px solid #e8e2d4;border-radius:12px;margin-bottom:8px;overflow:hidden}
+.fold>b{display:block;padding:10px 12px;font-size:14px}
+.fold>div{padding:0 12px 10px;font-size:13.5px}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid #d8d2c2;border-radius:12px;padding:11px;font-size:15px;background:#fff;margin-bottom:8px}
+input[type=checkbox]{width:20px;height:20px;transform:scale(1.4);margin-right:10px}
+.camera{background:#1d241a;border-radius:16px;color:#cfe8d2;padding:26px 14px;text-align:center;margin-bottom:10px;font-size:14px}
+.rec{font-family:monospace;background:#f1efe6;border-radius:12px;padding:12px;font-size:14px;letter-spacing:1px;word-break:break-all}
+.pill{display:inline-block;border-radius:10px;padding:4px 10px;font-size:12px;font-weight:600}
+.pill.blue{background:#e3edf7;color:#2b6cb0}.pill.green{background:#e3f3e6;color:#2e7d43}
+.pill.orange{background:#fdf0e0;color:#b07020}.pill.red{background:#fdecea;color:#b03a2e}
+.pill.grey{background:#eeeee8;color:#777}
+.step{border-left:4px solid #e8e2d4;padding:8px 10px;margin-bottom:6px;border-radius:0 10px 10px 0;background:#fff}
+.step.on{border-color:#3e9b57;background:#f2f9f2}
+.step b{font-size:14px}
+.step .m{font-size:12px;color:#8a8778}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0ede2;font-size:14.5px}
+.item:last-child{border-bottom:0}
+.item .grow{flex:1}
+.item .x{border:0;background:#fdecea;color:#b03a2a;width:32px;height:32px;border-radius:10px;font-size:14px}
+h2{font-size:20px;margin-bottom:12px}
+.timer{background:#fdecea;color:#b03a2e;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:8px}
+.witem{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f0ede2;align-items:flex-start}
+.witem:last-child{border-bottom:0}
+.witem .grow{flex:1;min-width:0}
+.pbadge{min-width:30px;height:30px;border-radius:9px;background:#3e9b57;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13.5px;flex-shrink:0}
+.ptag{border:1px solid #d8d2c2;background:#f1efe6;color:#8a8778;border-radius:8px;padding:3px 9px;font-size:11.5px;margin:0 6px 0 0;font-weight:600}
+.ptag.on{background:#e3f3e6;color:#2e7d43;border-color:#3e9b57}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ================= БАЗА ================= */
+var DEF={
+ name:'Техника',ver:'6.23',tech:'Техник',coord:'Координатор',sos:'112',timer:20,
+ points:[
+  {n:'1',name:'Выезд и осмотр',auto:1},
+  {n:'1.1',name:'Городская зона (Грозный)',auto:2},
+  {n:'2',name:'Дозаправка фреоном'},
+  {n:'3',name:'Замена термостата'},
+  {n:'4',name:'Чистка конденсатора'},
+  {n:'5',name:'Замена компрессора'},
+  {n:'6',name:'Замена уплотнителя двери'},
+  {n:'7',name:'Устранение утечки'},
+  {n:'8',name:'Замена вентилятора'},
+  {n:'9',name:'Промывка дренажа'},
+  {n:'10',name:'Замена пускового реле'},
+  {n:'11',name:'Регулировка двери'},
+  {n:'12',name:'Перенос и установка'},
+  {n:'13',name:'Диагностика и чистка'}],
+ parts:['Компрессор','Термостат','Уплотнитель двери','Фильтр-осушитель','Вентилятор','Пусковое реле','Капиллярная трубка','Хладагент R600a'],
+ reasons:['Поломка машины','Болезнь','Ожидание запчасти','Клиент недоступен','Другое'],
+ impReasons:['Нет света на точке','Аппарат не собирается','Опасные условия','Другое'],
+ tiles:[{v:'scan',i:'📷',t:'Сканер'},{v:'reqs',i:'📋',t:'Заявки'},{v:'price',i:'🧾',t:'Прайс'},
+        {v:'parts',i:'🧰',t:'Запчасти'},{v:'notif',i:'🔔',t:'Уведомления'},{v:'map',i:'🗺',t:'Карта'}]
+};
+var KEY='tech620';
+var S={user:null,view:'login',reqId:null,sub:null,bell:0,notif:[],reqs:[],sheet:null,sheet2:null,filter:'',setQ:''};
+function seed(){
+ S.reqs=[
+  {id:'Т-2108',addr:'ул. Путина 32, Грозный',grozny:true,serial:'3291759476',tech:'Техник',status:'назначена',model:'',km:0,
+   repairs:[],final:[],checked:false,phase:'repairs',hist:[{t:t0(),txt:'Заявка назначена'}],parts:[],note:'',paused:null,unavail:null},
+  {id:'Т-2107',addr:'с. Чермен',grozny:false,serial:'4482103957',tech:'Техник',status:'назначена',model:'',km:0,
+   repairs:[],final:[],checked:false,phase:'repairs',hist:[{t:t0(),txt:'Заявка назначена'}],parts:[],note:'',paused:null,unavail:null}];
+}
+function t0(){var d=new Date();return two(d.getDate())+'.'+two(d.getMonth()+1)+' '+two(d.getHours())+':'+two(d.getMinutes());}
+function two(x){return (x<10?'0':'')+x;}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);S.set=Object.assign({},DEF,o.set||{});S.reqs=o.reqs||[];S.notif=o.notif||[];S.bell=o.bell||0;S.user=o.user||null;S.reqs.forEach(function(r){delete r.taken;});return;}}catch(e){}S.set=JSON.parse(JSON.stringify(DEF));seed();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({set:S.set,reqs:S.reqs,notif:S.notif,bell:S.bell,user:S.user}));}catch(e){}}
+function H(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function req(){return S.reqs.filter(function(r){return r.id===S.reqId;})[0];}
+function cur(r){return r.repairs.length?r.repairs[r.repairs.length-1]:null;}
+function set(){return S.set;}
+function saveView(){save();}
+function pushN(txt){S.notif.unshift({t:t0(),txt:txt,read:false});S.bell++;save();}
+/* ================= РЕНДЕР ================= */
+var STACK=[];
+function go(v){var was=S.view;S.sheet=null;S.sheet2=null;if(was&&was!==v&&was!=='login'){STACK.push(was);if(STACK.length>60)STACK.shift();}
+ var wasScan=(was==='scan'&&v!=='scan');S.view=v;saveView();render();if(v==='scan')setTimeout(camStart,60);else if(wasScan)camStop();}
+function render(){var app=document.getElementById('app');var h='';
+ if(S.view==='login')h=vLogin();else if(!S.user){S.user=null;h=vLogin();}
+ else if(S.view==='menu')h=hdr()+vMenu();
+ else if(S.view==='scan')h=hdr()+vScan();
+ else if(S.view==='reqs')h=hdr()+vReqs();
+ else if(S.view==='req')h=hdr()+vReq();
+ else if(S.view==='edit')h=hdr()+vEdit();
+ else if(S.view==='attach')h=hdr()+vAttach();
+ else if(S.view==='price')h=hdr()+vPrice();
+ else if(S.view==='parts')h=hdr()+vParts();
+ else if(S.view==='notif')h=hdr()+vNotif();
+ else if(S.view==='settings')h=hdr()+vSettings();
+ else if(S.view==='cboard')h=hdr()+vBoard();
+ else if(S.view==='creports')h=hdr()+vReports();
+ else h=hdr()+vMenu();
+ if(S.sheet)h+=sheet(S.sheet);
+ if(S.sheet2)h+=sheet(S.sheet2);
+ h+=navB();
+ app.innerHTML=h;
+}
+function hdr(){
+ var b=S.bell>0?'<span class="cnt">'+S.bell+'</span>':'';
+ var bk=(S.user&&S.view!=='menu'&&S.view!=='login')?'<button class="bk" onclick="back()">← Назад</button>':'';
+ return '<header>'+bk+'<h1>'+H(set().name)+'</h1><span class="badge">'+H(set().ver)+'</span><button class="bell" onclick="go(\'notif\')">🔔'+b+'</button></header>';
+}
+function navB(){
+ if(S.user==='coord')return '<nav><button class="'+(S.view==='cboard'?'on':'')+'" onclick="go(\'cboard\')">📋 Заявки</button><button class="'+(S.view==='creports'?'on':'')+'" onclick="go(\'creports\')">🧾 Отчёты</button></nav>';
+ return '<nav><button class="'+(S.view==='scan'?'on':'')+'" onclick="go(\'scan\')">📷 Сканер</button><button class="'+(S.view==='reqs'?'on':'')+'" onclick="go(\'reqs\')">📋 Заявки</button></nav>';
+}
+function back(){
+ if(S.sheet||S.sheet2){S.sheet=null;S.sheet2=null;saveView();render();return;}
+ if(STACK.length){var v=STACK.pop();if(v!==S.view){var wasScan=(S.view==='scan'&&v!=='scan');S.sheet=null;S.sheet2=null;S.view=v;saveView();render();if(v==='scan')setTimeout(camStart,60);else if(wasScan)camStop();return;}}
+ if(S.view==='req'){go(S.user==='coord'?'cboard':'reqs');return;}
+ if(S.view==='cboard'||S.view==='creports'){go('cboard');return;}
+ if(S.view==='menu')return;
+ go('menu');
+}
+/* ---------- ЛОГИН ---------- */
+function vLogin(){
+ return '<main><div style="text-align:center;padding:30px 0 16px"><div style="font-size:44px">❄️</div><h2>'+H(set().name)+' '+H(set().ver)+'</h2><p class="muted">Ремонт холодильного оборудования</p></div>'+
+ '<div class="card"><button class="btn green" onclick="login(\'tech\')">👷 Войти как Техник</button>'+
+ '<button class="btn" onclick="login(\'coord\')">🗂 Войти как Координатор</button></div>'+
+ '<p class="muted" style="text-align:center">Техник — 3291759476 (демо-серийник)</p></main>';
+}
+function login(u){S.user=u;S.notif.forEach(function(n){n.read=true;});S.bell=0;save();if(u==='coord'){S.view='cboard';saveView();render();}else go('scan');}
+function logout(){S.user=null;S.view='login';STACK.length=0;S.sheet=null;S.sheet2=null;save();render();}
+/* ---------- МЕНЮ ---------- */
+function vMenu(){
+ var t='';
+ set().tiles.forEach(function(x){t+='<button class="tile" onclick="tileGo(\''+x.v+'\')"><span class="ic">'+x.i+'</span>'+H(x.t)+'</button>';});
+ return '<main><div class="tiles">'+t+'</div>'+
+ '<div style="margin-top:14px"><button class="btn ghost" onclick="go(\'settings\')">⚙️ Настройки</button></div>'+
+ '<div class="card" style="margin-top:10px"><div class="row"><span>👤</span><b class="grow">'+H(set().tech)+'</b><button class="btn ghost" style="width:auto;padding:8px 14px;margin:0" onclick="logout()">Выйти</button></div></div></main>';
+}
+function tileGo(v){
+ if(v==='scan')return go('scan');
+ if(v==='reqs')return go('reqs');
+ if(v==='price')return go('price');
+ if(v==='parts')return go('parts');
+ if(v==='notif')return go('notif');
+ if(v==='map')return window.open('https://yandex.ru/maps','_blank');
+ go('menu');
+}
+/* ---------- СКАНЕР ---------- */
+var CAM={stream:null,timer:null,cool:0,active:false};
+function vScan(){
+ return '<main><h2>📷 Сканер</h2>'+
+ '<div style="position:relative"><video id="cam" autoplay playsinline muted style="width:100%;height:230px;object-fit:cover;background:#1a2415;border-radius:14px;display:block"></video>'+
+ '<div id="cammsg" style="position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:13px;background:rgba(0,0,0,.55);color:#fff;border-radius:0 0 14px 14px">Запуск камеры…</div></div>'+
+ '<div class="card"><h3>Открыть заявку по номеру</h3><input id="ser" type="text" inputmode="numeric" placeholder="Серийный номер"><button class="btn green" onclick="bySerial()">Открыть заявку</button>'+
+ '<button class="btn ghost" onclick="camStart()">🔄 Включить камеру заново</button></div>'+
+ '<p class="muted">Скан читает полный код или одни цифры. Демо-серийник: 3291759476 (Т-2108), 4482103957 (Т-2107).</p></main>';
+}
+function camStop(){CAM.active=false;if(CAM.timer){clearInterval(CAM.timer);CAM.timer=null;}if(CAM.stream){CAM.stream.getTracks().forEach(function(t){t.stop();});CAM.stream=null;}}
+function camMsg(m){var e=document.getElementById('cammsg');if(e)e.textContent=m;}
+function camStart(){
+ if(S.view!=='scan')return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camMsg('Камера недоступна: откройте приложение по ссылке https://daho161.github.io/… из Chrome, а не файлом с телефона. Номер можно ввести вручную ниже');return;}
+ camMsg('Запуск камеры…');
+ if(CAM.stream){CAM.stream.getTracks().forEach(function(t){t.stop();});CAM.stream=null;}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(st){
+  if(S.view!=='scan'){st.getTracks().forEach(function(t){t.stop();});return;}
+  CAM.stream=st;CAM.active=true;
+  var v=document.getElementById('cam');if(v){v.srcObject=st;try{v.play();}catch(e){}}
+  camMsg(window.BarcodeDetector?'Камера включена — наведите на серийный номер':'Камера включена. Автоскан кода не поддерживается браузером — введите номер вручную ниже');
+  camLoop();
+ }).catch(function(err){
+  var n=(err&&err.name)||'';
+  if(n==='NotAllowedError')camMsg('Доступ к камере запрещён. Нажмите на замок 🔒 в адресной строке → Разрешения → Камера → Разрешить, затем «Включить камеру заново»');
+  else if(n==='NotFoundError'||n==='OverconstrainedError')camMsg('Камера не найдена. Введите номер вручную ниже');
+  else camMsg('Камера не включилась'+(n?': '+n:'')+'. Введите номер вручную ниже');
+ });
+}
+function camLoop(){
+ if(CAM.timer)clearInterval(CAM.timer);
+ CAM.timer=setInterval(function(){
+  if(!CAM.active||S.view!=='scan')return;
+  if(!window.BarcodeDetector)return;
+  if(Date.now()<CAM.cool)return;
+  var v=document.getElementById('cam');
+  if(!v||v.readyState<2)return;
+  var det;
+  try{det=new window.BarcodeDetector();}catch(e){return;}
+  det.detect(v).then(function(cs){
+   if(!cs||!cs.length||!CAM.active||S.view!=='scan'||Date.now()<CAM.cool)return;
+   var digits=(cs[0].rawValue||'').replace(/\D/g,'');
+   if(digits.length<6)return;
+   CAM.cool=Date.now()+2500;
+   var inp=document.getElementById('ser');if(inp)inp.value=digits;
+   bySerial();
+  }).catch(function(){});
+ },400);
+}
+function fakeScan(inp){
+ var f=inp&&inp.files&&inp.files[0];if(!f)return;
+ if(!window.BarcodeDetector){alert('Автосканирование фото не поддерживается этим браузером. Наведите живую камеру на номер или введите его вручную');return;}
+ new window.BarcodeDetector().detect(f).then(function(cs){
+  var digits=cs&&cs.length?String(cs[0].rawValue||'').replace(/\D/g,''):'';
+  if(digits.length>=6){var i2=document.getElementById('ser');if(i2)i2.value=digits;bySerial();}
+  else alert('На фото не найден читаемый код. Снимите номер крупнее и при дневном свете');
+ }).catch(function(){alert('Не удалось прочитать код с фото. Наведите живую камеру на номер');});
+}
+function bySerial(){var el=document.getElementById('ser');var v=((el&&el.value)||'').replace(/\D/g,'');if(v.length<6){camMsg('Наведите камеру на серийный номер или введите его вручную');return;}var r=S.reqs.filter(function(x){return x.serial===v;})[0];if(!r){camMsg('Заявка с номером '+v+' не найдена. Проверьте номер или введите демо: 3291759476');return;}openReq(r.id);}
+function openReq(id){S.reqId=id;var r=req();r.tech=set().tech;r.hist.push({t:t0(),txt:'Заявка открыта техником'});if(r.status==='назначена')r.status='в работе';S.view='req';saveView();render();}
+/* ---------- СПИСОК ЗАЯВОК ---------- */
+function vReqs(){
+ var q=(S.filter||'').toLowerCase();
+ var list=S.reqs.filter(function(r){return !q||r.id.toLowerCase().indexOf(q)>=0||r.addr.toLowerCase().indexOf(q)>=0||(r.status||'').indexOf(q)>=0;});
+ var h='<main><h2>📋 Заявки</h2><input type="text" placeholder="Поиск: номер, адрес, статус" value="'+H(S.filter)+'" oninput="S.filter=this.value;render()">';
+ if(!list.length)h+='<p class="muted">Ничего не найдено.</p>';
+ list.forEach(function(r){
+  var p=stPill(r.status);
+  h+='<div class="card" onclick="openReq(\''+r.id+'\')" style="cursor:pointer"><div class="row"><b class="grow">'+H(r.id)+'</b>'+p+'</div><div class="muted">'+H(r.addr)+' · серийник '+H(r.serial)+'</div></div>';
+ });
+ return h+'</main>';
+}
+function stPill(st){
+ var m={'назначена':'blue','в работе':'green','пауза':'orange','недоступен':'red','точка закрыта':'orange','закрыта':'grey'};
+ return '<span class="pill '+(m[st]||'grey')+'">'+H(st||'—')+'</span>';
+}
+/* ---------- КАРТОЧКА ЗАЯВКИ ---------- */
+function serviceRow(r){
+ return '<div class="srow">'+
+ '<button class="btn" onclick="pauseSheet()">⏸ Приостановить</button>'+
+ '<button class="btn" onclick="unavail()">🚫 Клиент недоступен</button>'+
+ '<button class="btn" onclick="pointClosed()">📍 Точка закрыта</button>'+
+ '<button class="btn" onclick="sos()">🚨 ЧП — '+H(set().sos)+'</button></div>';
+}
+function sos(){window.open('tel:'+set().sos);}
+function pointClosed(){var r=req();r.status='точка закрыта';r.hist.push({t:t0(),txt:'Точка закрыта / не найдена'});saveView();render();}
+function unavail(){
+ var r=req();r.unavail=Date.now()+set().timer*60000;r.status='недоступен';r.hist.push({t:t0(),txt:'Клиент недоступен — таймер '+set().timer+' мин'});pushN('Клиент недоступен: '+r.id);saveView();render();
+}
+function pauseSheet(){S.sheet={t:'Приостановка заявки',b:function(){
+ var h='<p class="muted">Выберите причину:</p>';
+ set().reasons.forEach(function(x){h+='<button class="btn ghost" onclick="doPause(\''+x+'\')">'+H(x)+'</button>';});return h;}};render();}
+function doPause(x){var r=req();r.paused=x;r.status='пауза';r.hist.push({t:t0(),txt:'Приостановка: '+x});S.sheet=null;saveView();render();}
+function resume(){var r=req();r.paused=null;r.unavail=null;r.status='в работе';r.hist.push({t:t0(),txt:'Работа возобновлена'});saveView();render();}
+function vReq(){
+ var r=req();if(!r)return '<main><p>Заявка не найдена</p></main>';
+ var h='<main><div class="card"><div class="row"><b class="grow" style="font-size:17px">'+H(r.id)+'</b>'+stPill(r.status)+'</div>'+
+ '<div class="muted">'+H(r.addr)+' · серийник '+H(r.serial)+'</div>'+
+ '<div style="margin-top:8px"><button class="btn ghost" style="padding:10px;font-size:13px;margin-bottom:6px" onclick="go(\'edit\')">✏️ Редактировать</button>'+
+ '<button class="btn ghost" style="padding:10px;font-size:13px;margin-bottom:0" onclick="go(\'attach\')">🖼 Вложения ('+allPhotos(r).length+')</button></div></div>';
+ if(r.status==='пауза')h+='<div class="card"><span class="chip warn">⏸ Приостановка: '+H(r.paused)+'</span><button class="btn green" onclick="resume()">▶️ Возобновить работу</button></div>';
+ if(r.status==='точка закрыта')h+='<div class="card"><span class="chip warn">📍 Точка закрыта / не найдена</span><button class="btn green" onclick="resume()">▶️ Возобновить работу</button></div>';
+ if(r.unavail){
+  var left=r.unavail-Date.now();
+  if(left>0)h+='<div class="timer">🚫 Клиент недоступен · осталось '+Math.ceil(left/60000)+' мин из '+set().timer+' мин. <a href="javascript:resume()">Возобновить</a></div>';
+  else h+='<div class="timer">⏰ Срок «клиент недоступен» истёк. <a href="javascript:resume()">Возобновить работу</a></div>';
+ }
+ h+=techCard(r);
+ if(r.status==='закрыта'){h+=closedCard(r);}
+ else{h+=wizard(r);h+=serviceRow(r);}
+ h+='<button class="btn sos" onclick="sos()">SOS</button>';
+ h+='<div class="card"><h3>🕘 История заявки</h3>'+r.hist.slice().reverse().map(function(x){return '<div class="muted">'+H(x.t)+' — '+H(x.txt)+'</div>';}).join('')+'</div>';
+ return h+'</main>';
+}
+function allPhotos(r){
+ var a=[];r.repairs.forEach(function(p,i){p.before.forEach(function(f){a.push(f);});p.after.forEach(function(f){a.push(f);});});
+ r.final.forEach(function(f){a.push(f);});return a;
+}
+function closedCard(r){
+ var p=reportRec(r);
+ return '<div class="card"><h3>✅ Заявка закрыта</h3><p class="muted">Отчёт координатора:</p><div class="rec">'+H(p.rec)+'</div>'+
+ '<div class="muted" style="margin-top:6px">Километраж: '+r.km+' км ×2 (туда-обратно)</div></div>';
+}
+/* --- тех.карта: единое окно «Работы и ЗИП» --- */
+function pointName(n){var p=set().points.filter(function(x){return x.n===n;})[0];return p?p.name:n;}
+function partPoint(r,p){
+ if(typeof p.rep!=='number')return null;
+ var c=r.repairs[p.rep];if(!c)return null;return c.pts[0]||null;
+}
+function techCard(r){
+ var c='<div class="card"><h3>❄️ Тех.карта</h3>';
+ var o='<div class="fold"><b onclick="fold(this)">▸ Оборудование</b><div>Тип: Холодильник · Модель: '+(H(r.model)||'<span class="chip warn">✗ не заполнено</span>')+' · Серийник: '+H(r.serial)+'</div></div>';
+ var wz='<div class="fold"><b onclick="fold(this)">▾ Работы и ЗИП</b><div>';
+ var pts=usedPoints(r);
+ if(!pts.length&&!r.parts.length)wz+='<span class="muted">Пока пусто — работы появятся после первого ремонта</span>';
+ pts.forEach(function(n){
+  var rep=r.repairs.filter(function(p){return p.pts.indexOf(n)>=0;})[0];
+  var ps=r.parts.filter(function(p){return partPoint(r,p)===n;});
+  wz+='<div class="witem"><span class="pbadge">'+H(n)+'</span><div class="grow"><b style="font-size:14px">'+H(pointName(n))+'</b>';
+  wz+='<div style="margin-top:5px"><button class="ptag'+(rep&&rep.before.length?' on':'')+'" onclick="phOpen(\''+n+'\',\'before\')">📷 до'+(rep&&rep.before.length?' ✓':'')+'</button>'+
+  '<button class="ptag'+(rep&&rep.after.length?' on':'')+'" onclick="phOpen(\''+n+'\',\'after\')">📷 после'+(rep&&rep.after.length?' ✓':'')+'</button></div>';
+  ps.forEach(function(p){wz+='<div class="muted" style="margin-top:3px">🔧 '+H(p.name)+'</div>';});
+  wz+='</div></div>';
+ });
+ var gen=[];
+ r.parts.forEach(function(p,i){if(!partPoint(r,p))gen.push(i);});
+ if(gen.length){wz+='<div class="muted" style="margin:8px 0 2px">Запчасти без привязки к работе:</div>';
+  gen.forEach(function(i){wz+='<div class="item"><span class="grow">🔧 '+H(r.parts[i].name)+'</span><button class="x" onclick="delPart('+i+')">✕</button></div>';});}
+ wz+='<button class="btn ghost" onclick="partSheet()" style="padding:10px;margin-top:8px">＋ Добавить запчасть</button></div></div>';
+ return c+o+wz+'</div>';
+}
+function fold(b){var d=b.nextElementSibling;var open=d.style.display!=='none';d.style.display=open?'none':'block';b.textContent=b.textContent.replace(open?'▾':'▸',open?'▸':'▾');b.textContent=(open?'▸ ':'▾ ')+b.textContent.slice(2);}
+function usedPoints(r){var a=[];r.repairs.forEach(function(p){p.pts.forEach(function(n){if(a.indexOf(n)<0)a.push(n);});});return a;}
+function wizard(r){
+ if(r.phase==='repairs'){
+  var c=cur(r);
+  if(!c){
+   var any=usedPoints(r).length>0;
+   return '<div class="card"><h3>Шаг 1 — начало</h3>'+
+   '<button class="btn green" onclick="newRepair()">➕ Добавить ремонт</button>'+
+   '<button class="btn'+(any?' hint':' green')+'" '+(any?'disabled title="Уже добавлен пункт" ':'onclick="okRepair()"')+'>'+(any?'❄️ ХО работает исправно (пункт уже добавлен)':'❄️ ХО работает исправно')+'</button></div>';
+  }
+  if(c.st==='before')return stepCard(r,'Фотография «до»','📷 Фотография «до»','green','phBefore()','Снимите узел до ремонта — минимум одно фото.',allPhotos(r).length===0);
+  if(c.st==='choose')return stepCard(r,'Выбор пункта','✅ Выбрать пункт','green','chooseSheet()',null,false,true);
+  if(c.st==='after')return stepCard(r,'Фотография «после»','📷 Фотография «после»','green','phAfter()',null,allPhotos(r).length===0,true);
+  if(c.st==='choice'){
+   return '<div class="card"><h3>Ремонт готов — что дальше?</h3>'+
+   '<button class="btn green" onclick="newRepair()">➕ Добавить ремонт</button>'+
+   '<button class="btn green" onclick="finishRepair()">✅ Завершить ремонт</button>'+
+   retakeRow(r,'after')+'</div>';
+  }
+ }
+ if(r.phase==='appearance'){
+  var hasF=r.final.length>0;
+  var h='<div class="card"><h3>📷 Фото внешнего вида</h3>';
+  if(hasF)h+=phRow(r.final);
+  h+='<button class="btn green" onclick="phFinal()">📷 Фото внешнего вида</button>';
+  if(hasF)h+='<div class="item"><input type="checkbox" id="chk" '+(r.checked?'checked':'')+' onchange="doCheck(this.checked)"><span>☑️ ХО Проверено</span></div>';
+  h+='<button class="btn'+(r.checked?' green':' hint')+'" '+(r.checked?'onclick="closeReq()"':'disabled')+'>'+(r.checked?'✅ Закрыть заявку':'✅ Закрыть заявку — отметьте «ХО Проверено»')+'</button>';
+  h+='</div>';
+  return h;
+ }
+ return '';
+}
+function stepCard(r,title,btn,color,fn,sub,dim,extra){
+ var h='<div class="card"><h3>'+title+'</h3>';
+ if(sub)h+='<p class="sub">'+sub+'</p>';
+ if(title.indexOf('«до»')>0)h+=phRow(cur(r).before);
+ if(title.indexOf('«после»')>0)h+=phRow(cur(r).after);
+ h+='<button class="btn '+color+'" onclick="'+fn+'">'+btn+'</button>';
+ if(title.indexOf('«до»')>0)h+='<button class="btn hint" '+(cur(r).before.length?'':'disabled')+' onclick="noProblem()">🚫 Проблема не подтвердилась</button>';
+ if(title.indexOf('«после»')>0)h+='<button class="btn" onclick="impSheet()">⚠️ Фото «после» невозможно</button>';
+ h+=retakeRow(r,title.indexOf('«до»')>0?'before':'after');
+ if(extra)h+='<p class="muted">Доступно после фото. Служебные кнопки — ниже.</p>';
+ return h+'</div>';
+}
+function phRow(arr){
+ var h='<div class="phrow">';
+ arr.forEach(function(f,i){h+='<div class="phitem"><img class="photo" src="'+f.u+'"><span class="tag">'+H(f.n)+(f.g?' · из галереи':'')+'</span></div>';});
+ return h+'</div>';
+}
+function retakeRow(r,kind){
+ var c=cur(r);var arr=kind==='before'?c.before:c.after;
+ if(!arr.length)return '';
+ return '<button class="btn ghost" onclick="retake(\''+kind+'\')">🔄 Переснять</button><button class="btn ghost" onclick="morePhoto(\''+kind+'\')">📷 Ещё фото</button>';
+}
+function retake(kind){
+ var r=req(),c=cur(r);var arr=kind==='before'?c.before:c.after;
+ arr.pop();
+ if(!arr.length){if(kind==='before')c.st='before';else c.st='after';}
+ r.hist.push({t:t0(),txt:'Переснято фото «'+(kind==='before'?'до':'после')+'»'});
+ saveView();render();
+}
+function morePhoto(kind){var r=req(),c=cur(r);c.st=kind;saveView();render();}
+function newRepair(){
+ var r=req();r.repairs.push({st:'before',before:[],pts:[],after:[],imp:null});
+ r.status='в работе';r.hist.push({t:t0(),txt:'Начат ремонт '+(r.repairs.length)});saveView();render();
+}
+function okRepair(){var r=req();r.phase='appearance';r.note='ХО работает исправно';r.hist.push({t:t0(),txt:'ХО работает исправно'});saveView();render();}
+function noProblem(){var r=req();r.phase='appearance';r.note='Проблема не подтвердилась';r.hist.push({t:t0(),txt:'Проблема не подтвердилась'});saveView();render();}
+function chooseSheet(){
+ S.sheet={t:'Выбрать пункт',b:function(){
+  var r=req(),used=usedPoints(r),h='';
+  set().points.forEach(function(p){
+   if(p.auto)return;
+   var taken=used.indexOf(p.n)>=0;
+   h+='<button class="btn '+(taken?'':'ghost')+'" '+(taken?'disabled':'onclick="addPoint(\''+p.n+'\')"')+'>'+(taken?'✔ ':'')+p.n+' — '+H(p.name)+(taken?' (уже добавлен)':'')+'</button>';
+  });
+  return h;}};
+ render();
+}
+function addPoint(n){
+ var r=req(),c=cur(r);c.pts.push(n);c.st='after';
+ r.hist.push({t:t0(),txt:'Добавлен пункт '+n});
+ S.sheet=null;saveView();render();
+}
+function impSheet(){
+ S.sheet={t:'Фото «после» невозможно',b:function(){
+  var h='<p class="muted">Причина уйдёт координатору:</p>';
+  set().impReasons.forEach(function(x){h+='<button class="btn ghost" onclick="setImp(\''+x+'\')">'+H(x)+'</button>';});return h;}};
+ render();
+}
+function setImp(x){var r=req(),c=cur(r);c.imp=x;c.st='choice';r.hist.push({t:t0(),txt:'Фото «после» невозможно: '+x});S.sheet=null;saveView();render();}
+function finishRepair(){var r=req();r.phase='appearance';r.hist.push({t:t0(),txt:'Ремонт завершён'});saveView();render();}
+function doCheck(v){var r=req();r.checked=v;if(v){r.hist.push({t:t0(),txt:'Отмечено «ХО Проверено»'});}saveView();render();}
+function closeReq(){
+ var r=req();r.status='закрыта';r.hist.push({t:t0(),txt:'Заявка закрыта'});
+ pushN('Заявка '+r.id+' закрыта. Отчёт: '+reportRec(r).rec);
+ saveView();render();
+}
+/* --- фото --- */
+function phBefore(){phPick('before');}
+function phAfter(){phPick('after');}
+function phFinal(){phPick('final');}
+function phPick(kind){
+ S.sheet={t:'Добавить фото',b:function(){
+  return '<label class="btn green"><input type="file" accept="image/*" capture="environment" style="display:none" onchange="photoIn(this,\''+kind+'\',false)">📷 Сделать фото</label>'+
+  '<label class="btn ghost"><input type="file" accept="image/*" style="display:none" onchange="photoIn(this,\''+kind+'\',true)">🖼 Добавить из галереи</label>'+
+  '<button class="btn ghost" style="margin-bottom:0" onclick="photoDemo(\''+kind+'\')">🧪 Демо-фото (без камеры)</button>';}};
+ render();
+}
+function pname(kind,r){
+ var t=new Date();
+ var map={before:'до',after:'после',final:'вид'};
+ var n=map[kind]+'_'+r.id+'_'+two(t.getDate())+'.'+two(t.getMonth()+1)+'_'+two(t.getHours())+two(t.getMinutes())+'.jpg';
+ var k=r.repairs.length>1&&kind!=='final'?('р'+r.repairs.length):'';
+ if(k)n=n.replace('.jpg','_'+k+'.jpg');
+ return n;
+}
+function photoIn(inp,kind,gal){
+ var r=req();var f=inp.files&&inp.files[0];if(!f)return;
+ var rd=new FileReader();
+ rd.onload=function(e){
+  var img=new Image();
+  img.onload=function(){
+   var c=document.createElement('canvas');var s=Math.min(1,480/Math.max(img.width,img.height));
+   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   putPhoto(r,kind,c.toDataURL('image/jpeg',.7),gal);
+  };
+  img.src=e.target.result;
+ };
+ rd.readAsDataURL(f);
+}
+function photoDemo(kind){
+ var r=req();
+ var c=document.createElement('canvas');c.width=480;c.height=360;
+ var x=c.getContext('2d');var g=x.createLinearGradient(0,0,480,360);
+ g.addColorStop(0,'#dff0e0');g.addColorStop(1,'#b7d8bf');x.fillStyle=g;x.fillRect(0,0,480,360);
+ x.fillStyle='#22301f';x.font='bold 34px Arial';x.textAlign='center';
+ x.fillText((kind==='before'?'ДО':kind==='after'?'ПОСЛЕ':'ВИД'),240,180);
+ x.font='16px Arial';x.fillText(r.id+' · '+t0(),240,220);
+ putPhoto(r,kind,c.toDataURL('image/jpeg',.8),false);
+}
+function putPhoto(r,kind,u,gal){
+ var f={u:u,n:pname(kind,r),g:gal,t:t0()};
+ if(kind==='final')r.final.push(f);
+ else{var c=cur(r);(kind==='before'?c.before:c.after).push(f);
+  if(kind==='before'&&c.st==='before')c.st='choose';
+  if(kind==='after'&&c.st==='after')c.st='choice';
+ }
+ r.hist.push({t:t0(),txt:'Фото «'+(kind==='before'?'до':kind==='after'?'после':'внешний вид')+'»'+(gal?' (из галереи)':'')+' добавлено'});
+ S.sheet=null;saveView();render();
+}
+/* --- фото из окна «Работы и ЗИП» --- */
+function phOpen(n,kind){
+ var r=req();
+ var rep=r.repairs.filter(function(p){return p.pts.indexOf(n)>=0;})[0];if(!rep)return;
+ S.sheet={t:'Фото — пункт '+n+' ('+(kind==='before'?'до':'после')+')',b:function(){
+  var arr=kind==='before'?rep.before:rep.after;var h='';
+  if(!arr.length)h+='<p class="muted">Фото пока нет.</p>';
+  arr.forEach(function(f,i){
+   h+='<div class="item"><img class="photo" src="'+f.u+'"><span class="grow" style="min-width:0"><b style="font-size:13px">'+H(f.n)+'</b><div class="muted">'+H(f.t)+'</div></span>'+
+   '<button class="btn ghost" style="padding:7px 10px;margin:0;white-space:nowrap" onclick="phRep(\''+n+'\',\''+kind+'\','+i+')">🔄 Заменить</button></div>';
+  });
+  h+='<label class="btn green"><input type="file" accept="image/*" capture="environment" style="display:none" onchange="phIn(this,\''+n+'\',\''+kind+'\',false)">📷 Сделать фото</label>';
+  h+='<label class="btn ghost"><input type="file" accept="image/*" style="display:none" onchange="phIn(this,\''+n+'\',\''+kind+'\',true)">🖼 Выбрать из галереи</label>';
+  h+='<button class="btn ghost" style="margin-bottom:0" onclick="phDemo(\''+n+'\',\''+kind+'\')">🧪 Демо-фото (без камеры)</button>';
+  return h;}};
+ render();
+}
+function phIn(inp,n,kind,gal){
+ var r=req();var f=inp.files&&inp.files[0];if(!f)return;
+ var rd=new FileReader();
+ rd.onload=function(e){
+  var img=new Image();
+  img.onload=function(){
+   var c=document.createElement('canvas');var s=Math.min(1,480/Math.max(img.width,img.height));
+   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   phPut(r,n,kind,c.toDataURL('image/jpeg',.7),gal);
+  };
+  img.src=e.target.result;
+ };
+ rd.readAsDataURL(f);
+}
+function phPut(r,n,kind,u,gal){
+ var rep=r.repairs.filter(function(p){return p.pts.indexOf(n)>=0;})[0];if(!rep)return;
+ (kind==='before'?rep.before:rep.after).push({u:u,n:pname(kind,r),g:gal,t:t0()});
+ r.hist.push({t:t0(),txt:'Фото «'+(kind==='before'?'до':'после')+'» (пункт '+n+')'+(gal?' из галереи':'')+' добавлено'});
+ S.sheet=null;saveView();render();
+}
+function phRep(n,kind,i){
+ var r=req();
+ var rep=r.repairs.filter(function(p){return p.pts.indexOf(n)>=0;})[0];if(!rep)return;
+ var arr=kind==='before'?rep.before:rep.after;var f=arr[i];if(!f)return;
+ S.sheet={t:'Замена фото — '+f.n,b:function(){
+  return '<label class="btn green"><input type="file" accept="image/*" capture="environment" style="display:none" onchange="phInR(this,\''+n+'\',\''+kind+'\','+i+',false)">📷 Сделать фото</label>'+
+  '<label class="btn ghost"><input type="file" accept="image/*" style="display:none" onchange="phInR(this,\''+n+'\',\''+kind+'\','+i+',true)">🖼 Выбрать из галереи</label>'+
+  '<button class="btn ghost" style="margin-bottom:0" onclick="phDemoR(\''+n+'\',\''+kind+'\','+i+')">🧪 Демо-фото (без камеры)</button>';}};
+ render();
+}
+function phInR(inp,n,kind,i,gal){
+ var r=req();var f=inp.files&&inp.files[0];if(!f)return;
+ var rd=new FileReader();
+ rd.onload=function(e){
+  var img=new Image();
+  img.onload=function(){
+   var c=document.createElement('canvas');var s=Math.min(1,480/Math.max(img.width,img.height));
+   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   phPutR(r,n,kind,i,c.toDataURL('image/jpeg',.7),gal);
+  };
+  img.src=e.target.result;
+ };
+ rd.readAsDataURL(f);
+}
+function phPutR(r,n,kind,i,u,gal){
+ var rep=r.repairs.filter(function(p){return p.pts.indexOf(n)>=0;})[0];if(!rep)return;
+ var arr=kind==='before'?rep.before:rep.after;var f=arr[i];if(!f)return;
+ f.u=u;f.t=t0();f.g=gal;
+ r.hist.push({t:t0(),txt:'Правка: фото заменено ('+f.n+')'});
+ S.sheet=null;saveView();render();
+}
+function phDemoR(n,kind,i){
+ var r=req();
+ var c=document.createElement('canvas');c.width=480;c.height=360;
+ var x=c.getContext('2d');var g=x.createLinearGradient(0,0,480,360);
+ g.addColorStop(0,'#e8eef7');g.addColorStop(1,'#b9cbe3');x.fillStyle=g;x.fillRect(0,0,480,360);
+ x.fillStyle='#22301f';x.font='bold 34px Arial';x.textAlign='center';
+ x.fillText('ЗАМЕНА',240,180);
+ x.font='16px Arial';x.fillText(r.id+' · пункт '+n+' · '+t0(),240,220);
+ phPutR(r,n,kind,i,c.toDataURL('image/jpeg',.8),false);
+}
+/* ---------- РЕДАКТИРОВАНИЕ ---------- */
+function vEdit(){
+ var r=req();
+ var h='<main><h2>✏️ Редактирование</h2>'+
+ '<div class="card"><span class="chip warn">Правки уйдут координатору с пометкой «Правки»</span><p class="muted">Сменили пункт — фото можно заменить на другие. Удаление — только до закрытия заявки.</p></div>';
+ h+='<div class="card"><h3>Пункты работ</h3>';
+ var pts=usedPoints(r);
+ if(!pts.length)h+='<p class="muted">Пока пусто</p>';
+ pts.forEach(function(n,i){
+  h+='<div class="item"><span class="grow">'+H(n)+'</span><button class="x" onclick="delPoint(\''+n+'\')">✕</button></div>';
+ });
+ h+='<button class="btn ghost" onclick="chooseSheet()">＋ Добавить пункт</button></div>';
+ h+='<div class="card"><h3>Запчасти (без цен)</h3>';
+ r.parts.forEach(function(p,i){h+='<div class="item"><span class="grow">🔧 '+H(p.name)+'</span><button class="x" onclick="delPart('+i+')">✕</button></div>';});
+ h+='<button class="btn ghost" onclick="partSheet()">＋ Добавить запчасть</button></div>';
+ h+='<div class="card"><h3>Километраж</h3><input id="kmv" type="number" value="'+r.km+'" min="0"><button class="btn green" onclick="saveKm()">Сохранить километраж</button><p class="muted">В отчёте: км ×2 (туда-обратно)</p></div>';
+ h+=photoCard(r);
+ return h+'</main>';
+}
+function delPoint(n){
+ if(!confirm('Убрать пункт '+n+'?'))return;
+ var r=req();r.repairs.forEach(function(p){var i=p.pts.indexOf(n);if(i>=0)p.pts.splice(i,1);});
+ r.hist.push({t:t0(),txt:'Правка: убран пункт '+n});saveView();render();
+}
+function delPart(i){var r=req();r.parts.splice(i,1);saveView();render();}
+function saveKm(){var r=req();var v=parseInt(document.getElementById('kmv').value||'0',10);if(isNaN(v)||v<0)v=0;r.km=v;r.hist.push({t:t0(),txt:'Правка: километраж '+v+' км'});saveView();render();}
+function partSheet(){
+ S.sheet={t:'Добавить запчасть',b:function(){
+  return '<button class="btn ghost" onclick="partForm(\'вручную\')">✍️ Указать вручную</button>'+
+  '<button class="btn ghost" onclick="partForm(\'из списка\')">📋 Выбрать из списка номенклатуры</button>'+
+  '<button class="btn ghost" style="margin-bottom:0" onclick="partForm(\'со склада\')">📦 Выбрать со склада</button>';}};
+ render();
+}
+function partForm(src){
+ var r=req();
+ if(src==='вручную'){
+  S.sheet={t:'Запчасть вручную',b:function(){
+   return '<input id="pn" type="text" placeholder="Наименование"><button class="btn green" onclick="partAdd()">Добавить</button>';}};
+ }else{
+  S.sheet={t:src==='из списка'?'Номенклатура':'Со склада',b:function(){
+   var h='';set().parts.forEach(function(p){h+='<button class="btn ghost" onclick="partAdd(\''+p+'\')">'+H(p)+'</button>';});return h;}};
+ }
+ render();
+}
+function partAdd(name){
+ var r=req();var v=name||document.getElementById('pn').value.trim();if(!v)return;
+ var rep=r.repairs.length?r.repairs.length-1:-1;
+ r.parts.push({name:v,src:name?'':'вручную',rep:rep});
+ r.hist.push({t:t0(),txt:'Добавлена запчасть: '+v});S.sheet=null;saveView();render();
+}
+/* ---------- ВЛОЖЕНИЯ ---------- */
+function vAttach(){
+ var r=req();var a=allPhotos(r);
+ var h='<main><h2>🖼 Вложения — '+H(r.id)+'</h2>';
+ if(!a.length)h+='<p class="muted">Фото пока нет.</p>';
+ a.forEach(function(f,i){
+  var canDel=r.status!=='закрыта';
+  h+='<div class="card"><div class="row"><img class="photo" src="'+f.u+'"><div class="grow" style="min-width:0"><b style="font-size:13.5px">'+H(f.n)+'</b><div class="muted">'+H(f.t)+' · ~'+Math.round(f.u.length*3/4/1024)+' КБ'+(f.g?' · из галереи':'')+'</div></div>'+
+  '<a href="'+f.u+'" download="'+H(f.n)+'" style="font-size:18px;text-decoration:none">⬇️</a>'+
+  (canDel?'<button class="x" onclick="delPhoto('+i+')">🗑</button>':'')+'</div></div>';
+ });
+ if(r.status==='закрыта')h+='<p class="muted">Заявка закрыта — фото удалить нельзя.</p>';
+ return h+'</main>';
+}
+function delPhoto(i){
+ if(!confirm('Удалить фото? Это можно сделать только до закрытия заявки.'))return;
+ var r=req();var a=allPhotos(r);var f=a[i];
+ var done=false;
+ r.repairs.forEach(function(p){['before','after'].forEach(function(k){var j=p[k].indexOf(f);if(j>=0&&!done){p[k].splice(j,1);done=true;}});});
+ if(!done){var j=r.final.indexOf(f);if(j>=0)r.final.splice(j,1);}
+ r.hist.push({t:t0(),txt:'Фото удалено (до закрытия)'});saveView();render();
+}
+function photoCard(r){
+ var a=allPhotos(r);
+ var h='<div class="card"><h3>📷 Фотографии — замена ('+a.length+')</h3>';
+ if(!a.length)h+='<p class="muted">Фото пока нет.</p>';
+ a.forEach(function(f,i){
+  h+='<div class="item"><img class="photo" style="width:48px;height:48px" src="'+f.u+'"><span class="grow" style="min-width:0"><b style="font-size:13px">'+H(wherePhoto(r,f))+'</b><div class="muted" style="font-size:11.5px">'+H(f.n)+(f.g?' · из галереи':'')+'</div></span><button class="btn ghost" style="padding:7px 10px;margin:0;white-space:nowrap" onclick="photoReplace('+i+')">🔄 Заменить</button></div>';
+ });
+ return h+'</div>';
+}
+function wherePhoto(r,f){
+ var out='';
+ r.repairs.forEach(function(p,ri){['before','after'].forEach(function(k){if(p[k].indexOf(f)>=0)out='Ремонт '+(ri+1)+' · фото «'+(k==='before'?'до':'после')+'»';});});
+ if(r.final.indexOf(f)>=0)out='Фото внешнего вида';
+ return out;
+}
+function photoReplace(i){
+ var r=req();var f=allPhotos(r)[i];
+ if(!f)return;
+ S.sheet={t:'Заменить фото — '+f.n,b:function(){
+  return '<label class="btn green"><input type="file" accept="image/*" capture="environment" style="display:none" onchange="photoInR(this,'+i+',false)">📷 Сделать фото</label>'+
+  '<label class="btn ghost"><input type="file" accept="image/*" style="display:none" onchange="photoInR(this,'+i+',true)">🖼 Выбрать из галереи</label>'+
+  '<button class="btn ghost" style="margin-bottom:0" onclick="photoDemoR2('+i+')">🧪 Демо-фото (без камеры)</button>';}};
+ render();
+}
+function photoInR(inp,i,gal){
+ var r=req();var f=inp.files&&inp.files[0];if(!f)return;
+ var rd=new FileReader();
+ rd.onload=function(e){
+  var img=new Image();
+  img.onload=function(){
+   var c=document.createElement('canvas');var s=Math.min(1,480/Math.max(img.width,img.height));
+   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   doReplace(r,i,c.toDataURL('image/jpeg',.7),gal);
+  };
+  img.src=e.target.result;
+ };
+ rd.readAsDataURL(f);
+}
+function photoDemoR2(i){
+ var r=req();
+ var c=document.createElement('canvas');c.width=480;c.height=360;
+ var x=c.getContext('2d');var g=x.createLinearGradient(0,0,480,360);
+ g.addColorStop(0,'#e8eef7');g.addColorStop(1,'#b9cbe3');x.fillStyle=g;x.fillRect(0,0,480,360);
+ x.fillStyle='#22301f';x.font='bold 34px Arial';x.textAlign='center';
+ x.fillText('ЗАМЕНА',240,180);
+ x.font='16px Arial';x.fillText(r.id+' · '+t0(),240,220);
+ doReplace(r,i,c.toDataURL('image/jpeg',.8),false);
+}
+function doReplace(r,i,u,gal){
+ var f=allPhotos(r)[i];if(!f)return;
+ f.u=u;f.t=t0();f.g=gal;
+ r.hist.push({t:t0(),txt:'Правка: фото заменено ('+f.n+')'});
+ S.sheet=null;saveView();render();
+}
+/* ---------- ПРАЙС (без цен) ---------- */
+function vPrice(){
+ var h='<main><h2>🧾 Прайс</h2><div class="card"><h3>Перечень работ</h3>';
+ set().points.forEach(function(p){
+  h+='<div class="item"><b style="width:46px">'+H(p.n)+'</b><span class="grow">'+H(p.name)+(p.auto?' <span class="pill blue">авто</span>':'')+'</span></div>';
+ });
+ h+='</div><div class="card"><p class="muted">Километраж: км ×2 (туда-обратно).</p><p class="muted">В отчёте запись вида: 1/1.1/13/ — 1 на каждую заявку, 1.1 только для Грозного.</p></div></main>';
+ return h;
+}
+/* ---------- ЗАПЧАСТИ ---------- */
+function vParts(){
+ var h='<main><h2>🧰 Запчасти (без цен)</h2><div class="card">';
+ set().parts.forEach(function(p){h+='<div class="item"><span class="grow">🔧 '+H(p)+'</span></div>';});
+ h+='</div><p class="muted">Номенклатура для шторки «из списка / со склада». Цены не ведутся.</p></main>';
+ return h;
+}
+/* ---------- УВЕДОМЛЕНИЯ ---------- */
+function vNotif(){
+ S.notif.forEach(function(n){n.read=true;});S.bell=0;save();
+ var h='<main><h2>🔔 Уведомления</h2>';
+ if(!S.notif.length)h+='<p class="muted">Пока пусто.</p>';
+ S.notif.forEach(function(n){h+='<div class="card"><div class="muted">'+H(n.t)+'</div>'+H(n.txt)+'</div>';});
+ return h+'</main>';
+}
+/* ---------- КООРДИНАТОР ---------- */
+function vBoard(){
+ var h='<main><h2>🗂 Доска заявок</h2><button class="btn green" onclick="subSheet()">＋ Подать заявку</button>';
+ S.reqs.forEach(function(r){
+  h+='<div class="card"><div class="row"><b class="grow">'+H(r.id)+'</b>'+stPill(r.status)+'</div>'+
+  '<div class="muted">'+H(r.addr)+' · '+H(r.tech)+'</div>';
+  if(r.status==='назначена')h+='<button class="btn ghost" style="padding:9px" onclick="assign(\''+r.id+'\')">👷 Назначить техника</button>';
+  h+='<div class="muted">последний раз в сети: '+H(r.lastSeen||'—')+'</div>';
+  h+='<button class="btn ghost" style="padding:9px;margin-bottom:0" onclick="openReqB(\''+r.id+'\')">Открыть карточку</button></div>';
+ });
+ return h+'</main>';
+}
+function openReqB(id){S.reqId=id;S.view='req';saveView();render();}
+function subSheet(){
+ S.sheet={t:'Подать заявку',b:function(){
+  return '<input id="nid" type="text" placeholder="Номер (Т-2110)"><input id="naddr" type="text" placeholder="Адрес">'+
+  '<div class="item"><input type="checkbox" id="ngr"><span>Грозный (п. 1.1)</span></div>'+
+  '<input id="nser" type="text" inputmode="numeric" placeholder="Серийный номер">'+
+  '<button class="btn green" onclick="subGo()">Подать заявку</button>';}};
+ render();
+}
+function subGo(){
+ var id=document.getElementById('nid').value.trim()||('Т-'+(2109+S.reqs.length-2));
+ var addr=document.getElementById('naddr').value.trim()||'Адрес не указан';
+ var ser=document.getElementById('nser').value.replace(/\D/g,'')||'—';
+ var gr=document.getElementById('ngr').checked;
+ S.reqs.unshift({id:id,addr:addr,grozny:gr,serial:ser,tech:'—',status:'назначена',model:'',km:0,repairs:[],final:[],checked:false,phase:'repairs',hist:[{t:t0(),txt:'Заявка подана координатором'}],parts:[],note:'',paused:null,unavail:null});
+ pushN('Новая заявка '+id);S.sheet=null;saveView();render();
+}
+function assign(id){
+ var r=S.reqs.filter(function(x){return x.id===id;})[0];
+ r.tech=set().tech;r.status='назначена';r.hist.push({t:t0(),txt:'Назначен техник: '+r.tech});
+ pushN('Заявка '+id+' назначена на '+r.tech);saveView();render();
+}
+function vReports(){
+ var h='<main><h2>🧾 Отчёты</h2>';
+ var list=S.reqs.filter(function(r){return r.status==='закрыта'||usedPoints(r).length||allPhotos(r).length;});
+ if(!list.length)h+='<p class="muted">Отчётов пока нет.</p>';
+ list.forEach(function(r){
+  var p=reportRec(r);
+  h+='<div class="card"><div class="row"><b class="grow">'+H(r.id)+'</b>'+stPill(r.status)+'</div>';
+  h+='<div class="rec">'+H(p.rec)+'</div>';
+  h+='<div class="muted" style="margin-top:6px"><span class="chip">1 — авто</span><span class="chip">1.1 — авто, только Грозный</span></div>';
+  h+='<div class="muted">Километраж: '+r.km+' км ×2 (туда-обратно)</div>';
+  if(r.note)h+='<div class="muted">'+H(r.note)+'</div>';
+  h+='</div>';
+ });
+ return h+'</main>';
+}
+function reportRec(r){
+ var rec='1/';
+ if(r.grozny)rec+='1.1/';
+ r.repairs.forEach(function(p){p.pts.forEach(function(n){rec+=n+'/';});});
+ return {rec:rec};
+}
+/* ---------- НАСТРОЙКИ ---------- */
+function vSettings(){
+ var s=set();
+ var h='<main><h2>⚙️ Настройки</h2>';
+ h+='<div class="card"><h3>Общие</h3>'+
+ '<input id="sn" type="text" value="'+H(s.name)+'" placeholder="Название приложения">'+
+ '<div class="item"><span class="grow">Версия (бейдж)</span><b>'+H(s.ver)+'</b></div>'+
+ '<input id="st" type="text" value="'+H(s.tech)+'" placeholder="Имя техника">'+
+ '<input id="sc" type="text" value="'+H(s.coord)+'" placeholder="Имя координатора">'+
+ '<input id="ss" type="text" value="'+H(s.sos)+'" placeholder="Номер ЧП">'+
+ '<input id="sm" type="number" value="'+s.timer+'" placeholder="Таймер «недоступен», мин"></div>';
+ h+='<div class="card"><h3>Пункты работ (без цен)</h3>';
+ s.points.forEach(function(p,i){
+  h+='<div class="item"><input type="text" value="'+H(p.n)+'" style="width:56px;margin:0" onchange="set().points['+i+'].n=this.value;save()">'+
+  '<input type="text" value="'+H(p.name)+'" style="margin:0" '+(p.auto?'disabled':'onchange="set().points['+i+'].name=this.value;save()"')+'>'+
+  (p.auto?'<span class="pill blue">авто</span>':'<button class="x" onclick="delP('+i+')">✕</button>')+'</div>';
+ });
+ h+='<button class="btn ghost" onclick="addP()">＋ Добавить пункт</button></div>';
+ h+='<div class="card"><h3>Запчасти</h3>';
+ s.parts.forEach(function(p,i){h+='<div class="item"><input type="text" value="'+H(p)+'" style="margin:0" onchange="set().parts['+i+']=this.value;save()"><button class="x" onclick="delPart2('+i+')">✕</button></div>';});
+ h+='<button class="btn ghost" onclick="set().parts.push(\'Новая запчасть\');save();render()">＋ Добавить</button></div>';
+ h+='<div class="card"><h3>Причины приостановки</h3>';
+ s.reasons.forEach(function(p,i){h+='<div class="item"><input type="text" value="'+H(p)+'" style="margin:0" onchange="set().reasons['+i+']=this.value;save()"><button class="x" onclick="set().reasons.splice('+i+',1);save();render()">✕</button></div>';});
+ h+='<button class="btn ghost" onclick="set().reasons.push(\'Другое\');save();render()">＋ Добавить</button></div>';
+ h+='<div class="card"><h3>Плитки меню</h3>';
+ s.tiles.forEach(function(t,i){
+  h+='<div class="item"><input type="text" value="'+H(t.t)+'" style="margin:0" onchange="set().tiles['+i+'].t=this.value;save()">'+
+  '<button class="btn ghost" style="width:auto;padding:8px 12px;margin:0" onclick="set().tiles['+i+'].on=set().tiles['+i+'].on===false?true:false;save();render()">'+(t.on===false?'выключена':'включена')+'</button>'+
+  '<button class="x" onclick="set().tiles.splice('+i+',1);save();render()">✕</button></div>';
+ });
+ h+='<button class="btn ghost" onclick="set().tiles.push({v:\'scan\',i:\'⭐\',t:\'Новая плитка\',on:true});save();render()">＋ Добавить плитку</button></div>';
+ h+='<button class="btn green" onclick="saveSettings()">💾 Сохранить настройки</button>';
+ h+='<button class="btn red" onclick="resetSettings()">↩️ Сбросить к заводским</button>';
+ return h+'</main>';
+}
+function delP(i){if(!confirm('Убрать пункт?'))return;set().points.splice(i,1);save();render();}
+function addP(){
+ var used={};set().points.forEach(function(p){used[p.n]=1;});
+ var n=2;while(used[String(n)])n++;
+ set().points.push({n:String(n),name:'Новый пункт'});save();render();
+}
+function delPart2(i){set().parts.splice(i,1);save();render();}
+function saveSettings(){
+ var s=set();
+ s.name=document.getElementById('sn').value.trim()||s.name;
+ s.tech=document.getElementById('st').value.trim()||s.tech;
+ s.coord=document.getElementById('sc').value.trim()||s.coord;
+ s.sos=document.getElementById('ss').value.trim()||s.sos;
+ var m=parseInt(document.getElementById('sm').value,10);if(!isNaN(m)&&m>0)s.timer=m;
+ save();alert('Настройки сохранены');render();
+}
+function resetSettings(){
+ if(!confirm('Вернуть заводские настройки?'))return;
+ S.set=JSON.parse(JSON.stringify(DEF));save();render();
+}
+/* ---------- ШТОРКА ---------- */
+function sheet(sh){
+ return '<div class="dim" onclick="closeSheet()"></div><div class="sheet"><div class="sh"><b>'+H(sh.t)+'</b><button class="shbk" onclick="closeSheet()">← Назад</button><button onclick="closeSheet()">✕</button></div>'+sh.b()+'</div>';
+}
+function closeSheet(){S.sheet=null;S.sheet2=null;render();}
+/* СТАРТ */
+load();
+document.addEventListener('visibilitychange',function(){
+ if(S.user==='tech'&&!document.hidden){S.reqs.forEach(function(r){if(r.tech===set().tech)r.lastSeen=t0();});save();}
+});
+render();
+</script>
+</body>
+</html>
