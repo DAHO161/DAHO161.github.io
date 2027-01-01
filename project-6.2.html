@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Проект 6.2 • Спецификация «ТЕХНИКА» v1.8</title>
+<style>
+  :root {
+    --primary: #1d4ed8; --primary-dark: #1e3a8a; --bg: #f1f5f9; --card: #ffffff;
+    --text: #0f172a; --muted: #64748b; --border: #cbd5e1;
+    --ok: #15803d; --warn: #d97706; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding-bottom: 72px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  header { background: #fff; border-bottom: 2px solid var(--primary); padding: 10px 14px; position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .h-title { font-weight: 800; font-size: 16px; color: var(--primary-dark); }
+  .h-sub { font-size: 11px; color: var(--muted); }
+  .sync-bar { background: #e0f2fe; color: #0369a1; padding: 6px 14px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bae6fd; }
+  .sync-bar.stale { background: #fef3c7; color: #b45309; border-bottom-color: #fde68a; font-weight: 700; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .c-head { font-weight: 700; font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text); }
+  textarea { min-height: 64px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; } .row > * { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .btn-block { width: 100%; }
+  .btn-prim { background: var(--primary); color: #fff; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-dang { background: var(--danger); color: #fff; }
+  .btn-out { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .st-free { background: #e2e8f0; color: #334155; }
+  .st-accepted { background: #dbeafe; color: #1e40af; }
+  .st-work { background: #fef9c3; color: #854d0e; }
+  .st-paused { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+  .st-paused-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .st-returned { background: #fee2e2; color: #991b1b; }
+  .st-done { background: #dcfce7; color: #166534; }
+  .st-canceled { background: #f1f5f9; color: #64748b; text-decoration: line-through; }
+  .st-missing { background: #fef9c3; color: #854d0e; border: 1px dashed #f59e0b; }
+  .sos-fab { position: fixed; right: 14px; bottom: 78px; z-index: 60; background: var(--danger); color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 18px; font-weight: 900; font-size: 15px; box-shadow: 0 4px 14px rgba(220,38,38,0.45); cursor: pointer; }
+  .sos-banner { display: none; background: var(--danger); color: #fff; padding: 12px 14px; font-weight: 800; position: sticky; top: 0; z-index: 90; animation: pulse 1s infinite; }
+  .sos-banner.active { display: block; }
+  @keyframes pulse { 0%, 100% { background: #dc2626; } 50% { background: #991b1b; } }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: #fff; border-top: 1px solid var(--border); display: flex; z-index: 50; }
+  nav button { flex: 1; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  nav button.active { color: var(--primary); font-weight: 800; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100; padding: 12px; overflow-y: auto; align-items: center; justify-content: center; }
+  .modal.open { display: flex; }
+  .mbox { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; padding: 16px; max-height: 92vh; overflow-y: auto; }
+  .frame-30x30 { width: 220px; height: 220px; border: 3px dashed var(--danger); margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #f8fafc; position: relative; font-size: 12px; color: var(--muted); padding: 10px; }
+  .frame-30x30::before { content: "30×30 ЭТАЛОН"; position: absolute; top: -10px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+  .work-step { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
+  .photo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); background: #fff; }
+  .photo-pill.ok { border-color: #86efac; background: #f0fdf4; color: #166534; }
+  .hidden { display: none !important; }
+  .meta-line { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .alert-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; } th, td { padding: 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  .pill-item { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; border: 1px solid #86efac; background: #f0fdf4; color: #166534; font-weight: 700; font-size: 12px; margin: 0 6px 6px 0; cursor: pointer; }
+  .board-col { min-width: 200px; }
+  .tabbar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .tabbar button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .tabbar button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+</style>
+</head>
+<body>
+
+<div id="sos-banner" class="sos-banner">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div>
+      <div>🚨 ТРЕВОГА ЧП! При угрозе жизни звоните 112</div>
+      <div id="sos-banner-info" style="font-size:12px;font-weight:500;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn btn-out btn-sm" id="btn-sos-mute">🔇 Заглушить (5 мин)</button>
+      <button type="button" class="btn btn-ok btn-sm" id="btn-sos-ack">✔ Принял</button>
+      <button type="button" class="btn btn-out btn-sm" id="btn-sos-clear">Снять тревогу</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-login" class="wrap" style="padding-top:40px;">
+  <div class="card">
+    <div class="c-head">
+      <span>🔐 Вход в систему «Проект 6.2»</span>
+      <span class="badge st-accepted">ТЕХНИКА v1.8</span>
+    </div>
+    <p class="meta-line" style="margin-bottom:12px;">Выберите роль для работы с заявками. Ремонт работает полностью офлайн, данные и фото сохраняются в памяти устройства.</p>
+    <div style="margin-bottom:10px;">
+      <label>Роль пользователя</label>
+      <select id="login-role">
+        <option value="tech">🛠 Техник (выездной специалист)</option>
+        <option value="coord">🖥 Координатор (диспетчерская доска)</option>
+      </select>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>ФИО / Позывной</label>
+      <select id="login-user">
+        <option value="Дадаев А.Ш.">Дадаев А.Ш. (Техник №1)</option>
+        <option value="Магомедов Р.И.">Магомедов Р.И. (Техник №2)</option>
+        <option value="Координатор Диспетчер">Координатор Диспетчер</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-prim btn-block" id="btn-do-login">Войти в систему</button>
+    <p class="meta-line" style="margin-top:10px;">Версия сборки: Проект 6.2. Правка: добавлена реальная заявка Т-2107 (с. Чермен, Маг. «Продукты»).</p>
+    <button type="button" class="btn btn-out btn-sm btn-block" id="btn-reset-demo" style="margin-top:6px;">Сброс демо-данных</button>
+  </div>
+</div>
+
+<div id="app-shell" class="hidden">
+  <header>
+    <div>
+      <div class="h-title">Проект 6.2 • ТЕХНИКА <span style="font-size:11px;font-weight:600;color:var(--muted);">v1.8</span></div>
+      <div class="h-sub" id="hdr-user-info"></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" class="btn btn-out btn-sm" id="btn-sync-now">🔄 Обновить</button>
+      <button type="button" class="btn btn-out btn-sm" id="btn-logout">Выход</button>
+    </div>
+  </header>
+
+  <div id="sync-bar" class="sync-bar">
+    <span id="sync-text">Синхронизация: только что (авто 9:00–18:00 пн–пт)</span>
+    <button type="button" class="btn btn-out btn-sm" id="btn-sim-stale" style="padding:2px 6px;font-size:10px;">Тест &gt;24ч</button>
+  </div>
+
+  <!-- ИНТЕРФЕЙС ТЕХНИКА -->
+  <div id="view-tech" class="wrap hidden">
+    <div id="tech-tab-list">
+      <div class="card">
+        <div class="c-head">
+          <span>📷 Сканер серийного номера (п. 2.3)</span>
+          <button type="button" class="btn btn-out btn-sm" id="btn-no-serial">Не удаётся сканировать</button>
+        </div>
+        <div class="row">
+          <input type="text" id="scan-serial-input" placeholder="Введите или отсканируйте серийник (напр. SN-1001)...">
+          <button type="button" class="btn btn-prim" id="btn-do-scan" style="max-width:130px;">Сканировать</button>
+        </div>
+        <div class="meta-line">Каждый скан фиксирует GPS-координаты и проверяет принадлежность заявки.</div>
+      </div>
+
+      <div class="card">
+        <div class="c-head">
+          <span>📋 Мои заявки (<span id="tech-jobs-count">0</span>)</span>
+          <span class="meta-line">Загружены целиком офлайн</span>
+        </div>
+        <div id="tech-jobs-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head">
+          <span>⚪ Свободные заявки (<span id="tech-free-count">0</span>)</span>
+        </div>
+        <div id="tech-free-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="c-head">
+          <span>✅ Закрытые заявки (<span id="tech-done-count">0</span>)</span>
+        </div>
+        <div id="tech-done-list"></div>
+      </div>
+    </div>
+
+    <!-- КАРТОЧКА АКТИВНОЙ ЗАЯВКИ ТЕХНИКА -->
+    <div id="tech-tab-job" class="hidden">
+      <button type="button" class="btn btn-out btn-sm" id="btn-back-to-jobs" style="margin-bottom:10px;">← Назад к списку заявок</button>
+      <div id="tech-job-body"></div>
+    </div>
+  </div>
+
+  <!-- ИНТЕРФЕЙС КООРДИНАТОРА -->
+  <div id="view-coord" class="wrap hidden">
+    <div class="card">
+      <div class="c-head">
+        <span>🖥 Доска заявок координатора</span>
+        <button type="button" class="btn btn-prim btn-sm" id="btn-new-job">+ Новая заявка</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="coord-search" placeholder="Поиск: клиент, адрес, номер...">
+        <select id="coord-filter" style="max-width:170px;">
+          <option value="all">Все статусы</option>
+          <option value="free">⚪ Свободные</option>
+          <option value="accepted">🔵 Принятые</option>
+          <option value="work">🟡 В работе</option>
+          <option value="done">🟢 Отчёт получен</option>
+          <option value="returned">🔴 Возвращённые</option>
+          <option value="paused">🟠 Приостановленные</option>
+          <option value="canceled">Отменённые</option>
+        </select>
+      </div>
+      <div id="coord-board"></div>
+      <div class="row" style="margin-top:10px;">
+        <button type="button" class="btn btn-out" id="btn-import-xlsx">📥 Импорт заявок (Excel)</button>
+        <button type="button" class="btn btn-ok" id="btn-report-now">📤 Сформировать отчёт сейчас</button>
+      </div>
+      <div class="meta-line">Отчётный файл уходит организации в 18:00 с колонкой «Статус». Импорт сверяет инвентарный номер + дату.</div>
+    </div>
+  </div>
+
+  <button type="button" class="sos-fab" id="btn-sos">ЧП</button>
+
+  <nav id="main-nav">
+    <button type="button" data-nav="tech" id="nav-tech">🛠 Заявки</button>
+    <button type="button" data-nav="coord" id="nav-coord">🖥 Доска</button>
+  </nav>
+
+  <!-- МОДАЛКА: НОВЫЙ ПУНКТ РАБОТЫ (2.4) -->
+  <div id="modal-item" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>🔧 Пункт работы</span><span class="badge st-work">фото «до» + «после» обязательны</span></div>
+      <div style="margin-bottom:8px;"><label>Номер пункта прайса</label><input type="text" id="item-price-num" placeholder="Напр. 18"></div>
+      <div style="margin-bottom:8px;"><label>Комментарий</label><input type="text" id="item-comment" placeholder="Что сделали"></div>
+      <div style="margin-bottom:8px;"><label>Артикул запчасти</label><input type="text" id="item-article" placeholder="Артикул (если есть)"></div>
+      <div class="row" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-out" id="btn-item-photo-before">📷 Фото «до» (камера/галерея)</button>
+        <button type="button" class="btn btn-out" id="btn-item-photo-after">📷 Фото «после» (только камера)</button>
+      </div>
+      <div class="row">
+        <span class="photo-pill" id="pill-before">«до»: нет</span>
+        <span class="photo-pill" id="pill-after">«после»: нет</span>
+      </div>
+      <div class="meta-line">Пункт закрывается только когда есть ОБА фото. «После» — только камера приложения: со временем и GPS. «До» можно из галереи, будет пометка.</div>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn btn-out" id="btn-item-cancel">Отмена</button>
+        <button type="button" class="btn btn-ok" id="btn-item-done">Готово — закрыть пункт</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: НОВАЯ ЗАЯВКА КООРДИНАТОРА -->
+  <div id="modal-newjob" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>➕ Новая заявка</span></div>
+      <div style="margin-bottom:8px;"><label>Клиент</label><input type="text" id="nj-client" placeholder="Кафе, магазин..."></div>
+      <div style="margin-bottom:8px;"><label>Телефон</label><input type="text" id="nj-phone" placeholder="+7 ..."></div>
+      <div style="margin-bottom:8px;"><label>Адрес</label><input type="text" id="nj-addr" placeholder="Грозный, ул. ..."></div>
+      <div style="margin-bottom:8px;"><label>Оборудование / модель</label><input type="text" id="nj-model" placeholder="Витрина холодильная, Венера-3"></div>
+      <div style="margin-bottom:8px;"><label>Серийный номер</label><input type="text" id="nj-serial" placeholder="SN-..."></div>
+      <div style="margin-bottom:8px;"><label>Инвентарный номер организации</label><input type="text" id="nj-inv" placeholder="ИНВ-..."></div>
+      <div style="margin-bottom:8px;"><label>Что случилось</label><textarea id="nj-desc" placeholder="Описание проблемы"></textarea></div>
+      <div style="margin-bottom:8px;">
+        <label>Гарантийный</label>
+        <select id="nj-warranty"><option value="no">Нет</option><option value="yes">Да</option></select>
+      </div>
+      <div class="row"><button type="button" class="btn btn-out" id="btn-nj-cancel">Отмена</button><button type="button" class="btn btn-prim" id="btn-nj-submit">Подать заявку</button></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ПРИОСТАНОВКА (2.8) -->
+  <div id="modal-pause" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>⏸ Приостановка заявки (п. 2.8)</span></div>
+      <label>Причина</label>
+      <select id="pause-reason">
+        <option value="Ожидание запчастей">Ожидание запчастей</option>
+        <option value="Нет электричества">Нет электричества</option>
+        <option value="Клиент недоступен">Клиент недоступен</option>
+        <option value="Другое">Другое</option>
+      </select>
+      <div id="pause-parts" style="margin-top:8px;"><label>Что и сколько ждём (запчасти)</label><input type="text" id="pause-parts-text" placeholder="Напр. компрессор — 1 шт"></div>
+      <div style="margin-top:8px;"><label>Комментарий</label><input type="text" id="pause-note" placeholder="Уточнение"></div>
+      <div class="meta-line">Метка оранжевая; дольше 3 рабочих дней — краснеет. Продолжение — сканом того же серийника.</div>
+      <div class="row" style="margin-top:12px;"><button type="button" class="btn btn-out" id="btn-pause-cancel">Отмена</button><button type="button" class="btn btn-warn" id="btn-pause-submit">Приостановить</button></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ВОЗВРАТ НА БАЗУ (2.7) -->
+  <div id="modal-return" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>↩ Возврат на базу (п. 2.7)</span></div>
+      <label>Причина</label>
+      <select id="return-reason">
+        <option value="Сломалась машина">Сломалась машина</option>
+        <option value="Болезнь">Болезнь</option>
+        <option value="Другое">Другое</option>
+      </select>
+      <div class="meta-line">Заявка становится свободной. Координатор получит уведомление с красной пометкой сразу.</div>
+      <div class="row" style="margin-top:12px;"><button type="button" class="btn btn-out" id="btn-return-cancel">Отмена</button><button type="button" class="btn btn-dang" id="btn-return-submit">Вернуть на базу</button></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: НЕШТАТНАЯ СИТУАЦИЯ (2.9) -->
+  <div id="modal-site" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>⚠ Нештатная ситуация (п. 2.9)</span></div>
+      <label>Тип</label>
+      <select id="site-type">
+        <option value="Точка не найдена">Точка не найдена</option>
+        <option value="Точка закрыта">Точка закрыта</option>
+      </select>
+      <div style="margin-top:8px;"><label>Комментарий</label><input type="text" id="site-note" placeholder="Что на месте"></div>
+      <div style="margin-top:8px;"><button type="button" class="btn btn-out" id="btn-site-photo">📷 Фото окружения (обязательно)</button> <span class="photo-pill" id="pill-site-photo">фото: нет</span></div>
+      <div class="meta-line">Заявка уходит координатору с фото и GPS: исправить адрес, переподать или закрыть с пометкой «точка отсутствует».</div>
+      <div class="row" style="margin-top:12px;"><button type="button" class="btn btn-out" id="btn-site-cancel">Отмена</button><button type="button" class="btn btn-dang" id="btn-site-submit">Отправить координатору</button></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: КЛИЕНТ НЕДОСТУПЕН (2.10) -->
+  <div id="modal-unavail" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>📞 Клиент недоступен (п. 2.10)</span></div>
+      <div id="unavail-timer" style="font-size:22px;font-weight:800;text-align:center;padding:10px 0;">20:00</div>
+      <div class="row">
+        <button type="button" class="btn btn-prim" id="btn-unavail-call">☎ Позвонить</button>
+        <button type="button" class="btn btn-out" id="btn-unavail-wa">💬 WhatsApp</button>
+      </div>
+      <div class="meta-line" style="margin-top:6px;">Автоперезвонки и сообщение. Журнал нажатий «Позвонить» пишется автоматически.</div>
+      <div id="unavail-log" class="meta-line" style="margin-top:6px;">Журнал пуст.</div>
+      <div style="margin-top:8px;"><button type="button" class="btn btn-out" id="btn-unavail-shot">📷 Скриншот звонков (обязательно)</button> <span class="photo-pill" id="pill-unavail-shot">скриншот: нет</span></div>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn btn-out" id="btn-unavail-close">Клиент появился — закрыть</button>
+        <button type="button" class="btn btn-dang" id="btn-unavail-report">Сообщить координатору</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: КНОПКА ЧП -->
+  <div id="modal-sos" class="modal">
+    <div class="mbox" style="border:3px solid var(--danger);">
+      <div class="alert-box" style="font-weight:800;font-size:14px;">При угрозе жизни — 112</div>
+      <div class="c-head"><span>🚨 Кнопка ЧП</span></div>
+      <label>Тип происшествия</label>
+      <select id="sos-type">
+        <option value="ДТП">ДТП</option>
+        <option value="Поражение током">Поражение током</option>
+        <option value="Ожог / травма">Ожог / травма</option>
+        <option value="Стало плохо">Стало плохо</option>
+        <option value="ЧП на точке">ЧП на точке</option>
+      </select>
+      <div class="meta-line" style="margin-top:8px;">Автоматически приложится: GPS, время, открытая заявка. Тревога сработает у всех: моргающая плашка + громкий звук. Пока тревога активна — координаты каждые 5 минут, у координатора тропа меток.</div>
+      <div class="row" style="margin-top:12px;"><button type="button" class="btn btn-out" id="btn-sos-cancel">Отмена</button><button type="button" class="btn btn-dang" id="btn-sos-submit">🚨 ОБЪЯВИТЬ ТРЕВОГУ</button></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: СКАНЕР -->
+  <div id="modal-scan" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>📷 Сканер серийника</span></div>
+      <video id="scan-video" playsinline muted style="width:100%;border-radius:8px;background:#000;max-height:300px;object-fit:cover;"></video>
+      <div class="meta-line" id="scan-msg">Наведите камеру на QR/штрихкод или введите вручную.</div>
+      <div class="row" style="margin-top:8px;">
+        <input type="text" id="scan-manual" placeholder="Ручной ввод серийника">
+        <button type="button" class="btn btn-prim" id="btn-scan-manual" style="max-width:110px;">Найти</button>
+      </div>
+      <button type="button" class="btn btn-out btn-block" id="btn-scan-close" style="margin-top:10px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ШИЛЬДИК СОРВАН (2.3б) -->
+  <div id="modal-noserial" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>🏷 Серийный номер отсутствует (п. 2.3б)</span></div>
+      <div class="frame-30x30">Наведите рамку на зону, где стоял шильдик.<br>В кадре — приметы места (полка, узел, панель).</div>
+      <label>Модель оборудования</label>
+      <select id="noserial-model">
+        <option value="Витрина Венера-3">Витрина Венера-3</option>
+        <option value="Холодильник Полюс">Холодильник Полюс</option>
+        <option value="Другая модель">Другая модель</option>
+      </select>
+      <div class="meta-line" id="zones-info">Эталонные зоны для выбранной модели: 1 (обычное место шильдика — верхняя панель).</div>
+      <div style="margin-top:8px;"><button type="button" class="btn btn-out" id="btn-noserial-photo">📷 Фото зоны со шильдиком</button> <span class="photo-pill" id="pill-noserial">фото: нет</span></div>
+      <div class="meta-line">В отчёте отметится: «серийник отсутствует — открыто вручную».</div>
+      <div class="row" style="margin-top:12px;">
+        <button type="button" class="btn btn-out" id="btn-noserial-cancel">Отмена</button>
+        <button type="button" class="btn btn-prim" id="btn-noserial-open">Открыть свою заявку вручную</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА: ПРОСМОТР ОТЧЁТА -->
+  <div id="modal-report" class="modal">
+    <div class="mbox">
+      <div class="c-head"><span>📄 Отчёт по заявке</span><button type="button" class="btn btn-out btn-sm" id="btn-report-close">Закрыть</button></div>
+      <div id="report-body"></div>
+    </div>
+  </div>
+
+<script>
+
+var DB=null, CUR=null, OPEN_JOB=null, ITEM_DRAFT={before:null,after:null}, SITE_PHOTO=null, UNAVAIL_SHOT=null, SOS_TIMER=null, UNAVAIL_TIMER=null, SYNC_TIMER=null;
+function uid(){return 'j'+Math.random().toString(36).slice(2,9);}
+function nowMs(){return Date.now();}
+function fmtDT(ts){ if(!ts) return '—'; var d=new Date(ts); return d.toLocaleDateString('ru-RU')+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function geoStr(){ if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(p){ window._gps=p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5); },function(){ window._gps='нет данных'; }); } return window._gps||'получается...'; }
+
+var ST={free:{t:'⚪ Свободная',c:'st-free'},accepted:{t:'🔵 Принята',c:'st-accepted'},work:{t:'🟡 В работе',c:'st-work'},paused:{t:'🟠 Приостановлена',c:'st-paused'},done:{t:'🟢 Отчёт получен',c:'st-done'},returned:{t:'🔴 Возвращена',c:'st-returned'},canceled:{t:'Отменена',c:'st-canceled'}};
+function stClass(j){ if(j.status==='paused'){ return (j.pauses&&j.pauses.length&&nowMs()-j.pauses[j.pauses.length-1].at>3*24*3600*1000)?'st-paused-red':'st-paused'; } return (ST[j.status]||ST.free).c; }
+function stText(j){ if(j.status==='paused') return (nowMs()-(j.pauses[j.pauses.length-1].at)>3*24*3600*1000)?'🟠/🔴 Приостановлена >3 дн':'🟠 Приостановлена'; return (ST[j.status]||ST.free).t; }
+function hist(j,txt){ j.history=j.history||[]; j.history.push({at:nowMs(),by:CUR?CUR.user:'—',txt:txt,gps:window._gps||''}); saveDB(); }
+
+function defaultDB(){
+  function mk(n,cl,ph,ad,mo,sn,inv,ds){ return {id:uid(),num:n,client:cl,phone:ph,addr:ad,model:mo,serial:sn,inv:inv,desc:ds,status:'free',tech:null,warranty:'no',createdAt:nowMs(),items:[],parts:[],pauses:[],history:[{at:nowMs(),by:'Система',txt:'Заявка создана (демо)',gps:''}],mileage:'',closedAt:null,canceledReason:'',siteIssue:null,unavail:null,finalPhoto:null,cancelDates:[]}; }
+  return {ver:'Проект 6.2',lastSync:nowMs(),seq:2108,jobs:[
+    mk('Т-2107','Маг. «Продукты» — Бузоева Диана','+7 (936) 0011818 (с 9 до 18)','с. Чермен, ул. Ленина, 19','Холодильник MAX-500 [R290]C','','RU6892760034','Не включается холодильник. Контакт на точке: М-071, Сергей, 89390998006. Доп. телефон: +7 963 987-39-39. Дата заявки: 30.11.2026'),
+    mk('Т-2101','Кафе «Жаркое»','+7 928 000-11-01','Грозный, пр. Путина, 12','Витрина холодильная, Венера-3','SN-1001','ИНВ-7710','Не морозит витрина, вода на полке'),
+    mk('Т-2102','Магазин «Таургиз»','+7 928 000-11-02','Грозный, ул. Маташ-Мирзаева, 8','Холодильник Полюс','SN-1002','ИНВ-7711','Не работает морозильное отделение'),
+    mk('Т-2103','Кафе «Мохь»','+7 928 000-11-03','Грозный, ул. Байсангура, 5','Витрина холодильная, Венера-3','SN-1003','ИНВ-7712','Температура выше нормы, шуба на испарителе'),
+    mk('Т-2104','Пекарня «Суьре»','+7 928 000-11-04','Грозный, ул. Димаева, 21','Шкаф холодильный, ПTN-2','SN-1004','ИНВ-7713','Не отключается компрессор'),
+    mk('Т-2105','Магазин «Башлам»','+7 928 000-11-05','Грозный, ш. Исаева, 60','Ларь морозильный','SN-1005','ИНВ-7714','Постоянно срабатывает защита'),
+    mk('Т-2106','Кафе «Айшат»','+7 928 000-11-06','Грозный, ул. Деловая, 3','Витрина среднетемпературная','SN-1006','ИНВ-7715','Течёт фильтр, лужа под витриной')
+  ]};
+}
+function loadDB(){ try{ DB=JSON.parse(localStorage.getItem('proj62_db')||'null'); }catch(e){ DB=null; } if(!DB||!DB.jobs) DB=defaultDB(); if(!DB.seq) DB.seq=2108; }
+function saveDB(){ try{ localStorage.setItem('proj62_db', JSON.stringify(DB)); }catch(e){} }
+
+function goLogin(){ CUR=null; document.getElementById('app-shell').classList.add('hidden'); document.getElementById('screen-login').classList.remove('hidden'); document.getElementById('sos-banner').classList.remove('active'); }
+function doLogin(){
+  var role=document.getElementById('login-role').value, user=document.getElementById('login-user').value;
+  if(role==='tech'&&user==='Координатор Диспетчер'){ alert('Это логин координатора — выберите роль «Координатор».'); return; }
+  CUR={role:role,user:user};
+  try{ localStorage.setItem('proj62_user', JSON.stringify(CUR)); }catch(e){}
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  document.getElementById('hdr-user-info').textContent=(role==='tech'?'Техник: ':'Координатор: ')+user+' • Проект 6.2';
+  document.getElementById('nav-tech').style.display=role==='tech'?'flex':'none';
+  document.getElementById('nav-coord').style.display=role==='coord'?'flex':'none';
+  document.getElementById('btn-sos').style.display=role==='tech'?'block':'none';
+  OPEN_JOB=null; TECH_TAB='list';
+  setNav(role==='tech'?'tech':'coord'); renderAll(); updateSyncBar(); loadSOS();
+}
+function setNav(v){ document.getElementById('view-tech').classList.toggle('hidden', v!=='tech'); document.getElementById('view-coord').classList.toggle('hidden', v!=='coord');
+  document.getElementById('nav-tech').classList.toggle('active', v==='tech'); document.getElementById('nav-coord').classList.toggle('active', v==='coord');
+  document.getElementById('btn-sos').style.display=(v==='tech')?'block':'none';
+}
+function renderAll(){ if(!CUR) return; if(CUR.role==='tech'){ renderTechLists(); if(OPEN_JOB) renderJob(); } else { renderCoord(); } }
+
+/* ---------- ТЕХНИК: СПИСКИ ---------- */
+function jobCardMini(j,btn){
+  var b='';
+  if(j.status==='free'&&CUR.role==='tech') b='<button type="button" class="btn btn-prim btn-sm" onclick="takeJob(\''+j.id+'\')">Взять в работу</button>';
+  if(btn) b=btn;
+  return '<div class="card" style="margin-bottom:10px;"><div class="c-head"><span><b>'+j.num+'</b> <span class="badge '+stClass(j)+'">'+stText(j)+'</span></span>'+(j.tech?'<span class="badge st-accepted">'+esc(j.tech)+'</span>':'')+'</div>'+
+    '<b>'+esc(j.client)+'</b><br>'+esc(j.addr)+'<br><span class="meta-line">'+esc(j.model)+' • серийник '+esc(j.serial||'—')+'</span>'+
+    (j.siteIssue?'<div class="alert-box">⚠ '+esc(j.siteIssue.type)+' — '+esc(j.siteIssue.note||'')+' (GPS: '+esc(j.siteIssue.gps||'—')+')</div>':'')+
+    '<div class="row" style="margin-top:8px;">'+(b||'<span></span>')+'<button type="button" class="btn btn-out btn-sm" onclick="openReport(\''+j.id+'\')">Отчёт</button></div></div>';
+}
+function renderTechLists(){
+  var mine=DB.jobs.filter(function(j){return j.tech===CUR.user&&['accepted','work','paused'].indexOf(j.status)>=0;});
+  var free=DB.jobs.filter(function(j){return j.status==='free';});
+  var done=DB.jobs.filter(function(j){return j.status==='done'&&j.tech===CUR.user;});
+  document.getElementById('tech-jobs-count').textContent=mine.length;
+  document.getElementById('tech-free-count').textContent=free.length;
+  document.getElementById('tech-done-count').textContent=done.length;
+  document.getElementById('tech-jobs-list').innerHTML=mine.map(function(j){return jobCardMini(j,'<button type="button" class="btn btn-prim btn-sm" onclick="openJob(\''+j.id+'\')">Открыть</button>');}).join('')||'<div class="meta-line">Моих заявок нет.</div>';
+  document.getElementById('tech-free-list').innerHTML=free.map(function(j){return jobCardMini(j);}).join('')||'<div class="meta-line">Свободных нет.</div>';
+  document.getElementById('tech-done-list').innerHTML=done.map(function(j){return jobCardMini(j);}).join('')||'<div class="meta-line">Закрытых нет.</div>';
+}
+function takeJob(id){ var j=DB.jobs.find(function(x){return x.id===id;}); if(!j) return; if(j.status!=='free'){ alert('Заявка уже занята.'); renderAll(); return; }
+  j.status='accepted'; j.tech=CUR.user; hist(j,'Техник принял заявку в работу'); saveDB(); renderAll(); alert('Заявка '+j.num+' закреплена за вами (🔵 Принята). Она переехала в «Мои заявки».'); }
+function openJob(id){ OPEN_JOB=id; document.getElementById('tech-tab-list').classList.add('hidden'); document.getElementById('tech-tab-job').classList.remove('hidden'); renderJob(); }
+function backToList(){ OPEN_JOB=null; document.getElementById('tech-tab-job').classList.add('hidden'); document.getElementById('tech-tab-list').classList.remove('hidden'); renderTechLists(); }
+
+/* ---------- ТЕХНИК: КАРТОЧКА ЗАЯВКИ (2.4 БЕЗ «ЧТО НАШЛИ») ---------- */
+function renderJob(){
+  var j=DB.jobs.find(function(x){return x.id===OPEN_JOB;}); if(!j){ backToList(); return; }
+  var nav='<div class="row" style="margin-bottom:8px;"><button type="button" class="btn btn-prim" onclick="showAddr(\''+j.id+'\',\'y\')">Яндекс</button><button type="button" class="btn btn-prim" onclick="showAddr(\''+j.id+'\',\'g\')">2ГИС</button><button type="button" class="btn btn-prim" onclick="showAddr(\''+j.id+'\',\'n\')">Навител</button></div><button type="button" class="btn btn-out btn-sm" onclick="copyAddr(\''+j.id+'\')">Копировать адрес</button>';
+  var items=(j.items||[]).map(function(it,i){ return '<span class="pill-item" onclick="editItem(\''+j.id+'\','+i+')">✅ П. '+esc(it.price)+' — фото есть</span>'; }).join('');
+  if(!items) items='<span class="meta-line">Пунктов пока нет — добавьте первый.</span>';
+  var parts=(j.parts||[]).map(function(p,i){ return '<div class="work-step"><b>'+esc(p.name)+'</b> — '+esc(p.qty)+' шт <button type="button" class="btn btn-out btn-sm" onclick="delPart(\''+j.id+'\','+i+')">удалить</button></div>'; }).join('')||'<div class="meta-line">Запчастей нет. Суммы считает координатор.</div>';
+  var paused=j.status==='paused';
+  var html='<div class="card"><div class="c-head"><span><b>'+j.num+'</b> <span class="badge '+stClass(j)+'">'+stText(j)+'</span></span><span class="badge st-accepted">'+esc(j.tech||'')+'</span></div>'+
+    '<b>'+esc(j.client)+'</b> · '+esc(j.phone||'—')+'<br>'+esc(j.addr)+'<br><span class="meta-line">'+esc(j.model)+' • серийник '+esc(j.serial||'—')+' • '+esc(j.inv||'')+'</span>'+
+    (j.warranty==='yes'?'<span class="badge st-work" style="margin-top:6px;">Гарантийная</span>':'')+
+    '<div class="meta-line">Открыта: '+fmtDT(j.createdAt)+'</div>'+(j.desc?'<div class="meta-line">Проблема: '+esc(j.desc)+'</div>':'')+nav+'</div>'+
+    '<div class="card"><div class="c-head"><span>2.4. Работа</span></div>'+
+    '<b>Пункты работы</b><div style="margin:8px 0;">'+items+'</div>'+
+    '<button type="button" class="btn btn-prim" onclick="openItem(\''+j.id+'\')">+ пункт</button>'+
+    '<div class="meta-line">Окно пункта закрывается кнопкой «Готово — закрыть пункт» только когда есть ОБА фото.</div>'+
+    '<div style="margin-top:14px;"><b>Запчасти (только название и количество — без цен)</b><div style="margin:8px 0;">'+parts+'</div>'+
+    '<div class="row"><input type="text" id="part-name" placeholder="Название запчасти"><input type="text" id="part-qty" placeholder="Кол-во" style="max-width:90px;"><button type="button" class="btn btn-prim" onclick="addPart(\''+j.id+'\')">Добавить</button></div></div>'+
+    '<div style="margin-top:14px;"><b>Километраж — только из навигатора</b><div class="row" style="margin-top:8px;"><input type="number" id="mileage-km" placeholder="Км в одну сторону" value="'+esc(j.mileage||'')+'"><button type="button" class="btn btn-prim" onclick="saveMileage(\''+j.id+'\')">Записать (×2 туда-обратно)</button></div><button type="button" class="btn btn-out btn-sm" style="margin-top:6px;" onclick="openNav(\''+j.id+'\')">Открыть навигатор</button><div class="meta-line" id="mileage-note">'+(j.mileage?'Записано: '+esc(j.mileage)+' км в одну сторону → '+esc(j.mileage*2)+' км туда и обратно (66/2/)':'')+'</div></div>'+
+    '<div class="row" style="margin-top:16px;flex-wrap:wrap;">'+
+    '<button type="button" class="btn btn-warn" onclick="openPause(\''+j.id+'\')">⏸ Приостановить</button>'+
+    '<button type="button" class="btn btn-dang" onclick="openReturn(\''+j.id+'\')">↩ Вернуть на базу</button></div>'+
+    '<div class="row" style="margin-top:8px;flex-wrap:wrap;">'+
+    '<button type="button" class="btn btn-out" onclick="openSite(\''+j.id+'\')">⚠ Точка не найдена/закрыта</button>'+
+    '<button type="button" class="btn btn-out" onclick="openUnavail(\''+j.id+'\')">📞 Клиент недоступен</button></div>'+
+    '<div class="row" style="margin-top:8px;flex-wrap:wrap;">'+
+    '<button type="button" class="btn btn-ok" onclick="openClose(\''+j.id+'\')">✔ Закрыть заявку (финал. фото)</button></div>'+
+    '<div class="meta-line" style="margin-top:10px;">История: '+(j.history||[]).slice(-4).map(function(h){return fmtDT(h.at)+' — '+esc(h.txt);}).join(' · ')+'</div></div>';
+  document.getElementById('tech-job-body').innerHTML=html;
+}
+function showAddr(id,kind){ var j=DB.jobs.find(function(x){return x.id===id;}); var a=encodeURIComponent(j.addr+', Грозный');
+  var u=kind==='y'?'https://yandex.ru/maps/?text='+a:kind==='g'?'https://2gis.ru/search/'+a:'geo:0,0?q='+a;
+  window.open(u,'_blank'); hist(j,'Показан адрес в '+(kind==='y'?'Яндекс':kind==='g'?'2ГИС':'Навител')); }
+function copyAddr(id){ var j=DB.jobs.find(function(x){return x.id===id;}); var t=j.client+', '+j.addr;
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){alert('Скопировано: '+t);}); } else { alert('Скопируйте вручную: '+t); } }
+function openNav(id){ var j=DB.jobs.find(function(x){return x.id===id;}); window.open('https://yandex.ru/maps/?rtext=~'+encodeURIComponent(j.addr+', Грозный'),'_blank'); }
+function saveMileage(id){ var j=DB.jobs.find(function(x){return x.id===id;}); var km=parseFloat(document.getElementById('mileage-km').value)||0;
+  j.mileage=km; hist(j,'Километраж из навигатора: '+km+' км в одну сторону = '+km*2+' км туда-обратно (66/2/)'); saveDB(); renderJob(); }
+function addPart(id){ var j=DB.jobs.find(function(x){return x.id===id;}); var n=document.getElementById('part-name').value.trim(), q=document.getElementById('part-qty').value.trim()||'1';
+  if(!n){ alert('Укажите название запчасти.'); return; } j.parts=j.parts||[]; j.parts.push({name:n,qty:q}); document.getElementById('part-name').value=''; document.getElementById('part-qty').value='';
+  hist(j,'Запчасть (без цены): '+n+' — '+q+' шт'); saveDB(); renderJob(); }
+function delPart(id,i){ var j=DB.jobs.find(function(x){return x.id===id;}); j.parts.splice(i,1); hist(j,'Запчасть удалена'); saveDB(); renderJob(); }
+
+/* ---------- ПУНКТ РАБОТЫ: ОКНО С ДВУМЯ ФОТО ---------- */
+function openItem(id){ ITEM_DRAFT={job:id,before:null,after:null,beforeGallery:false}; document.getElementById('item-price-num').value=''; document.getElementById('item-comment').value=''; document.getElementById('item-article').value='';
+  document.getElementById('pill-before').textContent='«до»: нет'; document.getElementById('pill-before').classList.remove('ok');
+  document.getElementById('pill-after').textContent='«после»: нет'; document.getElementById('pill-after').classList.remove('ok');
+  document.getElementById('modal-item').classList.add('open'); }
+function editItem(id,i){ var j=DB.jobs.find(function(x){return x.id===id;}); var it=j.items[i];
+  document.getElementById('item-price-num').value=it.price; document.getElementById('item-comment').value=it.comment||''; document.getElementById('item-article').value=it.article||'';
+  ITEM_DRAFT={job:id,edit:i,before:null,after:null,beforeGallery:false};
+  document.getElementById('pill-before').textContent='«до»: уже есть'+(it.beforeGallery?' (галерея)':''); document.getElementById('pill-before').classList.add('ok');
+  document.getElementById('pill-after').textContent='«после»: уже есть'; document.getElementById('pill-after').classList.add('ok');
+  document.getElementById('modal-item').classList.add('open'); }
+function pickPhoto(kind){
+  var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  if(kind==='after'){ inp.setAttribute('capture','environment'); }
+  inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ if(kind==='before'){ ITEM_DRAFT.before=r.result; } else { ITEM_DRAFT.after=r.result; } updPills(); }; r.readAsDataURL(f); };
+  inp.click(); }
+function updPills(){ var b=document.getElementById('pill-before'), a=document.getElementById('pill-after');
+  if(ITEM_DRAFT.before){ b.textContent='«до»: фото выбрано'; b.classList.add('ok'); }
+  if(ITEM_DRAFT.after){ a.textContent='«после»: фото выбрано'; a.classList.add('ok'); } }
+function closeItem(){
+  var j=DB.jobs.find(function(x){return x.id===ITEM_DRAFT.job;}); if(!j){ return; }
+  var num=document.getElementById('item-price-num').value.trim()||'?';
+  var before=ITEM_DRAFT.before, after=ITEM_DRAFT.after;
+  if(ITEM_DRAFT.edit!=null){ before=before||j.items[ITEM_DRAFT.edit].before; after=after||j.items[ITEM_DRAFT.edit].after; }
+  if(!before||!after){ alert('Пункт нельзя закрыть: нужны ОБА фото — «до» и «после». Добавьте недостающее.'); return; }
+  var rec={price:num,comment:document.getElementById('item-comment').value.trim(),article:document.getElementById('item-article').value.trim(),
+    before:before,after:after,beforeGallery:ITEM_DRAFT.beforeGallery,afterTs:nowMs(),afterGps:geoStr()};
+  if(ITEM_DRAFT.edit!=null){ j.items[ITEM_DRAFT.edit]=rec; hist(j,'Пункт п.'+num+' отредактирован'); }
+  else { j.items=j.items||[]; j.items.push(rec); hist(j,'Пункт п.'+num+' добавлен, фото «до» и «после» на месте'); }
+  saveDB(); document.getElementById('modal-item').classList.remove('open'); renderJob();
+  alert('Пункт закрыт в окошко ✅ П.'+num+' — фото есть. Окно освободилось: добавляйте следующий пункт.'); }
+
+/* ---------- ПРИОСТАНОВКА / ВОЗВРАТ / НЕШТАТНАЯ ---------- */
+var ACT_ID=null;
+function openPause(id){ ACT_ID=id; document.getElementById('pause-reason').value='Ожидание запчастей'; document.getElementById('pause-parts-text').value=''; document.getElementById('pause-note').value=''; togglePauseParts(); document.getElementById('modal-pause').classList.add('open'); }
+function togglePauseParts(){ document.getElementById('pause-parts').style.display=document.getElementById('pause-reason').value==='Ожидание запчастей'?'block':'none'; }
+function submitPause(){ var j=DB.jobs.find(function(x){return x.id===ACT_ID;}); if(!j) return;
+  var r=document.getElementById('pause-reason').value, pt=document.getElementById('pause-parts-text').value.trim(), note=document.getElementById('pause-note').value.trim();
+  if(r==='Ожидание запчастей'&&!pt){ alert('Укажите, что и сколько ждём.'); return; }
+  j.status='paused'; j.pauses.push({at:nowMs(),reason:r,parts:pt,note:note,tech:CUR.user});
+  hist(j,'Приостановка: '+r+(pt?' ('+pt+')':'')+(note?' — '+note:'')); saveDB(); document.getElementById('modal-pause').classList.remove('open'); backToList(); }
+function openReturn(id){ ACT_ID=id; document.getElementById('modal-return').classList.add('open'); }
+function submitReturn(){ var j=DB.jobs.find(function(x){return x.id===ACT_ID;}); if(!j) return;
+  var r=document.getElementById('return-reason').value;
+  j.status='returned'; j.tech=null; hist(j,'Возврат на базу: '+r+' (уведомление координатору с красной пометкой)'); saveDB();
+  document.getElementById('modal-return').classList.remove('open'); backToList(); }
+function openSite(id){ ACT_ID=id; SITE_PHOTO=null; document.getElementById('pill-site-photo').textContent='фото: нет'; document.getElementById('site-note').value=''; document.getElementById('modal-site').classList.add('open'); }
+function pickSitePhoto(){ var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.setAttribute('capture','environment');
+  inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ SITE_PHOTO=r.result; document.getElementById('pill-site-photo').textContent='фото: есть ✅'; document.getElementById('pill-site-photo').classList.add('ok'); }; r.readAsDataURL(f); }; inp.click(); }
+function submitSite(){ var j=DB.jobs.find(function(x){return x.id===ACT_ID;}); if(!j) return;
+  if(!SITE_PHOTO){ alert('Фото окружения обязательно для нештатной ситуации.'); return; }
+  var t=document.getElementById('site-type').value, note=document.getElementById('site-note').value.trim();
+  j.siteIssue={type:t,note:note,gps:geoStr(),at:nowMs(),photo:SITE_PHOTO}; j.status='returned'; j.tech=null;
+  hist(j,'Нештатная ситуация: '+t+' — заявка ушла координатору с фото и GPS'); saveDB(); document.getElementById('modal-site').classList.remove('open'); backToList(); }
+
+/* ---------- КЛИЕНТ НЕДОСТУПЕН (2.10) ---------- */
+function openUnavail(id){ ACT_ID=id; var j=DB.jobs.find(function(x){return x.id===id;});
+  j.unavail=j.unavail||{calls:[],started:nowMs(),shot:null};
+  UNAVAIL_SHOT=j.unavail.shot; document.getElementById('pill-unavail-shot').textContent=UNAVAIL_SHOT?'скриншот: есть ✅':'скриншот: нет'; document.getElementById('pill-unavail-shot').classList.toggle('ok',!!UNAVAIL_SHOT);
+  updUnavailLog(j); document.getElementById('modal-unavail').classList.add('open');
+  if(UNAVAIL_TIMER) clearInterval(UNAVAIL_TIMER);
+  UNAVAIL_TIMER=setInterval(function(){ var jj=DB.jobs.find(function(x){return x.id===ACT_ID;}); if(!jj||!jj.unavail) return;
+    var left=20*60*1000-(nowMs()-jj.unavail.started); var el=document.getElementById('unavail-timer'); if(!el) return;
+    if(left<=0){ el.textContent='Время вышло'; clearInterval(UNAVAIL_TIMER); return; }
+    var m=Math.floor(left/60000), s=Math.floor(left%60000/1000); el.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; },1000); }
+function updUnavailLog(j){ document.getElementById('unavail-log').innerHTML=(j.unavail.calls.length?('Журнал: '+j.unavail.calls.map(function(c){return fmtDT(c.at)+' «Позвонить»';}).join(' · ')):'Журнал пуст.'); }
+function unavailCall(){ var j=DB.jobs.find(function(x){return x.id===ACT_ID;}); j.unavail.calls.push({at:nowMs()});
+  updUnavailLog(j); hist(j,'Кнопка «Позвонить» — журнал звонков'); saveDB();
+  if(j.phone&&j.phone.replace(/\D/g,'').length>8){ window.open('tel:'+j.phone.replace(/[^+0-9]/g,'')); } }
+function unavailWA(){ var j=DB.jobs.find(function(x){return x.id===ACT_ID;});
+  window.open('https://wa.me/'+(j.phone||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Здравствуйте! Техник на месте по заявке '+j.num+'. Готовы встретить?'),'_blank'); hist(j,'Отправлено WhatsApp-сообщение'); saveDB(); }
+function pickUnavailShot(){ var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ UNAVAIL_SHOT=r.result; document.getElementById('pill-unavail-shot').textContent='скриншот: есть ✅'; document.getElementById('pill-unavail-shot').classList.add('ok'); }; r.readAsDataURL(f); }; inp.click(); }
+function unavailReport(){ var j=DB.jobs.find(function(x){return x.id===ACT_ID;});
+  if(!UNAVAIL_SHOT){ alert('Обязателен скриншот звонков — без него координатору не сообщить.'); return; }
+  j.unavail.shot=UNAVAIL_SHOT; j.unavail.gps=geoStr(); j.unavail.reported=nowMs();
+  j.status='returned'; j.tech=null; hist(j,'Клиент недоступен 20 мин: фото места с GPS + скриншот звонков → координатору'); saveDB();
+  clearInterval(UNAVAIL_TIMER); document.getElementById('modal-unavail').classList.remove('open'); backToList(); }
+function unavailClose(){ var j=DB.jobs.find(function(x){return x.id===ACT_ID;}); j.unavail=null; hist(j,'Клиент появился — работа продолжается'); saveDB(); clearInterval(UNAVAIL_TIMER); document.getElementById('modal-unavail').classList.remove('open'); renderJob(); }
+
+/* ---------- ЗАКРЫТИЕ ЗАЯВКИ (2.5) ---------- */
+function openClose(id){ var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.setAttribute('capture','environment');
+  inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ doClose(id,r.result); }; r.readAsDataURL(f); };
+  alert('Финальное фото внешнего вида — только камера приложения. Сейчас откроется камера.'); inp.click(); }
+function doClose(id,photo){ var j=DB.jobs.find(function(x){return x.id===id;});
+  j.finalPhoto=photo; j.status='done'; j.closedAt=nowMs(); j.finalGps=geoStr();
+  hist(j,'Заявка закрыта. Проверено, финальное фото снято. Отчёт сформирован — неизменяемый.');
+  if(j.pauses&&j.pauses.length){ } saveDB(); backToList();
+  alert('Заявка закрыта. Отчёт (п. 2.6) отправится при первом интернете; без сети он уйдёт сам из очереди. Открыть отчёт?');
+  openReport(id); }
+
+/* ---------- ОТЧЁТ (2.6) ---------- */
+function openReport(id){ var j=DB.jobs.find(function(x){return x.id===id;}); var b=document.getElementById('report-body');
+  var rows='<tr><th>Пункт</th><th>Комментарий</th><th>Артикул</th><th>Фото</th></tr>';
+  (j.items||[]).forEach(function(it){ rows+='<tr><td>п. '+esc(it.price)+'</td><td>'+esc(it.comment||'')+'</td><td>'+esc(it.article||'')+'</td><td>'+(it.before&&it.after?'«до»'+(it.beforeGallery?' (галерея)':'')+' + «после» ✅':'—')+'</td></tr>'; });
+  b.innerHTML='<b>'+j.num+'</b> — '+esc(j.client)+'<br>'+esc(j.addr)+'<br>'+
+    '<div class="meta-line">Открыта: '+fmtDT(j.createdAt)+' • Закрыта: '+fmtDT(j.closedAt)+' • Техник: '+esc(j.tech||'—')+'</div>'+
+    '<div class="meta-line">GPS закрытия: '+esc(j.finalGps||'—')+'</div>'+
+    (j.warranty==='yes'?'<div class="badge st-work">Гарантийная</div>':'')+
+    '<div style="margin:10px 0;"><b>Пункты работ</b><table>'+rows+'</table></div>'+
+    '<div><b>Запчасти (без цен)</b><div class="meta-line">'+((j.parts||[]).map(function(p){return esc(p.name)+' — '+esc(p.qty)+' шт';}).join(' · ')||'нет')+'</div></div>'+
+    '<div class="meta-line" style="margin-top:8px;"><b>Километраж:</b> '+(j.mileage?esc(j.mileage)+' км в одну сторону → '+esc(j.mileage*2)+' км (66/2/)':'не записан')+'</div>'+
+    ((j.pauses||[]).length?'<div><b>Приостановки:</b><div class="meta-line">'+j.pauses.map(function(p){return fmtDT(p.at)+' — '+esc(p.reason)+(p.parts?' ('+esc(p.parts)+')':'');}).join(' · ')+'</div></div>':'')+
+    (j.unavail?'<div class="alert-box">📞 Клиент недоступен: журнал звонков '+j.unavail.calls.length+' шт, скриншот приложен, GPS: '+esc(j.unavail.gps||'—')+'</div>':'')+
+    (j.siteIssue?'<div class="alert-box">⚠ Нештатная ситуация: '+esc(j.siteIssue.type)+' — '+esc(j.siteIssue.note||'')+', GPS: '+esc(j.siteIssue.gps||'—')+'</div>':'')+
+    (j.serial?'':'<div class="alert-box">Серийник отсутствует — открыто вручную.</div>')+
+    '<div><b>История</b><div class="meta-line">'+(j.history||[]).map(function(h){return fmtDT(h.at)+' — '+esc(h.txt)+(h.gps?' (GPS: '+esc(h.gps)+')':'');}).join('<br>')+'</div></div>'+
+    '<div class="meta-line" style="margin-top:8px;">Отчёт неизменяем. Правки — только отдельными дополнениями.</div>'+
+    (CUR&&CUR.role==='coord'?'<button type="button" class="btn btn-ok btn-block" style="margin-top:8px;" onclick="coordAddendum(\''+j.id+'\')">➕ Отдельное дополнение к отчёту</button>':'');
+  document.getElementById('modal-report').classList.add('open'); }
+function coordAddendum(id){ var t=prompt('Текст дополнения к отчёту:'); if(!t) return; var j=DB.jobs.find(function(x){return x.id===id;});
+  j.history=j.history||[]; j.history.push({at:nowMs(),by:CUR.user,txt:'Дополнение к отчёту: '+t,gps:''}); saveDB(); openReport(id); }
+
+/* ---------- КООРДИНАТОР ---------- */
+function renderCoord(){
+  var q=document.getElementById('coord-search').value.trim().toLowerCase();
+  var f=document.getElementById('coord-filter').value;
+  var jobs=DB.jobs.filter(function(j){ if(f!=='all'&&j.status!==f) return false;
+    if(q&&(j.client+' '+j.addr+' '+j.num).toLowerCase().indexOf(q)<0) return false; return true; });
+  var cols=[['free','⚪ Свободные'],['accepted','🔵 Принятые'],['work','🟡 В работе'],['paused','🟠 Приостановленные'],['done','🟢 Отчёт получен'],['returned','🔴 Возвращённые/Нештатные'],['canceled','Отменённые']];
+  var h='<div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;">';
+  cols.forEach(function(c){ var list=jobs.filter(function(j){return j.status===c[0];});
+    h+='<div class="board-col" style="flex:0 0 220px;"><div class="card"><div class="c-head"><span>'+c[1]+' ('+list.length+')</span></div>';
+    if(!list.length) h+='<div class="meta-line">— пусто —</div>';
+    list.forEach(function(j){ h+='<div class="work-step" style="margin-bottom:6px;"><b>'+j.num+'</b> '+(j.tech?'<span class="badge st-accepted">'+esc(j.tech)+'</span>':'')+
+      '<br>'+esc(j.client)+'<br><span class="meta-line">'+esc(j.addr)+'</span>'+
+      (j.warranty==='yes'?'<span class="badge st-work">Гарантийная</span> ':'')+
+      (j.status==='returned'&&j.siteIssue?'<div class="alert-box">⚠ '+esc(j.siteIssue.type)+'</div>':'')+
+      (j.status==='returned'&&j.unavail?'<div class="alert-box">📞 Клиент недоступен (скриншот есть)</div>':'')+
+      '<div class="row" style="margin-top:6px;flex-wrap:wrap;">'+
+      '<button type="button" class="btn btn-out btn-sm" onclick="openReport(\''+j.id+'\')">Отчёт</button>'+
+      (j.status==='free'?'<button type="button" class="btn btn-prim btn-sm" onclick="assignTech(\''+j.id+'\')">Назначить техника</button>':'')+
+      (['free','accepted'].indexOf(j.status)>=0?'<button type="button" class="btn btn-dang btn-sm" onclick="openCancel(\''+j.id+'\')">Отменить</button>':'')+
+      (j.status==='returned'?'<button type="button" class="btn btn-prim btn-sm" onclick="coordResolveReturn(\''+j.id+'\')">Решение</button>':'')+
+      (j.status==='canceled'?'<button type="button" class="btn btn-ok btn-sm" onclick="reopenJob(\''+j.id+'\')">Вернуть в работу</button>':'')+
+      (j.warranty==='yes'?'<button type="button" class="btn btn-out btn-sm" onclick="outWarranty(\''+j.id+'\')">Вышла из гарантии</button>':'')+
+      '</div></div>'; });
+    h+='</div></div>'; });
+  h+='</div>';
+  document.getElementById('coord-board').innerHTML=h;
+}
+function assignTech(id){ var j=DB.jobs.find(function(x){return x.id===id;});
+  var t=prompt('Имя техника:','Дадаев А.Ш.'); if(!t) return; j.status='accepted'; j.tech=t;
+  hist(j,'Координатор назначил техника: '+t); saveDB(); renderCoord(); }
+function openCancel(id){ var r=prompt('Причина отмены (обязательно):'); if(!r) return;
+  var j=DB.jobs.find(function(x){return x.id===id;}); j.status='canceled'; j.canceledReason=r; j.cancelDates.push({at:nowMs()});
+  hist(j,'Отменена координатором до выезда. Причина: '+r+'. Стоимость 0 ₽'); saveDB(); renderCoord(); }
+function reopenJob(id){ var j=DB.jobs.find(function(x){return x.id===id;}); j.status='free'; j.tech=null; j.cancelDates.push({at:nowMs(),reopen:true});
+  hist(j,'Возврат отменённой заявки в работу координатором. Даты обе в истории, дублей нет'); saveDB(); renderCoord(); }
+function outWarranty(id){ var j=DB.jobs.find(function(x){return x.id===id;}); j.warranty='no'; j.warrantyOut={at:nowMs(),by:CUR.user};
+  hist(j,'Вышла из гарантии — в работу. Отметил(а): '+CUR.user+', дата '+fmtDT(nowMs())); saveDB(); renderCoord(); }
+function coordResolveReturn(id){ var j=DB.jobs.find(function(x){return x.id===id;});
+  var a=prompt('Решение по заявке '+j.num+':\n1 — исправить адрес и вернуть в свободные\n2 — переподать новой заявкой\n3 — закрыть с пометкой «точка отсутствует»\n4 — вернуть технику в работу (клиент появился)','1');
+  if(a==='1'){ var na=prompt('Новый адрес:',j.addr); if(!na) return; j.addr=na; j.siteIssue=null; j.status='free'; j.tech=null; hist(j,'Адрес исправлен координатором: '+na+' — заявка свободна'); }
+  else if(a==='2'){ j.siteIssue=null; j.status='canceled'; j.canceledReason='Переподана новой заявкой'; var nj=nextJob(j); hist(nj,'Переподана по итогам нештатной ситуации по '+j.num); hist(j,'Переподана: '+nj.num); }
+  else if(a==='3'){ j.siteIssue=j.siteIssue||{}; j.siteIssue.closedAs='точка отсутствует'; j.status='done'; j.closedAt=nowMs(); hist(j,'Закрыта с пометкой «точка отсутствует»'); }
+  else if(a==='4'){ j.siteIssue=null; j.unavail=null; j.status='work'; j.tech=j.lastTech||j.tech||'Дадаев А.Ш.'; hist(j,'Возврат в работу: клиент появился'); }
+  saveDB(); renderCoord(); }
+function nextJob(src){ DB.seq++; var n='Т-'+DB.seq; var j={id:uid(),num:n,client:src.client,phone:src.phone,addr:src.addr,model:src.model,serial:src.serial,inv:src.inv,desc:src.desc,status:'free',tech:null,warranty:src.warranty||'no',createdAt:nowMs(),items:[],parts:[],pauses:[],history:[{at:nowMs(),by:CUR.user,txt:'Заявка создана',gps:''}],mileage:'',closedAt:null,canceledReason:'',siteIssue:null,unavail:null,finalPhoto:null,cancelDates:[]};
+  DB.jobs.push(j); return j; }
+
+/* ---------- НОВАЯ ЗАЯВКА КООРДИНАТОРА ---------- */
+function openNewJob(){ ['nj-client','nj-phone','nj-addr','nj-model','nj-serial','nj-inv','nj-desc'].forEach(function(i){document.getElementById(i).value='';});
+  document.getElementById('modal-newjob').classList.add('open'); }
+function submitNewJob(){ var c=document.getElementById('nj-client').value.trim(), a=document.getElementById('nj-addr').value.trim();
+  if(!c||!a){ alert('Клиент и адрес обязательны.'); return; }
+  var j=nextJob({client:c,phone:document.getElementById('nj-phone').value.trim(),addr:a,model:document.getElementById('nj-model').value.trim(),serial:document.getElementById('nj-serial').value.trim(),inv:document.getElementById('nj-inv').value.trim(),desc:document.getElementById('nj-desc').value.trim(),warranty:document.getElementById('nj-warranty').value});
+  hist(j,'Подана координатором, свободная'); saveDB(); document.getElementById('modal-newjob').classList.remove('open'); renderCoord();
+  alert('Заявка '+j.num+' подана и лежит в колонке ⚪ Свободные.'); }
+
+/* ---------- ИМПОРТ (7) + ОТЧЁТНЫЙ ФАЙЛ ---------- */
+function importXlsx(){ var inp=document.createElement('input'); inp.type='file'; inp.accept='.csv,.xlsx,.xls';
+  inp.onchange=function(){ var f=inp.files[0]; if(!f) return;
+    if(/\.csv$/i.test(f.name)){ var r=new FileReader(); r.onload=function(){ parseImportCSV(r.result); }; r.readAsText(f,'utf-8'); }
+    else { alert('Разбор Excel выполняет скрипт на сервере (на вашем сайте; до готовности — временный Google-скрипт). В демо-сборке загрузите CSV-выгрузку того же файла — колонки: инвентарный номер; дата; клиент; адрес; модель; серийник; описание.'); } }; inp.click(); }
+function parseImportCSV(text){
+  var lines=text.replace(/\r/g,'').split('\n').filter(function(l){return l.trim();});
+  var cntNew=0,cntUpd=0,cntSwap=0,cntGone=0, seen={};
+  lines.forEach(function(l,idx){ if(idx===0&&/инвентар/i.test(l)) return; var c=l.split(';');
+    var inv=(c[0]||'').trim(), dt=(c[1]||'').trim();
+    if(!inv&&!c[2]) return;
+    var match=DB.jobs.find(function(j){return j.inv===inv&&j.status!=='done'&&j.status!=='canceled';});
+    if(match){ seen[match.id]=1; cntUpd++; if(c[5]&&c[5].trim()&&match.serial&&c[5].trim()!==match.serial){ cntSwap++; match.swapWith=match.num; match.swapFlag=true; match.status='accepted'; match.tech='Дадаев А.Ш.'; hist(match,'⚠ Подмена номера! Создана новая заявка со связкой, координатору тревожное уведомление'); nextJob({client:c[2]||match.client,addr:c[3]||match.addr,model:c[4]||match.model,serial:c[5].trim(),inv:inv,desc:'Строка из файла: номер подменён (связка с '+match.num+')'}); DB.jobs[DB.jobs.length-1].swapLink=match.num; cntNew++; }
+      else if(match.status==='missing'){ match.status='free'; hist(match,'Вернулась в файл организации — статус снят'); } }
+    else { cntNew++; nextJob({client:c[2]||'Из файла',addr:c[3]||'',model:c[4]||'',serial:c[5]||'',inv:inv,desc:c[6]||('Импорт из файла, дата строки '+dt)}); }
+  });
+  DB.jobs.forEach(function(j){ if(['free','accepted','work','paused','returned'].indexOf(j.status)>=0&&!seen[j.id]&&j.inv){ j.status='missing'; cntGone++; hist(j,'Строка исчезла из файла организации — заявка не удалена, помечена'); } });
+  saveDB(); renderCoord();
+  alert('Импорт готов. Новых: '+cntNew+', обновлено: '+cntUpd+', подмен номера: '+cntSwap+', исчезло из файла: '+cntGone);
+}
+function reportNow(){ var head='Номер;Клиент;Адрес;Модель;Серийник;ИНВ;Статус;Техник;Открыта;Закрыта;Пункты;Запчасти;Километраж';
+  var rows=DB.jobs.map(function(j){ var items=(j.items||[]).map(function(i){return 'п.'+i.price;}).join(' + '); var parts=(j.parts||[]).map(function(p){return p.name+' x'+p.qty;}).join(' + ');
+    return [j.num,j.client,j.addr,j.model,j.serial||'',j.inv||'',stText(j).replace(/[^\wА-Яа-яЁё /-]/g,''),j.tech||'',fmtDT(j.createdAt),fmtDT(j.closedAt),items,parts,j.mileage?j.mileage+' км /2':''].join(';'); });
+  var csv=head+'\n'+rows.join('\n'); var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='otchet_tehnika_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  DB.lastReport=nowMs(); saveDB(); }
+
+/* ---------- КНОПКА ЧП (6, 6а) ---------- */
+function beep(){ try{ var ctx=new (window.AudioContext||window.webkitAudioContext)(); var o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination);
+  o.type='square'; o.frequency.value=880; g.gain.value=0.25; o.start(); setTimeout(function(){o.stop();ctx.close();},600); }catch(e){} }
+function openSOS(){ document.getElementById('modal-sos').classList.add('open'); }
+function submitSOS(){ var t=document.getElementById('sos-type').value;
+  DB.sos={active:true,ack:false,type:t,by:CUR.user,job:OPEN_JOB?OPEN_JOB.num:'—',at:nowMs(),mutedUntil:0,points:[]};
+  saveDB(); document.getElementById('modal-sos').classList.remove('open'); loadSOS();
+  if(SOS_TIMER) clearInterval(SOS_TIMER);
+  SOS_TIMER=setInterval(function(){ if(!DB.sos||!DB.sos.active) return; DB.sos.points.push({at:nowMs(),gps:geoStr()}); saveDB(); },5*60*1000);
+  sosTick(); }
+function sosTick(){ if(!DB.sos||!DB.sos.active) return; var b=document.getElementById('sos-banner');
+  document.getElementById('sos-banner-info').textContent=DB.sos.type+' • '+DB.sos.by+' • заявка '+(DB.sos.job||'—')+' • '+fmtDT(DB.sos.at);
+  if(nowMs()<DB.sos.mutedUntil){ b.classList.remove('active'); setTimeout(sosTick,10000); return; }
+  b.classList.add('active'); beep(); setTimeout(sosTick,5000); }
+function sosMute(){ DB.sos.mutedUntil=nowMs()+5*60*1000; saveDB(); }
+function sosAck(){ DB.sos.ack=true; DB.sos.active=false; if(SOS_TIMER) clearInterval(SOS_TIMER); saveDB(); document.getElementById('sos-banner').classList.remove('active'); }
+function sosClear(){ DB.sos.active=false; if(SOS_TIMER) clearInterval(SOS_TIMER); saveDB(); document.getElementById('sos-banner').classList.remove('active'); }
+function loadSOS(){ if(DB.sos&&DB.sos.active) sosTick(); }
+
+/* ---------- СИНХРОНИЗАЦИЯ (2.1) ---------- */
+function updateSyncBar(){ var s=document.getElementById('sync-bar'), t=document.getElementById('sync-text');
+  var diff=nowMs()-DB.lastSync; if(diff>24*3600*1000){ s.classList.add('stale'); t.textContent='⚠ Давно не синхронизировались (>24ч) — нажмите «Обновить»'; }
+  else { s.classList.remove('stale'); t.textContent='Синхронизация: '+fmtDT(DB.lastSync)+' (авто 9:00–18:00 пн–пт)'; } }
+function syncNow(){ DB.lastSync=nowMs(); saveDB(); updateSyncBar(); renderAll(); }
+function autoSync(){ var d=new Date(), day=d.getDay(), h=d.getHours(); if(day>=1&&day<=5&&h>=9&&h<18){ syncNow(); } }
+
+/* ---------- СКАНЕР (2.3) ---------- */
+var SCAN_STREAM=null;
+function openScanner(){ document.getElementById('modal-scan').classList.add('open'); document.getElementById('scan-msg').textContent='Запускаю камеру...';
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){ SCAN_STREAM=s; document.getElementById('scan-video').srcObject=s; document.getElementById('scan-msg').textContent='Наведите камеру на QR/штрихкод или введите вручную.'; }).catch(function(){ document.getElementById('scan-msg').textContent='Камера недоступна (нужна ссылка https). Введите серийник вручную.'; }); }
+  else document.getElementById('scan-msg').textContent='Камера недоступна. Введите серийник вручную.'; }
+function closeScanner(){ if(SCAN_STREAM){ SCAN_STREAM.getTracks().forEach(function(t){t.stop();}); SCAN_STREAM=null; } document.getElementById('modal-scan').classList.remove('open'); }
+function scanFind(serial){ serial=(serial||'').trim(); if(!serial){ alert('Введите серийник.'); return; }
+  var j=DB.jobs.find(function(x){return (x.serial||'').toUpperCase()===serial.toUpperCase();});
+  geoStr(); if(!j){ alert('Такой заявки у вас нет.'); return; }
+  if(j.tech&&j.tech!==CUR.user){ alert('Такой заявки у вас нет (она у другого техника).'); return; }
+  if(j.tech&&j.status==='paused'){ j.status='work'; hist(j,'Продолжение приостановленной заявки сканом серийника'); saveDB(); }
+  else if(!j.tech){ j.status='accepted'; j.tech=CUR.user; hist(j,'Заявка принята сканом серийника'); saveDB(); }
+  else { hist(j,'Скан серийника, GPS: '+(window._gps||'—')); saveDB(); }
+  closeScanner(); openJob(j.id); }
+
+/* ---------- 2.3а / 2.3б ---------- */
+function openNoSerial(){ document.getElementById('modal-noserial').classList.add('open'); updZones(); }
+function updZones(){ var m=document.getElementById('noserial-model').value;
+  var z=m==='Витрина Венера-3'?'Эталонные зоны: 2 (верхняя панель; за компрессорной решёткой).':
+    m==='Холодильник Полюс'?'Эталонные зоны: 1 (боковая стенка внутри камеры).':
+    'Эталонные зоны: 1–3 (уточните по каталогу модели).';
+  document.getElementById('zones-info').textContent=z; }
+function pickNoSerialPhoto(){ var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.setAttribute('capture','environment');
+  inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ DB.noSerialPhoto=r.result; document.getElementById('pill-noserial').textContent='фото: есть ✅'; document.getElementById('pill-noserial').classList.add('ok'); saveDB(); }; r.readAsDataURL(f); }; inp.click(); }
+function noserialOpen(){ closeNoSerial(); renderTechLists(); document.getElementById('tech-tab-list').scrollIntoView();
+  alert('Выберите свою заявку вручную по адресу и клиенту. В отчёте отметится: «серийник отсутствует — открыто вручную». Фото зоны со шильдиком сохранено.'); }
+function closeNoSerial(){ document.getElementById('modal-noserial').classList.remove('open'); }
+
+/* ---------- СТАРТ ---------- */
+function init(){
+  loadDB(); updateSyncBar();
+  try{ var u=JSON.parse(localStorage.getItem('proj62_user')||'null'); }catch(e){ u=null; }
+  document.getElementById('btn-do-login').onclick=doLogin;
+  document.getElementById('btn-logout').onclick=goLogin;
+  document.getElementById('btn-reset-demo').onclick=function(){ localStorage.removeItem('proj62_db'); localStorage.removeItem('proj62_user'); DB=defaultDB(); saveDB(); alert('Демо-данные сброшены: семь свободных заявок Т-2101…Т-2107.'); goLogin(); };
+  document.getElementById('btn-sync-now').onclick=syncNow;
+  document.getElementById('btn-sim-stale').onclick=function(){ DB.lastSync=nowMs()-25*3600*1000; saveDB(); updateSyncBar(); };
+  document.getElementById('btn-no-serial').onclick=openNoSerial;
+  document.getElementById('btn-do-scan').onclick=function(){ openScanner(); };
+  document.getElementById('btn-scan-close').onclick=closeScanner;
+  document.getElementById('btn-scan-manual').onclick=function(){ scanFind(document.getElementById('scan-manual').value); };
+  document.getElementById('btn-back-to-jobs').onclick=backToList;
+  document.getElementById('nav-tech').onclick=function(){ setNav('tech'); };
+  document.getElementById('nav-coord').onclick=function(){ setNav('coord'); renderCoord(); };
+  document.getElementById('btn-new-job').onclick=openNewJob;
+  document.getElementById('btn-nj-cancel').onclick=function(){ document.getElementById('modal-newjob').classList.remove('open'); };
+  document.getElementById('btn-nj-submit').onclick=submitNewJob;
+  document.getElementById('btn-import-xlsx').onclick=importXlsx;
+  document.getElementById('btn-report-now').onclick=reportNow;
+  document.getElementById('coord-search').oninput=renderCoord;
+  document.getElementById('coord-filter').onchange=renderCoord;
+  document.getElementById('btn-item-cancel').onclick=function(){ document.getElementById('modal-item').classList.remove('open'); };
+  document.getElementById('btn-item-done').onclick=closeItem;
+  document.getElementById('btn-item-photo-before').onclick=function(){ pickPhoto('before'); };
+  document.getElementById('btn-item-photo-after').onclick=function(){ pickPhoto('after'); };
+  document.getElementById('pause-reason').onchange=togglePauseParts;
+  document.getElementById('btn-pause-cancel').onclick=function(){ document.getElementById('modal-pause').classList.remove('open'); };
+  document.getElementById('btn-pause-submit').onclick=submitPause;
+  document.getElementById('btn-return-cancel').onclick=function(){ document.getElementById('modal-return').classList.remove('open'); };
+  document.getElementById('btn-return-submit').onclick=submitReturn;
+  document.getElementById('btn-site-photo').onclick=pickSitePhoto;
+  document.getElementById('btn-site-cancel').onclick=function(){ document.getElementById('modal-site').classList.remove('open'); };
+  document.getElementById('btn-site-submit').onclick=submitSite;
+  document.getElementById('btn-unavail-call').onclick=unavailCall;
+  document.getElementById('btn-unavail-wa').onclick=unavailWA;
+  document.getElementById('btn-unavail-shot').onclick=pickUnavailShot;
+  document.getElementById('btn-unavail-close').onclick=unavailClose;
+  document.getElementById('btn-unavail-report').onclick=unavailReport;
+  document.getElementById('btn-report-close').onclick=function(){ document.getElementById('modal-report').classList.remove('open'); };
+  document.getElementById('btn-sos').onclick=openSOS;
+  document.getElementById('btn-sos-cancel').onclick=function(){ document.getElementById('modal-sos').classList.remove('open'); };
+  document.getElementById('btn-sos-submit').onclick=submitSOS;
+  document.getElementById('btn-sos-mute').onclick=sosMute;
+  document.getElementById('btn-sos-ack').onclick=sosAck;
+  document.getElementById('btn-sos-clear').onclick=sosClear;
+  document.getElementById('noserial-model').onchange=updZones;
+  document.getElementById('btn-noserial-photo').onclick=pickNoSerialPhoto;
+  document.getElementById('btn-noserial-cancel').onclick=closeNoSerial;
+  document.getElementById('btn-noserial-open').onclick=noserialOpen;
+  setInterval(autoSync,60*60*1000);
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
