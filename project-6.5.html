@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Новый проект • Спецификация «ТЕХНИКА» v1.8 — Проект 6.5</title>
+<style>
+  :root {
+    --primary: #1d4ed8; --primary-dark: #1e3a8a; --bg: #f1f5f9; --card: #ffffff;
+    --text: #0f172a; --muted: #64748b; --border: #cbd5e1;
+    --ok: #15803d; --warn: #d97706; --danger: #dc2626;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding-bottom: 72px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+  header { background: #fff; border-bottom: 2px solid var(--primary); padding: 10px 14px; position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .h-title { font-weight: 800; font-size: 16px; color: var(--primary-dark); }
+  .h-sub { font-size: 11px; color: var(--muted); }
+  .sync-bar { background: #e0f2fe; color: #0369a1; padding: 6px 14px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #bae6fd; }
+  .sync-bar.stale { background: #fef3c7; color: #b45309; border-bottom-color: #fde68a; font-weight: 700; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .c-head { font-weight: 700; font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text); }
+  textarea { min-height: 64px; resize: vertical; }
+  .row { display: flex; gap: 8px; align-items: center; } .row > * { flex: 1; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; }
+  .btn-block { width: 100%; }
+  .btn-prim { background: var(--primary); color: #fff; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-dang { background: var(--danger); color: #fff; }
+  .btn-out { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .st-free { background: #e2e8f0; color: #334155; }
+  .st-accepted { background: #dbeafe; color: #1e40af; }
+  .st-work { background: #fef9c3; color: #854d0e; }
+  .st-paused { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+  .st-paused-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .st-returned { background: #fee2e2; color: #991b1b; }
+  .st-done { background: #dcfce7; color: #166534; }
+  .st-canceled { background: #f1f5f9; color: #64748b; text-decoration: line-through; }
+  .job-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .job-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .job-id { font-weight: 800; color: var(--primary-dark); }
+  .job-line { font-size: 13px; margin-top: 3px; }
+  .job-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .sos-fab { position: fixed; right: 14px; bottom: 78px; z-index: 60; background: var(--danger); color: #fff; border: 3px solid #fff; border-radius: 999px; padding: 12px 18px; font-weight: 900; font-size: 15px; box-shadow: 0 4px 14px rgba(220,38,38,0.45); cursor: pointer; }
+  .sos-banner { display: none; background: var(--danger); color: #fff; padding: 12px 14px; font-weight: 800; position: sticky; top: 0; z-index: 90; animation: pulse 1s infinite; }
+  .sos-banner.active { display: block; }
+  @keyframes pulse { 0%, 100% { background: #dc2626; } 50% { background: #991b1b; } }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: #fff; border-top: 1px solid var(--border); display: flex; z-index: 50; }
+  nav button { flex: 1; border: none; background: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  nav button.active { color: var(--primary); font-weight: 800; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100; padding: 12px; overflow-y: auto; align-items: center; justify-content: center; }
+  .modal.open { display: flex; }
+  .mbox { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; padding: 16px; max-height: 92vh; overflow-y: auto; }
+  .frame-30x30 { width: 220px; height: 220px; border: 3px dashed var(--danger); margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: #f8fafc; position: relative; font-size: 12px; color: var(--muted); padding: 10px; }
+  .frame-30x30::before { content: "30×30 ЭТАЛОН"; position: absolute; top: -10px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+  .work-step { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
+  .photo-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); background: #fff; }
+  .photo-pill.ok { border-color: #86efac; background: #f0fdf4; color: #166534; }
+  .hidden { display: none !important; }
+  .meta-line { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .alert-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
+  .warn-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; } th, td { padding: 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  .pill-ok { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; font-weight: 700; font-size: 12px; margin: 4px 6px 4px 0; cursor: pointer; }
+  .kv { font-size: 13px; margin: 2px 0; } .kv b { color: var(--primary-dark); }
+  .sec { border-top: 1px dashed var(--border); margin-top: 12px; padding-top: 10px; }
+  .sec-t { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+  .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+  .timer { font-size: 20px; font-weight: 900; color: var(--danger); }
+  .board-sec { margin-bottom: 14px; }
+  .coord-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div id="sos-banner" class="sos-banner">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div>
+      <div>🚨 ТРЕВОГА ЧП! При угрозе жизни звоните 112</div>
+      <div id="sos-banner-info" style="font-size:12px;font-weight:500;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button type="button" class="btn btn-out btn-sm" onclick="sosMute()">🔇 Заглушить (5 мин)</button>
+      <button type="button" class="btn btn-ok btn-sm" onclick="sosAck()">✔ Принял</button>
+      <button type="button" class="btn btn-out btn-sm" onclick="sosClear()">Снять тревогу</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-login" class="wrap" style="padding-top:40px;">
+  <div class="card">
+    <div class="c-head">
+      <span>🔐 Вход в систему «Новый проект»</span>
+      <span class="badge st-accepted">Проект 6.5</span>
+    </div>
+    <p class="meta-line" style="margin-bottom:12px;">Спецификация «ТЕХНИКА» v1.8. Ремонт работает полностью офлайн, данные и фото сохраняются в памяти устройства.</p>
+    <div style="margin-bottom:10px;">
+      <label>Роль пользователя</label>
+      <select id="login-role">
+        <option value="tech">🛠 Техник (выездной специалист)</option>
+        <option value="coord">🖥 Координатор (диспетчерская доска)</option>
+      </select>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>ФИО / Позывной</label>
+      <select id="login-user">
+        <option value="Дадаев А.Ш.">Дадаев А.Ш. (Техник №1)</option>
+        <option value="Магомедов Р.И.">Магомедов Р.И. (Техник №2)</option>
+        <option value="Координатор Диспетчер">Координатор Диспетчер</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-prim btn-block" id="btn-do-login" onclick="login()">Войти в систему</button>
+    <button type="button" class="btn btn-out btn-block" style="margin-top:8px;" onclick="resetDemo()">Сброс демо-данных</button>
+  </div>
+</div>
+
+<div id="app-shell" class="hidden">
+  <header>
+    <div>
+      <div class="h-title">Новый проект • ТЕХНИКА <span style="font-size:11px;font-weight:600;color:var(--muted);">v1.8</span> <span class="badge st-accepted">6.5</span></div>
+      <div class="h-sub" id="hdr-user-info"></div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" class="btn btn-out btn-sm" onclick="syncNow()">🔄 Обновить</button>
+      <button type="button" class="btn btn-out btn-sm" onclick="logout()">Выход</button>
+    </div>
+  </header>
+
+  <div id="sync-bar" class="sync-bar">
+    <span id="sync-text">Синхронизация: …</span>
+    <button type="button" class="btn btn-out btn-sm" style="padding:2px 6px;font-size:10px;" onclick="simStale()">Тест &gt;24ч</button>
+  </div>
+
+  <!-- ТЕХНИК -->
+  <div id="view-tech" class="wrap hidden">
+    <div id="tech-tabs" class="row" style="margin-bottom:12px;">
+      <button type="button" class="btn btn-out" id="tab-my" onclick="setTab('my')">Мои</button>
+      <button type="button" class="btn btn-out" id="tab-free" onclick="setTab('free')">Свободные</button>
+      <button type="button" class="btn btn-out" id="tab-done" onclick="setTab('done')">Закрытые</button>
+    </div>
+    <div id="tech-tab-list">
+      <div class="card">
+        <div class="c-head">
+          <span>📷 Сканер серийного номера (п. 2.3)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-out btn-sm" onclick="noSerial()">Не удаётся сканировать</button>
+            <button type="button" class="btn btn-prim btn-sm" onclick="openScanner()">Камера</button>
+          </div>
+        </div>
+        <div class="row">
+          <input type="text" id="scan-input" placeholder="Введите или отсканируйте серийник (напр. SN-1001)...">
+          <button type="button" class="btn btn-prim" style="max-width:130px;" onclick="doScanInput()">Сканировать</button>
+        </div>
+        <div class="meta-line">Каждый скан фиксирует GPS-координаты. Скан находит заявку по серийнику.</div>
+      </div>
+      <div id="tech-list"></div>
+    </div>
+    <div id="tech-tab-job" class="hidden">
+      <button type="button" class="btn btn-out btn-sm" style="margin-bottom:10px;" onclick="backToList()">← Назад к списку заявок</button>
+      <div id="job-view"></div>
+    </div>
+  </div>
+
+  <!-- КООРДИНАТОР -->
+  <div id="view-coord" class="wrap hidden">
+    <div id="coord-nav-tabs" class="row" style="margin-bottom:12px;">
+      <button type="button" class="btn btn-out" id="ctab-board" onclick="cTab('board')">Доска</button>
+      <button type="button" class="btn btn-out" id="ctab-import" onclick="cTab('import')">Импорт</button>
+      <button type="button" class="btn btn-out" id="ctab-report" onclick="cTab('report')">Отчёт</button>
+    </div>
+    <div id="coord-tab-board">
+      <button type="button" class="btn btn-prim btn-block" style="margin-bottom:10px;" onclick="coordNewOpen()">+ Новая заявка</button>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="coord-search" placeholder="Поиск: номер, клиент, адрес..." oninput="coordRender()">
+        <select id="coord-filter" onchange="coordRender()" style="max-width:180px;">
+          <option value="all">Все статусы</option>
+          <option value="free">⚪ Свободные</option>
+          <option value="accepted">🔵 Принятые</option>
+          <option value="work">🟡 В работе</option>
+          <option value="paused">🟠 Приостановлены</option>
+          <option value="returned">🔴 Возвращённые</option>
+          <option value="done">🟢 Закрытые</option>
+          <option value="canceled">✖ Отменённые</option>
+        </select>
+      </div>
+      <div id="coord-list"></div>
+    </div>
+    <div id="coord-tab-import" class="hidden">
+      <div class="card">
+        <div class="c-head">📥 Импорт заявок (п. 7)</div>
+        <div class="alert-box">Сверка по инвентарному номеру + дате. Строка без номера — по адресу, модели и дате. Подмена номера: заявка не перезаписывается, создаётся новая со связкой. Строка исчезла из файла — заявка получает статус «исчезла из файла организации».</div>
+        <label>Файл CSV/TXT со строками заявок (разделитель ; или табуляция)</label>
+        <input type="file" id="import-file" accept=".csv,.txt,.tsv" onchange="doImportFile(this)">
+        <div class="sec">
+          <label>Или вставьте строки текстом (каждая строка — заявка, поля через ;)</label>
+          <textarea id="import-paste" placeholder="Клиент;Адрес;Телефон;Инв.№;Проблема;Модель;Серийник;Дата"></textarea>
+          <button type="button" class="btn btn-prim btn-block" style="margin-top:8px;" onclick="doImportPaste()">Импортировать строки</button>
+        </div>
+        <div id="import-log" class="meta-line" style="margin-top:10px;"></div>
+      </div>
+    </div>
+    <div id="coord-tab-report" class="hidden">
+      <div class="card">
+        <div class="c-head">📊 Отчётный файл организации (п. 7)</div>
+        <p class="meta-line">Тот же файл, что получала организация, с колонкой «Статус». Автоматически — в 18:00; здесь — по кнопке.</p>
+        <button type="button" class="btn btn-prim btn-block" onclick="exportCSV()">Сформировать отчёт сейчас</button>
+        <div id="report-preview" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="sos-fab" onclick="sosOpen()">🆘 ЧП</button>
+
+<nav id="main-nav"></nav>
+
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="modal-box"></div></div>
+
+<script>
+'use strict';
+const VER = '6.5';
+const KEY = 'np_db_' + VER;
+const TECHS = ['Дадаев А.Ш.', 'Магомедов Р.И.'];
+const PAUSE_REASONS = ['Ожидание запчастей', 'Нет электричества', 'Клиент недоступен', 'Другое'];
+const RETURN_REASONS = ['Сломалась машина', 'Болезнь', 'Другое'];
+const SOS_TYPES = ['ДТП', 'Поражение током', 'Ожог / травма', 'Стало плохо', 'ЧП на точке'];
+
+function demoJobs() {
+  const j = (id, client, phone, addr, equip, model, serial, inv, descr, date) =>
+    ({ id, client, phone, addr, equip, model, serial, inv, descr, date,
+       status: 'free', tech: null, items: [], parts: [], km: '', pause: null,
+       abn: null, cu: null, retReq: null, finalPhoto: null, report: null,
+       closedAt: null, extra: [], hist: [], track: [], notif: false, imported: false,
+       linked: null, missing: false, warranty: false, warrantyNote: '', cancelInfo: null,
+       openedAt: null, serialNote: '' });
+  const jobs = [
+    j('Т-2101', 'Маг. «Каспий»', '+7 (931) 200-11-01', 'г. Грозный, ул. Дубаева, 12', 'Витрина холодильная', 'Polair SM107', 'SN-1001', 'RU6892760001', 'Не морозит верхняя полка', '28.12.2026'),
+    j('Т-2102', 'Кафе «Асман»', '+7 (931) 200-11-02', 'г. Грозный, пр. Путина, 30', 'Морозильный ларь', 'Бирюса 500С', 'SN-1002', 'RU6892760002', 'Компрессор не выключается', '28.12.2026'),
+    j('Т-2103', 'Маг. «Нур»', '+7 (931) 200-11-03', 'г. Грозный, ул. Умашаева, 5', 'Холодильный шкаф', 'Santani 2103', 'SN-1003', 'RU6892760003', 'Течёт под дверью', '29.12.2026'),
+    j('Т-2104', 'Маг. «Ватан»', '+7 (931) 200-11-04', 'г. Грозный, ул. Байсангура, 8', 'Холодильная камера', 'Ариада КХ-2', 'SN-1004', 'RU6892760004', 'Плохо закрывается дверь', '29.12.2026'),
+    j('Т-2105', 'Маг. «Лама»', '+7 (931) 200-11-05', 'г. Грозный, ул. Маташ-Али Митаева, 44', 'Витрина холодильная', 'Carboma ВС-7', 'SN-1005', 'RU6892760005', 'Шумит вентилятор', '30.12.2026'),
+    j('Т-2106', 'Кафе «Беркат»', '+7 (931) 200-11-06', 'г. Грозный, ул. Сайханова, 2', 'Холодильник шкаф', 'ШХ-0,80М', 'SN-1006', 'RU6892760006', 'Лед на задней стенке', '30.12.2026')
+  ];
+  const ch = j('Т-2107', 'Бузоева Диана (Маг. «Продукты»)', '+7 (936) 001-18-18 (с 9 до 18)', 'с. Чермен, ул. Ленина, 19, Маг. «Продукты»', 'Холодильник', 'MAX-500 [R290]C', '', 'RU6892760034', 'Не включается холодильник', '30.11.2026');
+  ch.techRef = 'М-071 Сергей';
+  ch.techPhone = '8 939 099-80-06';
+  ch.dispatchPhone = '+7 963 987-39-39';
+  jobs.push(ch);
+  jobs.push(j('Т-2108', 'Маг. «Асхан»', '+7 (931) 200-11-08', 'г. Грозный, ул. Исаева, 25, Маг. «Асхан»', 'Морозильный ларь', '', 'RU3291759476', 'RU6892760035', 'Не морозит камера', '01.01.2027'));
+  return jobs;
+}
+
+let DB = null, ME = null, ROLE = null, TAB = 'my', CTAB = 'board', CUR = null, sosTimer = null, beepTimer = null, cuTick = null;
+
+function load() {
+  try { DB = JSON.parse(localStorage.getItem(KEY)); } catch (e) { DB = null; }
+  if (!DB || !DB.jobs || !DB.jobs.length) { DB = { jobs: demoJobs(), sync: Date.now(), sos: null, v: VER }; save(); }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { alert('Память заполнена: фото слишком много. Удалите часть фото.'); } }
+function esc(s) { const d = document.createElement('div'); d.textContent = (s == null ? '' : String(s)); return d.innerHTML; }
+function byId(id) { return DB.jobs.find(j => j.id === id); }
+function nextId() {
+  let mx = 2100;
+  DB.jobs.forEach(j => { const m = String(j.id).match(/(\d+)$/); if (m) mx = Math.max(mx, parseInt(m[1], 10)); });
+  return 'Т-' + (mx + 1);
+}
+function stBadge(st) {
+  const m = { free: ['⚪ Свободна', 'st-free'], accepted: ['🔵 Принята', 'st-accepted'], work: ['🟡 В работе', 'st-work'], paused: ['🟠 Приостановлена', 'st-paused'], paused_red: ['🟠 Приостановлена — просрочка', 'st-paused-red'], returned: ['🔴 Возвращена на базу', 'st-returned'], done: ['🟢 Закрыта', 'st-done'], canceled: ['✖ Отменена', 'st-canceled'] };
+  const x = m[st] || [st, 'st-free']; return '<span class="badge ' + x[1] + '">' + x[0] + '</span>';
+}
+function stName(st) {
+  const m = { free: 'Свободна', accepted: 'Принята', work: 'В работе', paused: 'Приостановлена', paused_red: 'Приостановлена — просрочка', returned: 'Возвращена на базу', done: 'Закрыта', canceled: 'Отменена' };
+  return m[st] || st;
+}
+function pauseLevel(job) {
+  if (job.status !== 'paused') return job.status;
+  return (job.pause && job.pause.since && Date.now() - job.pause.since > 3 * 86400000) ? 'paused_red' : 'paused';
+}
+function fmtTime(ts) { const d = new Date(ts); return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function getGPS(cb) {
+  if (!navigator.geolocation) { cb(null); return; }
+  navigator.geolocation.getCurrentPosition(p => cb(p.coords.latitude.toFixed(6) + ', ' + p.coords.longitude.toFixed(6)), () => cb(null), { timeout: 8000 });
+}
+function compress(file, cb) {
+  const r = new FileReader();
+  r.onload = function () {
+    const img = new Image();
+    img.onload = function () {
+      const mx = 640, k = Math.min(1, mx / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.55));
+    };
+    img.onerror = function () { alert('Не удалось прочитать файл изображения.'); };
+    img.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+function hist(job, s) { job.hist.push(fmtTime(Date.now()) + ' — ' + s); }
+function pushGPS(job) { getGPS(g => { if (g) { job.track.push({ ts: Date.now(), gps: g }); save(); } }); }
+
+/* ---- ВХОД ---- */
+function login() {
+  ROLE = document.getElementById('login-role').value;
+  ME = document.getElementById('login-user').value;
+  if (ROLE === 'tech' && ME === 'Координатор Диспетчер') { ME = TECHS[0]; }
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+  document.getElementById('hdr-user-info').textContent = ME + ' • ' + (ROLE === 'tech' ? 'Техник' : 'Координатор') + ' • Проект ' + VER;
+  TAB = 'my'; CTAB = 'board';
+  navRender(); renderSync();
+  if (ROLE === 'tech') { document.getElementById('view-tech').classList.remove('hidden'); setTab('my'); }
+  else { document.getElementById('view-coord').classList.remove('hidden'); cTab('board'); }
+  renderSOS();
+}
+function logout() {
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('view-tech').classList.add('hidden');
+  document.getElementById('view-coord').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+  ROLE = null; CUR = null;
+  if (sosTimer) clearInterval(sosTimer); if (beepTimer) clearInterval(beepTimer); if (cuTick) clearInterval(cuTick);
+}
+function resetDemo() {
+  if (!confirm('Сбросить все данные и вернуть демо-заявки?')) return;
+  localStorage.removeItem(KEY); DB = null; load(); CUR = null;
+  if (ROLE === 'tech') setTab(TAB); else if (ROLE === 'coord') cTab(CTAB);
+  alert('Демо-данные сброшены: заявки Т-2101…Т-2107 восстановлены.');
+}
+
+/* ---- СИНХРОНИЗАЦИЯ ---- */
+function renderSync() {
+  const diff = Date.now() - DB.sync;
+  const bar = document.getElementById('sync-bar');
+  const t = document.getElementById('sync-text');
+  if (diff > 24 * 3600000) { bar.classList.add('stale'); t.textContent = '⚠️ Синхронизация была больше суток назад (' + fmtTime(DB.sync) + ') — обновите!'; }
+  else { bar.classList.remove('stale'); t.textContent = 'Синхронизация: ' + fmtTime(DB.sync) + ' (авто 9:00–18:00 пн–пт)'; }
+}
+function syncNow() { DB.sync = Date.now(); save(); renderSync(); }
+function simStale() { DB.sync = Date.now() - 26 * 3600000; save(); renderSync(); }
+setInterval(function () {
+  if (!DB) return;
+  const n = new Date(); const h = n.getHours(); const wd = n.getDay();
+  if (wd >= 1 && wd <= 5 && h >= 9 && h < 18) { DB.sync = Date.now(); save(); }
+  if (ROLE) renderSync();
+}, 3600000);
+
+/* ---- НАВИГАЦИЯ ---- */
+function navRender() {
+  const nav = document.getElementById('main-nav');
+  if (ROLE === 'tech') nav.innerHTML = '<button type="button" class="active" onclick="setTab(TAB)">📋 Заявки</button><button type="button" onclick="openScanner()">📷 Сканер</button>';
+  else nav.innerHTML = '<button type="button" class="active" onclick="cTab(CTAB)">🗂 Доска</button><button type="button" onclick="cTab(\'import\')">📥 Импорт</button><button type="button" onclick="cTab(\'report\')">📊 Отчёт</button>';
+}
+
+/* ---- ТЕХНИК: СПИСОК ---- */
+function setTab(t) {
+  TAB = t;
+  ['my', 'free', 'done'].forEach(x => document.getElementById('tab-' + x).classList.toggle('active', x === t) || null);
+  ['my', 'free', 'done'].forEach(x => { const b = document.getElementById('tab-' + x); b.style.background = (x === t) ? 'var(--primary)' : '#fff'; b.style.color = (x === t) ? '#fff' : 'var(--text)'; });
+  document.getElementById('tech-tab-job').classList.add('hidden');
+  document.getElementById('tech-tab-list').classList.remove('hidden');
+  renderTech();
+}
+function jobCard(job, actions) {
+  let h = '<div class="job-card"><div class="job-top"><div><span class="job-id">' + esc(job.id) + '</span> ' + stBadge(pauseLevel(job)) + '</div>';
+  if (job.tech) h += '<span class="meta-line">' + esc(job.tech) + '</span>';
+  h += '</div>';
+  h += '<div class="job-line"><b>Клиент:</b> ' + esc(job.client) + ' • ' + esc(job.phone) + '</div>';
+  h += '<div class="job-line"><b>Адрес:</b> ' + esc(job.addr) + '</div>';
+  h += '<div class="job-line"><b>Оборудование:</b> ' + esc(job.equip) + ' • ' + esc(job.model) + ' • серийник ' + esc(job.serial || 'уточнить на месте') + '</div>';
+  h += '<div class="job-line"><b>Проблема:</b> ' + esc(job.descr) + ' • дата: ' + esc(job.date) + '</div>';
+  if (job.missing) h += '<div class="alert-box" style="margin-top:6px;">Исчезла из файла организации</div>';
+  if (job.notif) h += '<div class="alert-box" style="margin-top:6px;">Есть уведомление для координатора</div>';
+  h += '<div class="job-actions">' + actions + '</div></div>';
+  return h;
+}
+function renderTech() {
+  const box = document.getElementById('tech-list');
+  let h = '';
+  const mine = DB.jobs.filter(j => j.tech === ME && j.status !== 'done' && j.status !== 'canceled');
+  const free = DB.jobs.filter(j => !j.tech && (j.status === 'free' || j.status === 'returned'));
+  const done = DB.jobs.filter(j => j.tech === ME && (j.status === 'done' || j.status === 'canceled'));
+  const list = (TAB === 'my') ? mine : (TAB === 'free') ? free : done;
+  document.getElementById('tab-my').textContent = 'Мои (' + mine.length + ')';
+  document.getElementById('tab-free').textContent = 'Свободные (' + free.length + ')';
+  document.getElementById('tab-done').textContent = 'Закрытые (' + done.length + ')';
+  if (!list.length) h = '<div class="card meta-line">Заявок нет.</div>';
+  list.forEach(j => {
+    let act = '';
+    if (TAB === 'free') act += '<button type="button" class="btn btn-prim btn-sm" data-take="' + esc(j.id) + '" onclick="takeJob(\'' + j.id + '\')">Взять в работу</button>';
+    if (TAB === 'my') act += '<button type="button" class="btn btn-prim btn-sm" onclick="openJob(\'' + j.id + '\')">Открыть</button>' + '<button type="button" class="btn btn-out btn-sm" onclick="mapNav(\'' + j.id + '\')">🗺 Показать на карте</button>';
+    if (TAB === 'done') act += '<button type="button" class="btn btn-out btn-sm" onclick="viewReport(\'' + j.id + '\')">Отчёт</button>';
+    h += jobCard(j, act);
+  });
+  box.innerHTML = h;
+}
+function takeJob(id) {
+  const j = byId(id); if (!j) return;
+  j.tech = ME; j.status = 'accepted'; j.openedAt = null;
+  hist(j, 'заявку принял ' + ME);
+  save(); renderTech();
+  if (navigator.vibrate) navigator.vibrate(60);
+}
+function backToList() { CUR = null; document.getElementById('tech-tab-job').classList.add('hidden'); document.getElementById('tech-tab-list').classList.remove('hidden'); renderTech(); }
+
+/* ---- СКАНЕР ---- */
+function openScanner() {
+  if (ROLE !== 'tech') { alert('Сканер доступен технику.'); return; }
+  openModal('<div class="c-head"><span>📷 Сканер серийного номера</span><button type="button" class="btn btn-out btn-sm" onclick="closeScanner()">✕</button></div>' +
+    '<video id="scan-video" autoplay playsinline muted style="width:100%;border-radius:10px;background:#000;max-height:46vh;object-fit:cover;"></video>' +
+    '<div class="frame-30x30">Поместите шильдик в рамку</div>' +
+    '<div class="meta-line" id="scan-status">Включаю камеру… Наведите на шильдик с QR / штрихкодом.</div>' +
+    '<div class="sec"><button type="button" class="btn btn-out btn-block" style="margin-bottom:6px;" onclick="startCam()">↻ Повторить включение камеры</button><div class="row"><input type="text" id="scan-input2" placeholder="Или введите серийник вручную..."><button type="button" class="btn btn-prim" onclick="doScanInput2()">Найти</button></div></div>');
+  startCam();
+}
+let scanStream = null, detectTimer = null;
+function camErrText(e) {
+  const n = e && e.name || '';
+  if (n === 'NotAllowedError' || n === 'SecurityError') return '🚫 Браузер ЗАПРЕТИЛ камеру. Нажмите на значок 🔒 слева в адресной строке → Разрешения → Камера → «Разрешить» → обновите страницу и снова «Сканировать».';
+  if (n === 'NotReadableError' || n === 'TrackStartError') return '⚙️ Камера занята другой программой. Закройте приложения, которые её держат (камера, сканеры, мессенджеры со съёмкой), смахните их из недавних и нажмите «Повторить камеру».';
+  if (n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'ConstraintNotSatisfiedError') return '';
+  return '❌ Камера не включилась (' + (n || 'неизвестная ошибка') + '). Нажмите «Повторить камеру».';
+}
+function startCam() {
+  const v = document.getElementById('scan-video');
+  const st = document.getElementById('scan-status');
+  if (!v || !st) return;
+  if (scanStream) { try { scanStream.getTracks().forEach(t => t.stop()); } catch (e) {} scanStream = null; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { st.textContent = 'Камера недоступна в этом браузере. Введите серийник вручную ниже.'; return; }
+  st.textContent = '⏳ Включаю камеру… Браузер может спросить разрешение — нажмите «Разрешить».';
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } }).then(function (s) { camStart(s, v, st); })
+    .catch(function (e) {
+      if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError' || e.name === 'ConstraintNotSatisfiedError')) {
+        navigator.mediaDevices.getUserMedia({ video: true }).then(function (s) { camStart(s, v, st); }).catch(function (e2) { st.textContent = camErrText(e2) || camErrText(e); });
+      } else st.textContent = camErrText(e);
+    });
+}
+function camStart(s, v, st) {
+  scanStream = s; v.srcObject = s;
+  const p = v.play && v.play(); if (p && p.catch) p.catch(function () {});
+  v.onplaying = function () { st.textContent = '✅ Камера включена. Наведите на шильдик с QR / штрихкодом в рамку ниже.'; };
+  if ('BarcodeDetector' in window) {
+    const det = new BarcodeDetector();
+    detectTimer = setInterval(function () {
+      if (!v.videoWidth) return;
+      det.detect(v).then(codes => { if (codes.length) scanFound(codes[0].rawValue); }).catch(() => {});
+    }, 800);
+  } else st.textContent = '✅ Камера включена. Автопоиск кода не поддерживается — введите серийник вручную.';
+}
+function closeScanner() {
+  if (detectTimer) clearInterval(detectTimer);
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  closeModal();
+}
+function doScanInput() { scanFound(document.getElementById('scan-input').value.trim()); }
+function doScanInput2() { scanFound(document.getElementById('scan-input2').value.trim()); }
+function scanFound(code) {
+  if (!code) { alert('Код пустой — введите серийник.'); return; }
+  pushGPSIfNeeded();
+  let j = DB.jobs.find(x => x.serial && x.serial.toLowerCase() === code.toLowerCase());
+  if (!j) { const norm = code.toLowerCase().replace(/^ru/, '').trim();
+    j = DB.jobs.find(x => x.serial && x.serial.toLowerCase().replace(/^ru/, '').trim() === norm); }
+  if (!j) {
+    const own = DB.jobs.filter(x => x.tech === ME);
+    openModal('<div class="alert-box">Такой заявки у вас нет. Отсканировано: <b>' + esc(code) + '</b></div>' +
+      (own.length ? '<label>Выберите свою заявку вручную (если это она):</label>' + own.map(x => '<button type="button" class="btn btn-out btn-block" style="margin-bottom:6px;" onclick="pickManual(\'' + x.id + '\')">' + esc(x.id) + ' — ' + esc(x.addr) + '</button>').join('') : '<div class="meta-line">Своих заявок нет.</div>') +
+      '<button type="button" class="btn btn-out btn-block" style="margin-top:6px;" onclick="tornLabel(\'' + esc(code) + '\')">Шильдик сорван — зафиксировать</button>' +
+      '<button type="button" class="btn btn-out btn-block" style="margin-top:6px;" onclick="closeModal()">Закрыть</button>');
+    return;
+  }
+  if (j.tech && j.tech !== ME) { alert('Заявка закреплена за ' + j.tech); return; }
+  if (j.tech) { closeScanner(); openJob(j.id); return; }
+  if (j.status === 'free' || j.status === 'returned') { takeJob(j.id); closeScanner(); openJob(j.id); return; }
+  alert('Заявка в статусе: ' + stName(j.status));
+}
+let lastScanGPS = null;
+function pushGPSIfNeeded() { getGPS(g => { lastScanGPS = g; }); }
+function noSerial() {
+  const own = DB.jobs.filter(x => x.tech === ME && x.status !== 'done' && x.status !== 'canceled');
+  const free = DB.jobs.filter(x => (x.status === 'free' || x.status === 'returned'));
+  openModal('<div class="c-head"><span>Не удаётся сканировать (п. 2.3а)</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    (free.length ? '<label>Заявка ещё не ваша — сначала возьмите из «Свободных»:</label>' + free.map(x => '<button type="button" class="btn btn-prim btn-block" style="margin-bottom:6px;" onclick="takeJob(\'' + x.id + '\');noSerial()">' + esc(x.id) + ' — ' + esc(x.addr) + '</button>').join('') : '') +
+    (own.length ? '<label>Мои заявки — открыть вручную по адресу и клиенту:</label>' + own.map(x => '<button type="button" class="btn btn-out btn-block" style="margin-bottom:6px;" onclick="pickManual(\'' + x.id + '\')">' + esc(x.id) + ' — ' + esc(x.client) + ', ' + esc(x.addr) + '</button>').join('') : '<div class="meta-line">Своих заявок нет.</div>'));
+}
+function pickManual(id) {
+  const j = byId(id);
+  if (j && j.status === 'paused' && j.pause && !j.pause.resumed) { resumeCheckFlow(j); return; }
+  closeModal(); openJob(id);
+}
+function tornLabel(code) {
+  const own = DB.jobs.filter(x => x.tech === ME && x.status !== 'done' && x.status !== 'canceled');
+  if (!own.length) { alert('Сначала возьмите заявку в работу — затем зафиксируйте сорванный шильдик.'); return; }
+  openModal('<div class="c-head"><span>⚠️ Шильдик сорван (п. 2.3б)</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<label>Какая заявка?</label><select id="torn-job">' + own.map(x => '<option value="' + x.id + '">' + esc(x.id) + ' — ' + esc(x.addr) + '</option>').join('') + '</select>' +
+    '<div class="frame-30x30">В кадре — приметы места, где был шильдик (болты, наклейка, след клея)</div>' +
+    '<label>Фото места шильдика (с рамкой в уме)</label><input type="file" accept="image/*" onchange="tornPhoto(this)">' +
+    '<div id="torn-prev" class="meta-line"></div>' +
+    '<div class="meta-line">Эталонные зоны по модели: у некоторых моделей 2–3 места шильдика — осмотрите все.</div>' +
+    '<button type="button" class="btn btn-dang btn-block" style="margin-top:8px;" onclick="tornSave()">Зафиксировать «серийник отсутствует»</button>');
+  window._tornPhoto = null;
+}
+function tornPhoto(inp) { compress(inp.files[0], d => { window._tornPhoto = d; document.getElementById('torn-prev').textContent = 'Фото прикреплено.'; }); }
+function tornSave() {
+  const id = document.getElementById('torn-job').value; const j = byId(id);
+  j.serialNote = 'серийник отсутствует — открыто вручную';
+  getGPS(g => { j.track.push({ ts: Date.now(), gps: g || 'GPS недоступен', kind: 'torn' }); save(); });
+  hist(j, 'шильдик сорван, открыто вручную' + (window._tornPhoto ? ' + фото места' : ''));
+  if (window._tornPhoto) { j.tornPhoto = window._tornPhoto; }
+  save(); closeModal(); alert('Зафиксировано: ' + j.serialNote + '. В отчёт попадёт пометка.'); openJob(id);
+}
+function resumeCheckFlow(j) {
+  openModal('<div class="c-head"><span>Продолжение приостановленной ' + esc(j.id) + '</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="warn-box">Продолжение — сканом того же серийника.</div>' +
+    (j.serial ? '<div class="row"><input type="text" id="resume-code" placeholder="Серийник: ' + esc(j.serial) + '"><button type="button" class="btn btn-prim" onclick="resumeCheck(\'' + j.id + '\')">Скан</button></div>' : '<button type="button" class="btn btn-prim btn-block" onclick="resumeConfirm(\'' + j.id + '\')">Продолжить (серийника нет)</button>'));
+}
+function resumeCheck(id) {
+  const j = byId(id); const v = document.getElementById('resume-code').value.trim();
+  if (j.serial && v.toLowerCase() !== j.serial.toLowerCase()) { alert('Серийник не совпал с заявкой ' + j.id + '.'); return; }
+  resumeConfirm(id);
+}
+function resumeConfirm(id) {
+  const j = byId(id);
+  j.status = 'work'; j.pause.resumed = true;
+  hist(j, 'работа продолжена после приостановки');
+  save(); closeModal(); openJob(id);
+}
+
+/* ---- ЗАЯВКА ТЕХНИКА ---- */
+function openJob(id) {
+  const j = byId(id); if (!j) return;
+  if (j.tech && j.tech !== ME) { alert('Заявка закреплена за ' + j.tech); return; }
+  if (j.status === 'free' || j.status === 'returned') { takeJob(id); }
+  CUR = id;
+  const job = byId(id);
+  if (!job.openedAt) { job.openedAt = Date.now(); hist(job, 'открытие = время начала работы'); pushGPS(job); save(); }
+  if (job.status === 'accepted') { job.status = 'work'; save(); }
+  renderJob();
+  document.getElementById('tech-tab-list').classList.add('hidden');
+  document.getElementById('tech-tab-job').classList.remove('hidden');
+}
+function renderJob() {
+  const job = byId(CUR); if (!job) { backToList(); return; }
+  const box = document.getElementById('job-view');
+  let h = '<div class="card"><div class="c-head"><span class="job-id">' + esc(job.id) + '</span>' + stBadge(pauseLevel(job)) + '</div>';
+  h += '<div class="kv"><b>Клиент:</b> ' + esc(job.client) + ' • ' + esc(job.phone) + '</div>';
+  h += '<div class="kv"><b>Адрес:</b> ' + esc(job.addr) + '</div>';
+  h += '<div class="kv"><b>Оборудование:</b> ' + esc(job.equip) + ' • ' + esc(job.model) + ' • серийник ' + esc(job.serial || 'уточнить на месте') + ' • инв. № ' + esc(job.inv || '—') + '</div>';
+  h += '<div class="kv"><b>Проблема:</b> ' + esc(job.descr) + '</div>';
+  h += '<div class="kv"><b>Открыта:</b> ' + (job.openedAt ? fmtTime(job.openedAt) : '—') + '</div>';
+  if (job.serialNote) h += '<div class="alert-box">' + esc(job.serialNote) + '</div>';
+  
+  h += '</div>';
+
+  h += '<div class="card"><div class="sec-t">🔧 Пункты работы (п. 2.4)</div><div id="pills">';
+  job.items.forEach((it, i) => {
+    h += '<span class="pill-ok" onclick="itemOpen(' + i + ')">✅ П.' + esc(it.n) + ' — фото есть</span>';
+  });
+  h += '</div>';
+  if (job.act) {
+    h += '<div class="work-step"><div class="c-head"><span>Открытый пункт — добавьте фото</span><button type="button" class="btn btn-out btn-sm" onclick="itemCancel()">✕ Отменить пункт</button></div>';
+    h += '<label>Пункт прайса (напр. 18)</label><input type="text" id="act-n" value="' + esc(job.act.n) + '" placeholder="Номер пункта">';
+    h += '<label>Комментарий</label><input type="text" id="act-c" value="' + esc(job.act.comment) + '" placeholder="Что сделали">';
+    h += '<label>Артикул запчасти</label><input type="text" id="act-a" value="' + esc(job.act.art) + '" placeholder="Артикул (если есть)">';
+    h += '<div class="row" style="margin-top:8px;"><div><label>Фото «ДО» (галерея)</label><input type="file" accept="image/*" onchange="itemPhoto(this,\'before\')"></div><div><label>Фото «ПОСЛЕ» (только камера)</label><input type="file" accept="image/*" capture="environment" onchange="itemPhoto(this,\'after\')"></div></div>';
+    h += '<div id="act-thumbs" class="row" style="margin-top:8px;">' + thumbRow(job.act) + '</div>';
+    const ok = job.act.before.length && job.act.after.length;
+    h += '<button type="button" class="btn btn-ok btn-block" style="margin-top:10px;" ' + (ok ? '' : 'disabled') + ' onclick="itemSave()">Готово — закрыть пункт</button>';
+    if (!ok) h += '<div class="meta-line">Кнопка активируется, когда есть и фото «до», и фото «после».</div>';
+    h += '</div>';
+  } else {
+    h += '<button type="button" class="btn btn-prim btn-block" onclick="itemNew()">+ Добавить пункт</button>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><div class="sec-t">🔩 Запчасти — только название и количество, без цен</div>';
+  job.parts.forEach((p, i) => { h += '<div class="work-step">' + esc(p.name) + ' — ' + esc(p.qty) + ' шт. <button type="button" class="btn btn-out btn-sm" style="float:right;" onclick="delPart(' + i + ')">✕</button></div>'; });
+  h += '<div class="row" style="margin-top:8px;"><input type="text" id="part-name" placeholder="Название запчасти"><input type="number" id="part-qty" placeholder="Кол-во" min="1" style="max-width:90px;"><button type="button" class="btn btn-prim" style="max-width:120px;" onclick="addPart()">Добавить</button></div>';
+  h += '<div class="meta-line">По деньгам приложение не считает. Стоимость — в прайсе организации.</div></div>';
+
+  h += '<div class="card"><div class="sec-t">🛣 Километраж (из навигатора)</div>';
+  h += '<div class="row"><input type="number" id="km-in" value="' + esc(job.km) + '" placeholder="Км в один конец"><button type="button" class="btn btn-prim" style="max-width:150px;" onclick="setKm()">Записать ×2</button></div>';
+  h += '<div class="meta-line">' + (job.km ? 'Записано: ' + esc(job.km) + '/2/ → ' + (Number(job.km) * 2) + ' км туда и обратно' : 'Возьмите километраж из навигатора.') + '</div></div>';
+
+  h += '<div class="card"><div class="sec-t">⏸ Приостановка (п. 2.8)</div>';
+  if (job.status === 'paused' && job.pause) {
+    h += '<div class="warn-box">Приостановлено: ' + esc(job.pause.reason) + (job.pause.note ? ' — ' + esc(job.pause.note) : '') + ' с ' + fmtTime(job.pause.since) + '</div>';
+    h += '<button type="button" class="btn btn-prim btn-block" onclick="resumeCheckFlow(byId(CUR))">Продолжить работу (сканом серийника)</button>';
+  } else {
+    h += '<button type="button" class="btn btn-warn btn-block" onclick="pauseOpen()">Приостановить работу</button>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><div class="sec-t">↩ Возврат на базу (п. 2.7) и нештатные (п. 2.9)</div>';
+  h += '<div class="row"><button type="button" class="btn btn-dang btn-block" onclick="returnOpen()">Вернуть на базу</button><button type="button" class="btn btn-warn btn-block" onclick="abnOpen(\'notfound\')">Точка не найдена</button><button type="button" class="btn btn-warn btn-block" onclick="abnOpen(\'closed\')">Точка закрыта</button></div>';
+  if (job.abn) h += '<div class="alert-box" style="margin-top:8px;">Нештатная ситуация: ' + (job.abn.type === 'notfound' ? 'точка не найдена' : 'точка закрыта') + ' — ушла координатору.</div>';
+  h += '</div>';
+
+  h += '<div class="card"><div class="sec-t">📵 Клиент недоступен (п. 2.10)</div>';
+  if (job.cu && !job.cu.closed) {
+    h += '<div>Таймер ожидания: <span class="timer" id="cu-timer">20:00</span></div>';
+    h += '<div class="row" style="margin-top:8px;"><a class="btn btn-prim btn-block" id="cu-call-link" href="tel:' + job.phone.replace(/[^+\d]/g, '') + '" onclick="cuCall()">📞 Позвонить</a><a class="btn btn-ok btn-block" target="_blank" rel="noopener" href="https://wa.me/' + job.phone.replace(/[^+\d]/g, '') + '" onclick="cuWa()">💬 WhatsApp</a></div>';
+    h += '<div class="meta-line">Автоперезвонки: нажмите «Позвонить» повторно. Журнал: ' + (job.cu.calls.length ? esc(job.cu.calls.length) + ' звонк.' : 'пусто') + '</div>';
+    h += '<label style="margin-top:8px;">Обязательный скриншот звонков из журнала телефона</label><input type="file" accept="image/*" onchange="cuShot(this)">';
+    h += '<div id="cu-prev" class="meta-line">' + (job.cu.shot ? 'Скриншот прикреплён.' : '') + '</div>';
+    h += '<button type="button" class="btn btn-dang btn-block" style="margin-top:8px;" onclick="cuFinish()">Сообщить координатору (после 20 мин и скриншота)</button>';
+  } else {
+    h += '<button type="button" class="btn btn-warn btn-block" onclick="cuStart()">Клиент не открывает — запустить таймер 20 минут</button>';
+  }
+  h += '</div>';
+
+  h += '<div class="card"><div class="sec-t">✅ Завершение (п. 2.5)</div>';
+  h += '<label>Галочка «проверен» — оборудование проверено</label><label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);"><input type="checkbox" id="fin-checked" style="width:auto;" onchange="renderJob()"> Проверено, работает</label>';
+  h += '<label>Финальное фото внешнего вида (только камера)</label><input type="file" accept="image/*" capture="environment" onchange="finPhoto(this)">';
+  h += (job.finalPhoto ? '<div class="photo-pill ok">Финальное фото есть</div>' : '<div class="meta-line">Без финального фото закрыть нельзя.</div>');
+  h += '<button type="button" class="btn btn-ok btn-block" style="margin-top:8px;" ' + ((job.finalPhoto && document.getElementById('fin-checked') && document.getElementById('fin-checked').checked) ? '' : 'disabled') + ' onclick="finishOpen()">Закрыть заявку</button>';
+  h += '</div>';
+
+  if (job.hist.length) h += '<div class="card"><div class="sec-t">🕘 История</div>' + job.hist.map(x => '<div class="meta-line">' + esc(x) + '</div>').join('') + '</div>';
+  box.innerHTML = h;
+  if (job.cu && !job.cu.closed) cuTickStart();
+}
+function thumbRow(act) {
+  let s = '';
+  act.before.forEach(d => s += '<img class="thumb" src="' + d + '" alt="до">');
+  act.after.forEach(d => s += '<img class="thumb" src="' + d + '" alt="после">');
+  return s || '<span class="meta-line">Фото нет.</span>';
+}
+function mapNav(id) {
+  const j = byId(id); if (!j) return;
+  const q = encodeURIComponent(j.addr);
+  const open = url => window.open(url, '_blank');
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => open('https://yandex.ru/maps/?rtext=' + p.coords.latitude.toFixed(6) + '%2C' + p.coords.longitude.toFixed(6) + '~' + q + '&rtt=auto'), () => open('https://yandex.ru/maps/?text=' + q), { timeout: 4000 });
+  } else open('https://yandex.ru/maps/?text=' + q);
+}
+function itemNew() {
+  const job = byId(CUR);
+  if (job.act) { alert('Уже открыт другой пункт — закройте его.'); return; }
+  job.act = { n: '', comment: '', art: '', before: [], after: [] };
+  save(); renderJob();
+}
+function itemCancel() { const job = byId(CUR); job.act = null; save(); renderJob(); }
+function itemOpen(i) {
+  const job = byId(CUR);
+  if (job.act) { alert('Закройте открытый пункт.'); return; }
+  job.act = JSON.parse(JSON.stringify(job.items[i]));
+  job.items.splice(i, 1);
+  save(); renderJob();
+}
+function itemPhoto(inp, side) {
+  if (!inp.files || !inp.files[0]) return;
+  compress(inp.files[0], d => { const job = byId(CUR); job.act[side].push(d); save(); renderJob(); });
+}
+function itemSave() {
+  const job = byId(CUR); const act = job.act;
+  act.n = document.getElementById('act-n').value.trim();
+  act.comment = document.getElementById('act-c').value.trim();
+  act.art = document.getElementById('act-a').value.trim();
+  if (!act.n) { alert('Укажите пункт прайса.'); return; }
+  if (!act.before.length || !act.after.length) { alert('Нужны обе фотографии: «до» и «после».'); return; }
+  job.items.push(act); job.act = null;
+  hist(job, 'пункт ' + act.n + ' закрыт: фото есть');
+  pushGPS(job);
+  save(); renderJob();
+}
+function addPart() {
+  const job = byId(CUR);
+  const n = document.getElementById('part-name').value.trim(); const q = document.getElementById('part-qty').value;
+  if (!n || !q || Number(q) < 1) { alert('Укажите название и количество.'); return; }
+  job.parts.push({ name: n, qty: q }); save(); renderJob();
+}
+function delPart(i) { byId(CUR).parts.splice(i, 1); save(); renderJob(); }
+function setKm() {
+  const v = document.getElementById('km-in').value;
+  if (!v || Number(v) <= 0) { alert('Введите километраж из навигатора.'); return; }
+  byId(CUR).km = v; save(); renderJob();
+}
+function pauseOpen() {
+  openModal('<div class="c-head"><span>Приостановка (п. 2.8)</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<label>Причина</label><select id="pause-r">' + PAUSE_REASONS.map(r => '<option>' + r + '</option>').join('') + '</select>' +
+    '<label style="margin-top:8px;">Уточнение: если «Ожидание запчастей» — что и сколько ждём; «Другое» — причина</label><input type="text" id="pause-note">' +
+    '<button type="button" class="btn btn-warn btn-block" style="margin-top:10px;" onclick="pauseSave()">Приостановить</button>');
+}
+function pauseSave() {
+  const job = byId(CUR);
+  job.pause = { reason: document.getElementById('pause-r').value, note: document.getElementById('pause-note').value.trim(), since: Date.now(), resumed: false };
+  job.status = 'paused';
+  hist(job, 'приостановка: ' + job.pause.reason + (job.pause.note ? ' (' + job.pause.note + ')' : ''));
+  save(); closeModal(); renderJob();
+}
+function returnOpen() {
+  openModal('<div class="c-head"><span>Возврат на базу (п. 2.7)</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<label>Причина</label><select id="ret-r">' + RETURN_REASONS.map(r => '<option>' + r + '</option>').join('') + '</select>' +
+    '<button type="button" class="btn btn-dang btn-block" style="margin-top:10px;" onclick="returnSave()">Вернуть заявка на базу</button>');
+}
+function returnSave() {
+  const job = byId(CUR);
+  job.retReq = { reason: document.getElementById('ret-r').value, ts: Date.now() };
+  job.status = 'returned'; job.tech = null; job.notif = true;
+  hist(job, 'возврат на базу: ' + job.retReq.reason + ' — заявка свободна, координатор уведомлён');
+  save(); closeModal(); backToList();
+}
+function abnOpen(type) {
+  openModal('<div class="c-head"><span>' + (type === 'notfound' ? 'Точка не найдена' : 'Точка закрыта') + ' (п. 2.9)</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<label>Фото окружения (фасад, вывеска, номер дома)</label><input type="file" accept="image/*" onchange="abnPhoto(this)">' +
+    '<div id="abn-prev" class="meta-line"></div>' +
+    '<button type="button" class="btn btn-dang btn-block" style="margin-top:10px;" onclick="abnSave(\'' + type + '\')">Сообщить координатору</button>');
+  window._abnType = type; window._abnPhoto = null;
+}
+function abnPhoto(inp) { compress(inp.files[0], d => { window._abnPhoto = d; document.getElementById('abn-prev').textContent = 'Фото прикреплено.'; }); }
+function abnSave(type) {
+  const job = byId(CUR);
+  getGPS(g => {
+    job.abn = { type: type, photo: window._abnPhoto || null, gps: g || 'GPS недоступен', ts: Date.now(), decision: null };
+    hist(job, type === 'notfound' ? 'точка не найдена — уведомление координатору' : 'точка закрыта — уведомление координатору');
+    save(); closeModal(); renderJob();
+  });
+}
+/* Клиент недоступен */
+function cuStart() {
+  const job = byId(CUR);
+  job.cu = { start: Date.now(), calls: [], shot: null, wa: false, closed: false };
+  hist(job, 'клиент недоступен: запущен таймер 20 минут');
+  save(); renderJob();
+}
+function cuTickStart() {
+  if (cuTick) clearInterval(cuTick);
+  cuTick = setInterval(function () {
+    const job = byId(CUR); const el = document.getElementById('cu-timer');
+    if (!job || !job.cu || job.cu.closed || !el) { clearInterval(cuTick); cuTick = null; return; }
+    const left = Math.max(0, 20 * 60 - Math.floor((Date.now() - job.cu.start) / 1000));
+    el.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+  }, 1000);
+}
+function cuCall() { const job = byId(CUR); job.cu.calls.push({ ts: Date.now() }); hist(job, 'нажал «Позвонить»'); save(); }
+function cuWa() { const job = byId(CUR); job.cu.wa = true; hist(job, 'отправлено WhatsApp-сообщение'); save(); }
+function cuShot(inp) { compress(inp.files[0], d => { const job = byId(CUR); job.cu.shot = d; save(); renderJob(); }); }
+function cuFinish() {
+  const job = byId(CUR);
+  const mins = (Date.now() - job.cu.start) / 60000;
+  if (mins < 19) { alert('Прошло меньше 20 минут ожидания (' + Math.floor(mins) + ' мин). Подождите таймер.'); return; }
+  if (!job.cu.shot) { alert('Приложите обязательный скриншот звонков.'); return; }
+  job.cu.closed = true;
+  job.pause = { reason: 'Клиент недоступен', note: 'фото места + скриншот звонков приложены; ждал(и) 20 минут', since: Date.now(), resumed: false };
+  job.status = 'paused'; job.notif = true;
+  hist(job, 'сообщено координатору: клиент недоступен, скриншот приложен');
+  save(); renderJob();
+}
+/* Завершение */
+function finPhoto(inp) { compress(inp.files[0], d => { const job = byId(CUR); job.finalPhoto = d; save(); renderJob(); }); }
+function finishOpen() {
+  const job = byId(CUR);
+  if (!document.getElementById('fin-checked') || !document.getElementById('fin-checked').checked) { alert('Поставьте галочку «Проверено».'); return; }
+  if (!job.finalPhoto) { alert('Нужно финальное фото внешнего вида.'); return; }
+  const rpt = buildReport(job);
+  openModal('<div class="c-head"><span>Предпросмотр отчёта (неизменяемый)</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<pre style="white-space:pre-wrap;font-size:12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px;">' + esc(rpt) + '</pre>' +
+    '<button type="button" class="btn btn-ok btn-block" onclick="finishSave()">Закрыть заявку</button>');
+}
+function buildReport(job) {
+  let s = 'ОТЧЁТ по заявке ' + job.id + '\n';
+  s += 'Клиент: ' + job.client + ' • ' + job.phone + '\n';
+  s += 'Адрес: ' + job.addr + '\n';
+  s += 'Оборудование: ' + job.equip + ' • Модель: ' + job.model + ' • Серийник: ' + (job.serial || 'уточнить на месте') + ' • Инв. №: ' + (job.inv || '—') + '\n';
+  s += 'Проблема: ' + job.descr + ' • Дата заявки: ' + job.date + '\n';
+  s += 'Техник: ' + (job.tech || ME) + '\n';
+  s += 'Открыта: ' + (job.openedAt ? fmtTime(job.openedAt) : '—') + ' • Закрыта: ' + fmtTime(Date.now()) + '\n';
+  s += 'Пункты работы:\n';
+  job.items.forEach(it => { s += '  П.' + it.n + ' — ' + (it.comment || 'без комментария') + (it.art ? ' (арт. ' + it.art + ')' : '') + ' — фото до/после ✓\n'; });
+  if (!job.items.length) s += '  (пунктов нет)\n';
+  s += 'Запчасти: ' + (job.parts.map(p => p.name + ' ×' + p.qty).join(', ') || 'нет') + ' (без цен)\n';
+  s += 'Километраж: ' + (job.km ? job.km + '/2/ = ' + (Number(job.km) * 2) + ' км туда-обратно (из навигатора)' : 'не записан') + '\n';
+  if (job.serialNote) s += 'Пометка: ' + job.serialNote + '\n';
+  const pauses = job.hist.filter(x => x.indexOf('приостановка') >= 0 || x.indexOf('продолжена') >= 0 || x.indexOf('клиент недоступен') >= 0);
+  if (pauses.length) { s += 'Приостановки:\n'; pauses.forEach(x => s += '  ' + x + '\n'); }
+  if (job.track.length) s += 'GPS-метки: ' + job.track.length + '\n';
+  return s;
+}
+function finishSave() {
+  const job = byId(CUR);
+  job.report = buildReport(job);
+  job.status = 'done'; job.closedAt = Date.now();
+  hist(job, 'заявка закрыта, отчёт сформирован');
+  pushGPS(job);
+  save(); closeModal(); backToList();
+}
+function viewReport(id) {
+  const job = byId(id);
+  openModal('<div class="c-head"><span>Отчёт ' + esc(id) + ' (неизменяемый)</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<pre style="white-space:pre-wrap;font-size:12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px;">' + esc(job.report || 'Отчёта ещё нет.') + '</pre>' +
+    '<label>Дополнение (правки — только отдельными дополнениями)</label><input type="text" id="extra-in" placeholder="Текст дополнения">' +
+    '<button type="button" class="btn btn-prim btn-block" style="margin-top:6px;" onclick="reportAdd(\'' + id + '\')">Добавить дополнение</button>' +
+    (job.extra.length ? '<div class="sec">' + job.extra.map(x => '<div class="meta-line">📎 ' + esc(x) + '</div>').join('') + '</div>' : ''));
+}
+function reportAdd(id) {
+  const v = document.getElementById('extra-in').value.trim();
+  if (!v) { alert('Введите текст дополнения.'); return; }
+  byId(id).extra.push(fmtTime(Date.now()) + ' — ' + v); save(); viewReport(id);
+}
+
+/* ---- КООРДИНАТОР ---- */
+function cTab(t) {
+  CTAB = t;
+  ['board', 'import', 'report'].forEach(x => {
+    const b = document.getElementById('ctab-' + x);
+    b.style.background = (x === t) ? 'var(--primary)' : '#fff'; b.style.color = (x === t) ? '#fff' : 'var(--text)';
+  });
+  document.getElementById('coord-tab-board').classList.toggle('hidden', t !== 'board');
+  document.getElementById('coord-tab-import').classList.toggle('hidden', t !== 'import');
+  document.getElementById('coord-tab-report').classList.toggle('hidden', t !== 'report');
+  if (t === 'board') coordRender();
+}
+function coordRender() {
+  const q = (document.getElementById('coord-search').value || '').toLowerCase();
+  const f = document.getElementById('coord-filter').value;
+  const order = ['free', 'accepted', 'work', 'paused', 'returned', 'done', 'canceled'];
+  let h = '';
+  order.forEach(st => {
+    if (f !== 'all' && f !== st) return;
+    let list = DB.jobs.filter(j => {
+      const ps = (j.status === 'paused') ? pauseLevel(j) : j.status;
+      if (ps !== st) return false;
+      if (!q) return true;
+      return (j.id + ' ' + j.client + ' ' + j.addr + ' ' + j.inv).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!list.length) return;
+    h += '<div class="board-sec"><div class="c-head"><span>' + stName(st) + ' (' + list.length + ')</span></div>';
+    list.forEach(j => {
+      let act = '';
+      if (j.status === 'free' || j.status === 'returned') act += '<button type="button" class="btn btn-prim btn-sm" onclick="assignOpen(\'' + j.id + '\')">Назначить техника</button><button type="button" class="btn btn-out btn-sm" onclick="coordOpenJob(\'' + j.id + '\')">Смотреть</button><button type="button" class="btn btn-dang btn-sm" onclick="cancelOpen(\'' + j.id + '\')">Отменить</button>';
+      if (j.status === 'canceled') act += '<button type="button" class="btn btn-prim btn-sm" onclick="cancelRestore(\'' + j.id + '\')">Вернуть в работу</button>';
+      if (j.status === 'paused' || j.status === 'accepted' || j.status === 'work') act += '<button type="button" class="btn btn-out btn-sm" onclick="coordOpenJob(\'' + j.id + '\')">Смотреть</button>';
+      if (j.abn && !j.abn.decision) act += '<button type="button" class="btn btn-dang btn-sm" onclick="abnResolveOpen(\'' + j.id + '\')">Решить нештатную</button>';
+      if (j.notif) act += '<button type="button" class="btn btn-warn btn-sm" onclick="notifView(\'' + j.id + '\')">Уведомления</button>';
+      act += '<button type="button" class="btn btn-out btn-sm" onclick="warrantyToggle(\'' + j.id + '\')">' + (j.warranty ? 'Снять «гарантийный»' : 'Статус «гарантийный»') + '</button>';
+      h += jobCard(j, act);
+    });
+    h += '</div>';
+  });
+  if (!h) h = '<div class="card meta-line">Ничего не найдено.</div>';
+  document.getElementById('coord-list').innerHTML = h;
+}
+function coordOpenJob(id) {
+  const j = byId(id);
+  let h = '<div class="c-head"><span>' + esc(j.id) + '</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' + stBadge(pauseLevel(j));
+  h += '<div class="kv"><b>Клиент:</b> ' + esc(j.client) + ' • ' + esc(j.phone) + '</div>';
+  h += '<div class="kv"><b>Адрес:</b> ' + esc(j.addr) + '</div>';
+  h += '<div class="kv"><b>Оборудование:</b> ' + esc(j.equip) + ' • ' + esc(j.model) + ' • серийник ' + esc(j.serial || '—') + ' • инв. № ' + esc(j.inv || '—') + '</div>';
+  h += '<div class="kv"><b>Проблема:</b> ' + esc(j.descr) + ' • дата: ' + esc(j.date) + '</div>';
+  if (j.tech) h += '<div class="kv"><b>Техник:</b> ' + esc(j.tech) + '</div>';
+  if (j.linked) h += '<div class="alert-box">Связка по подмене номера: ' + esc(j.linked) + '</div>';
+  if (j.missing) h += '<div class="alert-box">Исчезла из файла организации</div>';
+  if (j.warranty) h += '<div class="warn-box">Статус «гарантийный»' + (j.warrantyNote ? ' — ' + esc(j.warrantyNote) : '') + '</div>';
+  if (j.pause) h += '<div class="warn-box">Приостановка: ' + esc(j.pause.reason) + (j.pause.note ? ' — ' + esc(j.pause.note) : '') + ' с ' + fmtTime(j.pause.since) + '</div>';
+  if (j.abn) h += '<div class="alert-box">Нештатная: ' + (j.abn.type === 'notfound' ? 'точка не найдена' : 'точка закрыта') + ' • GPS: ' + esc(j.abn.gps) + (j.abn.photo ? ' • фото есть' : '') + '</div>';
+  if (j.cu && j.cu.closed) h += '<div class="alert-box">Клиент недоступен: скриншот и фото места приложены.</div>';
+  if (j.items.length) h += '<div class="kv"><b>Пункты:</b> ' + j.items.map(it => 'П.' + esc(it.n)).join(', ') + '</div>';
+  if (j.report) h += '<div class="sec"><div class="sec-t">Отчёт</div><pre style="white-space:pre-wrap;font-size:12px;">' + esc(j.report) + '</pre></div>';
+  if (j.hist.length) h += '<div class="sec"><div class="sec-t">История</div>' + j.hist.map(x => '<div class="meta-line">' + esc(x) + '</div>').join('') + '</div>';
+  if (j.track.length) h += '<div class="meta-line">GPS-меток: ' + j.track.length + '</div>';
+  if (j.status === 'free' || j.status === 'returned') h += '<div class="sec"><button type="button" class="btn btn-prim btn-block" onclick="assignOpen(\'' + j.id + '\')">Назначить техника</button></div>';
+  openModal(h);
+}
+function coordNewOpen() {
+  openModal('<div class="c-head"><span>+ Новая заявка</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<label>Клиент</label><input type="text" id="nj-client">' +
+    '<label style="margin-top:8px;">Телефон</label><input type="text" id="nj-phone">' +
+    '<label style="margin-top:8px;">Адрес</label><input type="text" id="nj-addr">' +
+    '<label style="margin-top:8px;">Оборудование</label><input type="text" id="nj-equip">' +
+    '<label style="margin-top:8px;">Модель</label><input type="text" id="nj-model">' +
+    '<label style="margin-top:8px;">Серийник (если есть)</label><input type="text" id="nj-serial">' +
+    '<label style="margin-top:8px;">Инвентарный номер</label><input type="text" id="nj-inv">' +
+    '<label style="margin-top:8px;">Что случилось</label><textarea id="nj-descr"></textarea>' +
+    '<button type="button" class="btn btn-prim btn-block" style="margin-top:10px;" onclick="coordSaveNew()">Подать заявку</button>');
+}
+function coordSaveNew() {
+  const g = x => document.getElementById(x).value.trim();
+  if (!g('nj-client') || !g('nj-addr')) { alert('Клиент и адрес обязательны.'); return; }
+  const job = { id: nextId(), client: g('nj-client'), phone: g('nj-phone'), addr: g('nj-addr'), equip: g('nj-equip') || 'Холодильное оборудование', model: g('nj-model'), serial: g('nj-serial'), inv: g('nj-inv'), descr: g('nj-descr'), date: new Date().toLocaleDateString('ru-RU'), status: 'free', tech: null, items: [], parts: [], km: '', pause: null, abn: null, cu: null, retReq: null, finalPhoto: null, report: null, closedAt: null, extra: [], hist: ['создана координатором ' + fmtTime(Date.now())], track: [], notif: false, imported: false, linked: null, missing: false, warranty: false, warrantyNote: '', cancelInfo: null, openedAt: null, serialNote: '' };
+  DB.jobs.push(job); save(); closeModal(); cTab('board'); alert('Заявка ' + job.id + ' подана — она в колонке «Свободные».');
+}
+function assignOpen(id) {
+  const j = byId(id);
+  openModal('<div class="c-head"><span>Назначить техника — ' + esc(id) + '</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<select id="as-tech">' + TECHS.map(t => '<option value="' + t + '">' + t + '</option>').join('') + '</select>' +
+    '<button type="button" class="btn btn-prim btn-block" style="margin-top:10px;" onclick="assignSave(\'' + id + '\')">Назначить</button>');
+}
+function assignSave(id) {
+  const j = byId(id); j.tech = document.getElementById('as-tech').value;
+  if (j.status === 'free' || j.status === 'returned') j.status = 'accepted';
+  hist(j, 'назначен техник: ' + j.tech);
+  save(); closeModal(); cTab('board'); alert('Заявка ' + id + ' назначена: ' + j.tech);
+}
+function cancelOpen(id) {
+  openModal('<div class="c-head"><span>Отмена заявки ' + esc(id) + '</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="warn-box">Отмена — только до выезда. Причина обязательна.</div>' +
+    '<label>Причина</label><input type="text" id="cn-reason" placeholder="Причина отмены">' +
+    '<button type="button" class="btn btn-dang btn-block" style="margin-top:10px;" onclick="cancelSave(\'' + id + '\')">Отменить (стоимость 0)</button>');
+}
+function cancelSave(id) {
+  const r = document.getElementById('cn-reason').value.trim();
+  if (!r) { alert('Причина обязательна.'); return; }
+  const j = byId(id);
+  j.status = 'canceled'; j.cancelInfo = { reason: r, ts: Date.now() };
+  hist(j, 'отменена координатором: ' + r + ' (стоимость 0)');
+  save(); closeModal(); cTab('board');
+}
+function cancelRestore(id) {
+  const j = byId(id);
+  j.status = 'free'; j.hist.push('возвращена в работу после отмены: ' + fmtTime(Date.now()) + ' • отменена: ' + (j.cancelInfo ? fmtTime(j.cancelInfo.ts) : '—'));
+  save(); cTab('board'); alert('Заявка ' + id + ' возвращена в работу. Обе даты в истории.');
+}
+function warrantyToggle(id) {
+  const j = byId(id);
+  j.warranty = !j.warranty;
+  if (j.warranty) { const n = prompt('«Гарантийный» — статус. Переход в работу: укажите, когда вышла из гарантии (имя и дата):', ''); j.warrantyNote = n || ''; hist(j, 'статус «гарантийный»'); }
+  else { j.warrantyNote = ''; hist(j, 'снят статус «гарантийный» — в работу'); }
+  save(); cTab('board');
+}
+function notifView(id) {
+  const j = byId(id);
+  let h = '<div class="c-head"><span>Уведомления — ' + esc(id) + '</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>';
+  j.hist.filter(x => x.indexOf('возврат') >= 0 || x.indexOf('недоступен') >= 0).forEach(x => h += '<div class="alert-box">' + esc(x) + '</div>');
+  if (!h.includes('alert-box')) h += '<div class="meta-line">Уведомлений нет.</div>';
+  h += '<button type="button" class="btn btn-prim btn-block" onclick="notifClear(\'' + id + '\')">Пометить просмотренным</button>';
+  openModal(h);
+}
+function notifClear(id) { byId(id).notif = false; save(); closeModal(); cTab('board'); }
+function abnResolveOpen(id) {
+  const j = byId(id);
+  openModal('<div class="c-head"><span>Нештатная ситуация — ' + esc(id) + '</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="alert-box">' + (j.abn.type === 'notfound' ? 'Точка не найдена' : 'Точка закрыта') + ' • GPS: ' + esc(j.abn.gps) + '</div>' +
+    '<button type="button" class="btn btn-prim btn-block" style="margin-bottom:6px;" onclick="abnResolve(\'' + id + '\',\'fix\')">Исправить адрес</button>' +
+    '<button type="button" class="btn btn-prim btn-block" style="margin-bottom:6px;" onclick="abnResolve(\'' + id + '\',\'re\')">Переподать заявку</button>' +
+    '<button type="button" class="btn btn-dang btn-block" onclick="abnResolve(\'' + id + '\',\'close\')">Закрыть «точка отсутствует»</button>');
+}
+function abnResolve(id, kind) {
+  const j = byId(id);
+  if (kind === 'fix') { const a = prompt('Новый адрес:', j.addr); if (!a) return; j.addr = a; hist(j, 'координатор исправил адрес: ' + a); j.status = 'free'; }
+  if (kind === 're') { const nj = JSON.parse(JSON.stringify(j)); nj.id = nextId(); nj.status = 'free'; nj.tech = null; nj.hist = ['переподана координатором ' + fmtTime(Date.now())]; nj.abn = null; DB.jobs.push(nj); j.hist.push('переподана как ' + nj.id); }
+  if (kind === 'close') { j.status = 'done'; j.report = (j.report || '') + '\nЗакрыта как «точка отсутствует»'; hist(j, 'закрыта координатором: точка отсутствует'); }
+  j.abn.decision = kind;
+  save(); closeModal(); cTab('board');
+}
+/* Импорт */
+function doImportFile(inp) {
+  const f = inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = function () { importLines(String(r.result)); inp.value = ''; };
+  r.readAsText(f, 'utf-8');
+}
+function doImportPaste() { importLines(document.getElementById('import-paste').value); }
+function importLines(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) { alert('Нет строк для импорта.'); return; }
+  const seen = {}; let created = 0, matched = 0, linkedNew = 0;
+  DB.jobs.forEach(j => { if (j.imported) j._inFile = false; });
+  lines.forEach(line => {
+    const cols = line.split(/[;\t]/).map(x => x.trim()).filter(x => x);
+    if (cols.length < 4) return;
+    const client = cols[0], addr = cols[1], phone = cols[2], inv = cols[3], descr = cols[4] || '', model = cols[5] || '', serial = cols[6] || '', date = cols[7] || new Date().toLocaleDateString('ru-RU');
+    if (inv) seen[inv] = true;
+    let j = DB.jobs.find(x => x.inv === inv && x.date === date);
+    if (j) { matched++; j.imported = true; j._inFile = true; return; }
+    const swapped = DB.jobs.find(x => x.inv === inv && x.date !== date && x.imported);
+    j = { id: nextId(), client, phone, addr, equip: 'Холодильное оборудование', model, serial, inv, descr, date, status: 'free', tech: null, items: [], parts: [], km: '', pause: null, abn: null, cu: null, retReq: null, finalPhoto: null, report: null, closedAt: null, extra: [], hist: ['импорт из файла ' + fmtTime(Date.now())], track: [], notif: false, imported: true, linked: swapped ? swapped.id : null, missing: false, warranty: false, warrantyNote: '', cancelInfo: null, openedAt: null, serialNote: '' };
+    DB.jobs.push(j); created++;
+    if (swapped) { swapped.linked = j.id; swapped.hist.push('подмена номера: связка с ' + j.id); linkedNew++; alert('⚠️ Подмена номера: ' + inv + ' был в другой заявке (' + swapped.id + '). Создана новая ' + j.id + ' со связкой.'); }
+  });
+  let gone = 0;
+  DB.jobs.forEach(j => { if (j.imported && j._inFile === false && !j.missing && (j.status === 'accepted' || j.status === 'work' || j.status === 'free')) { j.missing = true; gone++; j.hist.push('строка исчезла из файла организации ' + fmtTime(Date.now())); } });
+  save();
+  document.getElementById('import-log').textContent = 'Импорт: создано ' + created + ', совпало по инв. № + дате ' + matched + ', связок по подмене ' + linkedNew + ', помечено «исчезла из файла» ' + gone + '. Всего заявок: ' + DB.jobs.length + '.';
+}
+/* Отчёт CSV */
+function exportCSV() {
+  const rows = [['Номер', 'Дата', 'Клиент', 'Адрес', 'Телефон', 'Оборудование', 'Модель', 'Инв.№', 'Серийник', 'Статус', 'Техник']];
+  DB.jobs.forEach(j => rows.push([j.id, j.date, j.client, j.addr, j.phone, j.equip, j.model, j.inv, j.serial, stName(pauseLevel(j)) + (j.missing ? ' — исчезла из файла' : ''), j.tech || '']));
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'Отчёт_организация_' + new Date().toLocaleDateString('ru-RU').replace(/\./g, '-') + '.csv';
+  a.click(); URL.revokeObjectURL(a.href);
+  document.getElementById('report-preview').innerHTML = '<div class="photo-pill ok">Отчёт сформирован: ' + rows.length + ' строк с колонкой «Статус»</div>';
+}
+
+/* ---- КНОПКА ЧП ---- */
+function sosOpen() {
+  if (DB.sos && !DB.sos.cleared) { renderSOS(); return; }
+  openModal('<div class="c-head"><span style="color:var(--danger);">🆘 Кнопка ЧП</span><button type="button" class="btn btn-out btn-sm" onclick="closeModal()">✕</button></div>' +
+    '<div class="alert-box"><b>При угрозе жизни — звоните 112.</b></div>' +
+    '<label>Тип ЧП</label><select id="sos-type">' + SOS_TYPES.map(t => '<option>' + t + '</option>').join('') + '</select>' +
+    '<div class="meta-line">Автоматом приложатся GPS, время и открытая заявка.</div>' +
+    '<button type="button" class="btn btn-dang btn-block" style="margin-top:10px;" onclick="sosGo()">ПОДНЯТЬ ТРЕВОГУ</button>');
+}
+function sosGo() {
+  const type = document.getElementById('sos-type').value;
+  getGPS(g => {
+    DB.sos = { who: ME, type: type, ts: Date.now(), gps: g || 'GPS недоступен', job: CUR || null, ack: false, cleared: false, muteUntil: 0, track: [{ ts: Date.now(), gps: g || 'GPS недоступен' }] };
+    save(); closeModal(); renderSOS();
+  });
+}
+function renderSOS() {
+  const b = document.getElementById('sos-banner');
+  if (DB.sos && !DB.sos.cleared) {
+    b.classList.add('active');
+    document.getElementById('sos-banner-info').textContent = fmtTime(DB.sos.ts) + ' • ' + DB.sos.type + ' • ' + DB.sos.who + ' • GPS: ' + DB.sos.gps + (DB.sos.job ? ' • заявка ' + DB.sos.job : '');
+    if (!DB.sos.ack && Date.now() > DB.sos.muteUntil) startBeep(); else stopBeep();
+    if (!sosTimer) sosTimer = setInterval(function () {
+      if (!DB.sos || DB.sos.cleared) { clearInterval(sosTimer); sosTimer = null; return; }
+      getGPS(g => { DB.sos.track.push({ ts: Date.now(), gps: g || 'GPS недоступен' }); save(); });
+    }, 5 * 60000);
+  } else { b.classList.remove('active'); stopBeep(); if (sosTimer) { clearInterval(sosTimer); sosTimer = null; } }
+}
+function startBeep() {
+  if (beepTimer) return;
+  try {
+    beepTimer = setInterval(function () {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(); const gn = ctx.createGain();
+      o.frequency.value = 880; gn.gain.value = 0.12;
+      o.connect(gn); gn.connect(ctx.destination); o.start();
+      setTimeout(() => { o.stop(); ctx.close(); }, 400);
+    }, 2000);
+  } catch (e) {}
+}
+function stopBeep() { if (beepTimer) { clearInterval(beepTimer); beepTimer = null; } }
+function sosMute() { if (DB.sos) { DB.sos.muteUntil = Date.now() + 5 * 60000; save(); stopBeep(); alert('Заглушено на 5 минут. Потом тревога повторится до нажатия «Принял».'); } }
+function sosAck() { if (DB.sos) { DB.sos.ack = true; DB.sos.hist = (DB.sos.hist || []); DB.sos.hist.push(fmtTime(Date.now()) + ' — принял ' + ME); save(); stopBeep(); renderSOS(); } }
+function sosClear() {
+  if (!DB.sos) return;
+  if (ROLE === 'coord' || DB.sos.who === ME) { DB.sos.cleared = true; save(); stopBeep(); renderSOS(); }
+  else alert('Снять тревогу может автор или координатор.');
+}
+
+/* ---- МОДАЛКА ---- */
+function openModal(html) { document.getElementById('modal-box').innerHTML = html; document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); document.getElementById('modal-box').innerHTML = ''; }
+
+/* ---- СТАРТ ---- */
+load();
+window.addEventListener('load', function () { renderSync(); });
+</script>
+</body>
+</html>
