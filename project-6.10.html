@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ТехСервис 6.10</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PT Sans",Arial,sans-serif;background:#eef2f7;color:#1c2b3a;font-size:16px;padding-bottom:76px}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:20;background:#1a5fd0;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:18px;flex:1}
+.menubtn{background:#fff;color:#1a5fd0;border:none;border-radius:10px;padding:9px 13px;font-size:15px;font-weight:bold;cursor:pointer}
+.verbadge{background:#0e3f96;border-radius:8px;padding:4px 8px;font-size:12px}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(20,40,80,.08)}
+.card h2{font-size:18px;color:#1a5fd0;margin-bottom:8px}
+.card h3{font-size:16px;margin:10px 0 6px}
+.small{color:#5b6b7d;font-size:14px;margin-bottom:6px}
+.kv{margin:2px 0;font-size:15px}
+.kv b{color:#1c2b3a}
+.btn{display:block;width:100%;border:none;border-radius:12px;background:#1a5fd0;color:#fff;font-size:17px;font-weight:bold;padding:14px;margin:8px 0;cursor:pointer;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#fff;color:#1a5fd0;border:2px solid #cfe0f8}
+.btn.warn{background:#e35d4b}
+.btn.ok{background:#2e9e5b}
+.btn.small{width:auto;display:inline-block;padding:8px 14px;font-size:14px;margin:4px 6px 4px 0}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn:active{transform:scale(.98)}
+.stephead{background:#f2f6fc;border-left:4px solid #1a5fd0;border-radius:8px;padding:8px 10px;font-weight:bold;font-size:15px;margin:10px 0 6px}
+.photo{width:100%;border-radius:10px;margin:6px 0;display:block}
+.phwrap{position:relative}
+.phlabel{position:absolute;left:8px;top:8px;background:#1a5fd0;color:#fff;font-size:12px;border-radius:8px;padding:3px 8px}
+.phlabel.gal{background:#7a4bd0}
+.phrow{display:flex;flex-wrap:wrap;gap:8px}
+.phrow img{width:120px;height:120px;object-fit:cover;border-radius:10px}
+.points{border:1px solid #dbe6f3;border-radius:10px;margin:6px 0}
+.prow{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid #e8eff8}
+.prow:last-child{border-bottom:none}
+.pcode{background:#eef3fb;color:#1a5fd0;font-weight:bold;border-radius:8px;padding:3px 8px;font-size:13px;min-width:40px;text-align:center}
+.pname{flex:1;font-size:15px}
+.pprice{color:#2e7d32;font-weight:bold;font-size:14px;white-space:nowrap}
+.pdel{background:#fbe9e7;color:#c0392b;border:none;border-radius:8px;padding:6px 10px;cursor:pointer}
+.used{opacity:.45}
+.used .pname:after{content:" — добавлен";color:#c0392b;font-size:12px}
+.group{font-weight:bold;background:#f2f6fc;padding:8px 10px;border-radius:8px;margin-top:8px;color:#1a5fd0}
+input[type=text],input[type=number],select{width:100%;padding:12px;border:2px solid #cfe0f8;border-radius:10px;font-size:16px;margin:6px 0}
+.checkrow{display:flex;gap:10px;align-items:center;background:#f2f6fc;border-radius:10px;padding:12px;margin:8px 0;font-size:16px}
+.checkrow input{width:22px;height:22px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #dbe6f3;display:flex;z-index:20}
+.navbtn{flex:1;border:none;background:none;padding:14px 0;font-size:16px;font-weight:bold;color:#5b6b7d;cursor:pointer}
+.navbtn.active{color:#1a5fd0}
+.overlay{position:fixed;inset:0;background:rgba(15,30,55,.55);z-index:30;display:flex;align-items:flex-start;justify-content:flex-start;padding:70px 16px}
+.menucard{background:#fff;border-radius:14px;padding:10px;min-width:240px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.menucard button{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;padding:13px 12px;border-radius:10px;cursor:pointer}
+.menucard button:hover{background:#f2f6fc}
+.video{width:100%;border-radius:12px;background:#000;min-height:220px}
+.scannerbox{background:#1c2b3a;border-radius:14px;padding:14px;color:#fff;margin-bottom:14px}
+.scannerbox input{background:#fff}
+.err{background:#fdecea;color:#b03a2e;border-radius:10px;padding:12px;margin:8px 0;font-size:14px}
+.okmsg{background:#e8f7ee;color:#1e7a46;border-radius:10px;padding:12px;margin:8px 0;font-size:14px}
+.badge{display:inline-block;background:#eef3fb;color:#1a5fd0;border-radius:8px;padding:3px 10px;font-size:13px;margin:2px 4px 2px 0;font-weight:bold}
+.badge.done{background:#e8f7ee;color:#1e7a46}
+.badge.inwork{background:#fff4de;color:#9a6b00}
+.badge.new{background:#eef3fb;color:#1a5fd0}
+.sos{position:fixed;right:14px;bottom:88px;z-index:25;background:#e35d4b;color:#fff;border:none;border-radius:30px;padding:13px 18px;font-size:15px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid #dbe6f3;padding:7px;text-align:left}
+th{background:#f2f6fc}
+.tagauto{background:#fff4de;color:#9a6b00;border-radius:6px;padding:1px 6px;font-size:11px}
+.menupanel{position:fixed;inset:0;z-index:40;background:#f4f7fb;overflow:auto;padding:16px}
+.menupanel .mbtn{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cfe0f8;color:#1a5fd0;font-size:17px;font-weight:bold;padding:16px;border-radius:12px;margin:8px 0;cursor:pointer}
+.center{ text-align:center}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <button class="menubtn hidden" id="btnMenu">☰ Меню</button>
+  <h1>ТехСервис</h1>
+  <span class="verbadge">6.10</span>
+</div>
+
+<!-- ВХОД -->
+<div class="wrap" id="vLogin">
+  <div class="card center">
+    <h2>ТехСервис — вход</h2>
+    <p class="small">Выберите роль</p>
+    <button class="btn" onclick="login('tech')">🔧 Войти техником</button>
+    <button class="btn sec" onclick="login('coord')">🗂 Войти координатором</button>
+  </div>
+</div>
+
+<!-- СКАНЕР -->
+<div class="wrap hidden" id="vScanner">
+  <div class="scannerbox">
+    <h2 style="color:#fff">📷 Камера включена</h2>
+    <p class="small" style="color:#cfe0f8">Наведите на серийный номер. Если браузер распознал — заявка откроется сама. Или введите цифры вручную.</p>
+    <video id="cam" class="video" autoplay playsinline muted></video>
+    <div class="err hidden" id="camErr"></div>
+    <input type="text" id="serialInput" placeholder="Серийный номер, например RU3291759476" inputmode="text">
+    <button class="btn" onclick="openBySerial()">🔍 Открыть заявку</button>
+    <p class="small" style="color:#cfe0f8">Сработает и полный номер, и одни цифры: 3291759476</p>
+  </div>
+</div>
+
+<!-- ЗАЯВКИ -->
+<div class="wrap hidden" id="vClaims">
+  <div class="card">
+    <h2>📋 Заявки</h2>
+    <div id="claimsList"></div>
+  </div>
+</div>
+
+<!-- ЗАЯВКА -->
+<div class="wrap hidden" id="vClaim">
+  <div id="claimBody"></div>
+</div>
+
+<!-- ОКНО ПУНКТОВ -->
+<div class="menupanel hidden" id="vPoints">
+  <div class="card">
+    <h2>＋ Добавить пункт</h2>
+    <input type="text" id="pointSearch" placeholder="Поиск: название или код" oninput="renderPointsPick()">
+    <div id="pointsPickList"></div>
+    <button class="btn sec" onclick="closePoints()">Готово</button>
+    <p class="small">Пункт добавляется один раз. Пункты 1 (выезд) и 1.1 (по городу) добавляются автоматически и техником не выбираются.</p>
+  </div>
+</div>
+
+<!-- МЕНЮ -->
+<div class="menupanel hidden" id="vMenu">
+  <div class="card">
+    <h2>☰ Меню</h2>
+    <button class="mbtn" onclick="go('scanner')">📷 Сканер серийника</button>
+    <button class="mbtn" onclick="go('claims')">📋 Заявки</button>
+    <button class="mbtn" style="color:#c0392b;border-color:#f3c1b8" onclick="logout()">🚪 Выход</button>
+    <button class="btn sec" onclick="hideMenu()">Закрыть</button>
+  </div>
+</div>
+
+<!-- КООРДИНАТОР -->
+<div class="wrap hidden" id="vCoord">
+  <div class="card">
+    <h2>🗂 Доска координатора</h2>
+    <div id="coordBoard"></div>
+  </div>
+  <div class="card">
+    <h2>＋ Подать заявку</h2>
+    <input type="text" id="cAddr" placeholder="Адрес: город, улица, дом, магазин">
+    <input type="text" id="cSerial" placeholder="Серийный номер">
+    <input type="text" id="cProblem" placeholder="Проблема: не морозит камера и т.п.">
+    <button class="btn" onclick="submitClaim()">Подать заявку</button>
+  </div>
+  <div class="card">
+    <h2>🧾 Отчёт по закрытым заявкам</h2>
+    <div id="coordReport"></div>
+  </div>
+</div>
+
+<button class="sos" onclick="location.href='tel:112'">🚨 ЧП 112</button>
+
+<div class="bottomnav hidden" id="bottomnav">
+  <button class="navbtn" id="nbScan" onclick="go('scanner')">📷 Сканер</button>
+  <button class="navbtn" id="nbClaims" onclick="go('claims')">📋 Заявки</button>
+</div>
+
+<script>
+// ===== Данные =====
+const PRICE=[
+ {c:'3',n:'Диагностика второй и последующей единицы (при нахождении более 1 ед. в точке)',p:300,g:'Обслуживание и прочее'},
+ {c:'4',n:'Ремонт электросхемы',p:500,g:'Электрика и управление'},
+ {c:'5',n:'Замена компрессора (замена компрессора, установка фильтров, вакуумирование, заправка фреоном, проверка работоспособности)',p:3700,g:'Холодильный контур'},
+ {c:'6',n:'Замена фреонового конденсатора, испарителя (замена конденсатора, вакуумирование, заправка фреоном, проверка работоспособности)',p:3700,g:'Холодильный контур'},
+ {c:'7',n:'Устранение утечки в холодильном контуре (определение места, устранение, вакуумирование, заправка фреоном, проверка работоспособности)',p:2700,g:'Холодильный контур'},
+ {c:'8',n:'Замена фильтра (установка фильтра, вакуумирование, заправка фреоном, проверка работоспособности)',p:2300,g:'Холодильный контур'},
+ {c:'9',n:'Профилактические работы (чистка конденсатора, промывка и продувка дренажной системы, замена лампы при необходимости)',p:550,g:'Обслуживание и прочее'},
+ {c:'10',n:'Ремонт капиллярной трубки — витрина, ванна, горка (замена или продувка с высоким давлением, вакуумирование, заправка фреоном, проверка)',p:2700,g:'Холодильный контур'},
+ {c:'11.1',n:'Замена электронного блока управления — встроенный холод и потребитель выносного холода (без датчика)',p:1730,g:'Электрика и управление'},
+ {c:'11.2',n:'Замена электронного блока управления — встроенный холод и потребитель выносного холода (с датчиком)',p:2000,g:'Электрика и управление'},
+ {c:'12',n:'Замена электродвигателя вентилятора испарителя',p:2400,g:'Электрика и управление'},
+ {c:'13',n:'Замена таймера, кнопки, дресселя, стартера, пускозащитного реле, лампы',p:800,g:'Электрика и управление'},
+ {c:'14',n:'Замена контактора, магнитного пускателя, термостата, датчика температуры, датчика давления',p:1700,g:'Электрика и управление'},
+ {c:'15',n:'Заправка хладагентом и маслом. Хладагент для встроенного холода (КП)',p:800,g:'Холодильный контур'},
+ {c:'16',n:'Регулировка блока управления, электронной платы (встроенный холод и потребитель выносного холода)',p:500,g:'Электрика и управление'},
+ {c:'17.1',n:'Замена нагревательного элемента — ТЭН оттайки испарителя (прилавок, шкаф, горка, ванна и т.п.)',p:1500,g:'Двери и обогрев'},
+ {c:'17.2',n:'Замена нагревательного элемента — ТЭН оттайки поддона испарителя, дренажной системы',p:700,g:'Двери и обогрев'},
+ {c:'18',n:'Замена резины (уплотнитель 1-кам/холод.)',p:700,g:'Двери и обогрев'},
+ {c:'19',n:'Замена резины (уплотнитель 2-кам/холод.)',p:1200,g:'Двери и обогрев'},
+ {c:'20',n:'Частичное восстановление эластичности резины и уплотнения двери. Ремонт двери',p:500,g:'Двери и обогрев'},
+ {c:'21',n:'Замена двери 1-кам/холод.',p:1000,g:'Двери и обогрев'},
+ {c:'22',n:'Замена двери 2-кам/холод.',p:1500,g:'Двери и обогрев'},
+ {c:'23',n:'Замена сетевого кабеля',p:400,g:'Электрика и управление'},
+ {c:'24',n:'Иные работы: оцениваются по факту затраченного времени, норма 1н/час',p:500,g:'Обслуживание и прочее'},
+ {c:'25',n:'Замена электродвигателя вентилятора конденсатора',p:2100,g:'Электрика и управление'},
+ {c:'26',n:'Установка электромагнитного замка (при возможности установки)',p:900,g:'Двери и обогрев'},
+ {c:'27',n:'Ремонт двери, устранение шумов',p:500,g:'Двери и обогрев'}
+];
+const PRICE_BY_CODE={}; PRICE.forEach(p=>PRICE_BY_CODE[p.c]=p);
+const TECHS=['Ахмед','Ислам','Магомед'];
+
+function demoDb(){
+  return {claims:[
+   {id:1,num:'Т-2101',addr:'г. Грозный, пр. Путина, 12, Маг. «Вкус»',serial:'RU3291759101',problem:'Не морозит верхняя полка',date:'28.12.2026',status:'done',tech:'Ахмед',photosBefore:[],photosAfter:[],points:[{c:'13'}],parts:[],km:0,susp:[],fixok:false,checked:true,closedAt:'28.12.2026 15:40',note:''},
+   {id:2,num:'Т-2102',addr:'г. Грозный, ул. Димаева, 8, Кафе «Нихо»',serial:'RU3291759102',problem:'Лужа под витриной',date:'28.12.2026',status:'done',tech:'Ислам',photosBefore:[],photosAfter:[],points:[{c:'7'}],parts:[],km:0,susp:[],fixok:false,checked:true,closedAt:'28.12.2026 17:10',note:''},
+   {id:3,num:'Т-2103',addr:'с. Гойты, ул. Мичурина, 3, Маг. «Барз»',serial:'RU3291759103',problem:'Шумит компрессор',date:'29.12.2026',status:'inwork',tech:'Магомед',photosBefore:[],photosAfter:[],points:[],parts:[],km:0,susp:[],fixok:false,checked:false,closedAt:'',note:''},
+   {id:4,num:'Т-2104',addr:'г. Урус-Мартан, ул. Первомайская, 44, Маг. «Марта»',serial:'RU3291759104',problem:'Не включается',date:'29.12.2026',status:'new',tech:'',photosBefore:[],photosAfter:[],points:[],parts:[],km:0,susp:[],fixok:false,checked:false,closedAt:'',note:''},
+   {id:5,num:'Т-2105',addr:'г. Гудермес, ул. Эспаева, 21, Маг. «Даймохк»',serial:'RU3291759105',problem:'Обмерзает задняя стенка',date:'30.12.2026',status:'inwork',tech:'Ахмед',photosBefore:[],photosAfter:[],points:[],parts:[],km:0,susp:[],fixok:false,checked:false,closedAt:'',note:''},
+   {id:6,num:'Т-2106',addr:'г. Грозный, ул. Маяковского, 100, Маг. «Заза»',serial:'RU3291759106',problem:'Течёт вода из-под дверцы',date:'31.12.2026',status:'new',tech:'',photosBefore:[],photosAfter:[],points:[],parts:[],km:0,susp:[],fixok:false,checked:false,closedAt:'',note:''},
+   {id:7,num:'Т-2107',addr:'с. Чермен, ул. Центральная, 5, Частный дом',serial:'RU3291759107',problem:'Не морозит камера',date:'01.01.2027',status:'new',tech:'',photosBefore:[],photosAfter:[],points:[],parts:[],km:0,susp:[],fixok:false,checked:false,closedAt:'',note:'Бузоева Диана'},
+   {id:8,num:'Т-2108',addr:'г. Грозный, ул. Исаева, 25, Маг. «Асхан»',serial:'RU3291759476',problem:'Не морозит камера',date:'01.01.2027',status:'new',tech:'',photosBefore:[],photosAfter:[],points:[],parts:[],km:0,susp:[],fixok:false,checked:false,closedAt:'',note:''}
+  ],log:[{who:'Ахмед',ts:'сегодня 16:02'},{who:'Ислам',ts:'сегодня 14:48'},{who:'Магомед',ts:'сегодня 13:20'}]};
+}
+let db=null, cur=null, camStream=null;
+function load(){ try{ db=JSON.parse(localStorage.getItem('tehservice610')); }catch(e){ db=null; } if(!db||!db.claims) db=demoDb(); }
+function save(){ try{ localStorage.setItem('tehservice610',JSON.stringify(db)); }catch(e){} }
+function esc(s){ const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
+function claim(id){ return db.claims.find(c=>c.id===id); }
+function findSerial(s){ s=String(s||'').replace(/\s+/g,'').toUpperCase(); const digits=s.replace(/\D/g,''); return db.claims.find(c=> c.serial.toUpperCase()===s || c.serial.replace(/\D/g,'')===digits && digits.length>=5 ); }
+
+// ===== Навигация =====
+function show(id){ ['vLogin','vScanner','vClaims','vClaim','vCoord'].forEach(v=>document.getElementById(v).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.getElementById('bottomnav').classList.toggle('hidden', id==='vLogin');
+  document.getElementById('btnMenu').classList.toggle('hidden', id==='vLogin');
+  document.getElementById('nbScan').classList.toggle('active', id==='vScanner');
+  document.getElementById('nbClaims').classList.toggle('active', id!=='vScanner' && id!=='vLogin');
+}
+function login(role){
+  if(role==='tech'){ show('vScanner'); startCam(); }
+  else { show('vCoord'); renderCoord(); }
+  db.log.unshift({who: role==='tech'?'техник':'координатор', ts:'сейчас'}); save();
+}
+function logout(){ stopCam(); db=null; localStorage.removeItem('tehservice610'); load(); show('vLogin'); }
+function go(v){ hideMenu();
+  if(v==='scanner'){ show('vScanner'); startCam(); }
+  else if(v==='claims'){ show('vClaims'); renderClaims(); }
+}
+function hideMenu(){ document.getElementById('vMenu').classList.add('hidden'); }
+document.getElementById('btnMenu').addEventListener('click',()=>{ document.getElementById('vMenu').classList.remove('hidden'); });
+
+// ===== Камера =====
+async function startCam(){
+  const v=document.getElementById('cam'), err=document.getElementById('camErr');
+  err.classList.add('hidden');
+  if(camStream) return;
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    v.srcObject=camStream; scanLoop();
+  }catch(e){
+    err.textContent='Камера недоступна: '+(e.name==='NotAllowedError'?'запрещена в настройках браузера — разрешите доступ к камере':e.name==='NotFoundError'?'камера не найдена на устройстве':'камера занята другим приложением')+'. Серийник можно ввести вручную ниже.';
+    err.classList.remove('hidden');
+  }
+}
+function stopCam(){ if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; } }
+async function scanLoop(){
+  if(!('BarcodeDetector' in window)) return;
+  try{
+    const det=new BarcodeDetector();
+    const v=document.getElementById('cam');
+    const tick=async()=>{ if(!camStream){return;} try{ const codes=await det.detect(v); if(codes.length){ openBySerial(codes[0].rawValue); return; } }catch(e){} setTimeout(tick,800); };
+    tick();
+  }catch(e){}
+}
+function openBySerial(val){
+  const s=val!=null?val:document.getElementById('serialInput').value;
+  const c=findSerial(s);
+  if(!c){ alert('Заявка по такому серийнику не найдена. Проверьте цифры или откройте через «☰ Меню» → «Заявки».'); return; }
+  document.getElementById('serialInput').value='';
+  openClaim(c.id);
+}
+
+// ===== Список заявок =====
+function statusBadge(c){
+  if(c.status==='done') return '<span class="badge done">✅ Закрыта</span>';
+  if(c.status==='inwork') return '<span class="badge inwork">🔧 В работе</span>';
+  return '<span class="badge new">🆕 Новая</span>';
+}
+function renderClaims(){
+  const box=document.getElementById('claimsList');
+  box.innerHTML=db.claims.map(c=>
+    '<div class="card" style="box-shadow:none;border:1px solid #dbe6f3">'
+    +'<h3>'+esc(c.num)+' '+statusBadge(c)+'</h3>'
+    +'<p class="kv"><b>Адрес:</b> '+esc(c.addr)+'</p>'
+    +'<p class="kv"><b>Серийник:</b> '+esc(c.serial)+'</p>'
+    +'<p class="kv"><b>Проблема:</b> '+esc(c.problem)+' • дата: '+esc(c.date)+'</p>'
+    +'<button class="btn small" onclick="openClaim('+c.id+')">Открыть</button>'
+    +'</div>').join('');
+}
+function openClaim(id){ cur=claim(id); stopCam(); show('vClaim'); renderClaim(); }
+
+// ===== Карточка заявки =====
+function photoBlock(arr,title){
+  if(!arr.length) return '';
+  return '<h3>'+title+'</h3><div class="phrow">'+arr.map(p=>
+    '<div class="phwrap"><img src="'+p.src+'" alt="фото">'
+    +(p.gallery?'<span class="phlabel gal">фото добавлено из галереи</span>':'')+'</div>').join('')+'</div>';
+}
+function pointsSum(c){
+  let s=100; // пункт 1 выезд — на каждой заявке
+  if(/грозный/i.test(c.addr)) s+=100; // 1.1 по городу
+  c.points.forEach(p=>{ s+=(PRICE_BY_CODE[p.c]||{p:0}).p; });
+  return s;
+}
+function reportString(c){
+  let codes=['1']; if(/грозный/i.test(c.addr)) codes.push('1.1');
+  codes=codes.concat(c.points.map(p=>p.c));
+  return codes.join('/');
+}
+function renderClaim(){
+  const c=cur; if(!c){ show('vClaims'); return; }
+  const hasFirst=c.photosBefore.length>0;
+  const finishing=c.fixok;
+  let h='';
+  h+='<div class="card"><h2>'+esc(c.num)+' '+statusBadge(c)+'</h2>'
+   +'<p class="kv"><b>Адрес:</b> '+esc(c.addr)+'</p>'
+   +'<p class="kv"><b>Серийник:</b> '+esc(c.serial)+'</p>'
+   +'<p class="kv"><b>Проблема:</b> '+esc(c.problem)+' • дата: '+esc(c.date)+'</p>'
+   +'<button class="btn sec" onclick="showMap()">🗺 Показать на карте</button></div>';
+
+  if(c.status==='done'){
+    h+='<div class="card"><h2>✅ Заявка закрыта</h2>'
+     +'<p class="kv"><b>Запись:</b> '+esc(reportString(c))+'</p>'
+     +'<p class="kv"><b>Итого:</b> '+pointsSum(c)+' ₽</p>'
+     +photoBlock(c.photosBefore,'Фото «до»')+photoBlock(c.photosAfter,'Фото внешнего вида («после всех работ»)')
+     +(c.note?'<p class="kv"><b>Комментарий:</b> '+esc(c.note)+'</p>':'')+'</div>';
+    document.getElementById('claimBody').innerHTML=h; return;
+  }
+
+  if(!hasFirst && !finishing){
+    h+='<div class="card"><div class="stephead">Шаг 1 — первое фото или проверка</div>'
+     +'<p class="small">Выберите одно из двух:</p>'
+     +'<button class="btn" onclick="shootBefore(false)">📷 Сделать первое фото «до»</button>'
+     +'<button class="btn sec" onclick="shootBefore(true)">🖼 Добавить из галереи</button>'
+     +'<button class="btn ok" onclick="pressFixOK()">❄️ Холодильник работает исправно</button>'
+     +'<p class="small">Фото из галереи будет помечено «фото добавлено из галереи». Пункты ремонта откроются после первого фото.</p></div>';
+  }
+
+  if(hasFirst){
+    h+='<div class="card">'+photoBlock(c.photosBefore,'📷 Фото «до»')
+     +'<button class="btn sec" onclick="shootBefore(false)">📷 Ещё фото «до»</button>'
+     +'<button class="btn sec" onclick="shootBefore(true)">🖼 Добавить из галереи</button>'
+     +'<h3>2.4 Пункты работы</h3>'
+     +(c.points.length?'<div class="points">'+c.points.map(p=>{
+        const pr=PRICE_BY_CODE[p.c];
+        return '<div class="prow"><span class="pcode">'+esc(p.c)+'</span><span class="pname">'+esc(pr?pr.n:'')+'</span><span class="pprice">'+(pr?pr.p+' ₽':'')+'</span><button class="pdel" onclick="delPoint(\''+p.c+'\')">✕</button></div>';
+      }).join('')+'</div>':'<p class="small">Пунктов пока нет</p>')
+     +'<button class="btn" onclick="openPoints()">＋ Добавить пункт</button>'
+     +'<h3>2.5 Запчасти (без цен)</h3>'
+     +(c.parts.length?c.parts.map((p,i)=>'<p class="kv">• '+esc(p.n)+' — '+p.q+' шт. <button class="pdel" onclick="delPart('+i+')">✕</button></p>').join(''):'<p class="small">Запчастей пока нет</p>')
+     +'<button class="btn sec" onclick="addPart()">＋ Добавить запчасть</button>'
+     +'<h3>2.6 Километраж</h3>'
+     +(c.km?'<p class="kv">Пробег за город: '+c.km+' км × 2 × 19 ₽ = <b>'+c.km*2*19+' ₽</b></p>':'<p class="small">Километраж не указан</p>')
+     +'<button class="btn sec" onclick="addKm()">🚗 Километраж из навигатора</button>'
+     +'<h3>Приостановки</h3>'
+     +(c.susp.length?c.susp.map(s=>'<p class="kv">⏸ '+esc(s.reason)+' — '+esc(s.time)+'</p>').join(''):'<p class="small">Приостановок нет</p>')
+     +'<button class="btn sec" onclick="addSusp()">⏸ Приостановить работу</button>'
+     +'<button class="btn warn" onclick="clientAway()">📞 Клиент недоступен</button>'
+     +'<button class="btn" onclick="toFinish()">→ К завершению</button></div>';
+  }
+
+  if(finishing){
+    h+='<div class="card"><div class="stephead">Завершение заявки</div>'
+     +'<h3>📷 Фото внешнего вида («после всех работ»)</h3>'
+     +(c.photosAfter.length?'<div class="phrow">'+c.photosAfter.map(p=>'<img src="'+p.src+'" alt="после">').join('')+'</div>':'<p class="small">Фото внешнего вида ещё не сделано</p>')
+     +'<button class="btn" onclick="shootAfter(false)">📷 Сделать фото внешнего вида</button>'
+     +'<button class="btn sec" onclick="shootAfter(true)">🖼 Добавить из галереи</button>'
+     +'<label class="checkrow"><input type="checkbox" id="chkAll" '+(c.checked?'checked':'')+' onchange="cur.checked=this.checked;save();renderClaim()"> Всё проверено</label>'
+     +'<button class="btn ok" '+(c.photosAfter.length&&c.checked?'':'disabled')+' onclick="closeClaim()">✅ Закрыть заявку</button></div>';
+  }
+  document.getElementById('claimBody').innerHTML=h;
+}
+
+// ===== Фото =====
+function pickPhoto(target,gallery){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  if(!gallery) inp.setAttribute('capture','environment');
+  inp.onchange=()=>{ const f=inp.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ const img=new Image();
+      img.onload=()=>{ const cv=document.createElement('canvas'); const k=Math.min(1,640/Math.max(img.width,img.height));
+        cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        const src=cv.toDataURL('image/jpeg',0.6);
+        if(target==='before') cur.photosBefore.push({src:src,gallery:gallery});
+        else cur.photosAfter.push({src:src,gallery:gallery});
+        if(cur.status==='new'){ cur.status='inwork'; if(!cur.tech) cur.tech='Ахмед'; }
+        save(); renderClaim();
+      };
+      img.src=r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+function shootBefore(g){ pickPhoto('before',g); }
+function shootAfter(g){ pickPhoto('after',g); }
+function pressFixOK(){ cur.fixok=true; if(cur.status==='new'){ cur.status='inwork'; if(!cur.tech) cur.tech='Ахмед'; } save(); renderClaim(); }
+function toFinish(){ cur.fixok=true; save(); renderClaim(); }
+
+// ===== Пункты =====
+let pickMode=false;
+function openPoints(){ pickMode=true; document.getElementById('pointSearch').value=''; renderPointsPick(); document.getElementById('vPoints').classList.remove('hidden'); }
+function closePoints(){ pickMode=false; document.getElementById('vPoints').classList.add('hidden'); renderClaim(); }
+function renderPointsPick(){
+  const q=document.getElementById('pointSearch').value.trim().toLowerCase();
+  const used={}; cur.points.forEach(p=>used[p.c]=true);
+  const groups=[]; PRICE.forEach(p=>{ if(!groups.includes(p.g)) groups.push(p.g); });
+  let h='';
+  groups.forEach(g=>{
+    const items=PRICE.filter(p=>p.g===g && (!q || p.c.toLowerCase().includes(q) || p.n.toLowerCase().includes(q)));
+    if(!items.length) return;
+    h+='<div class="group">'+g+'</div>';
+    items.forEach(p=>{
+      const isUsed=used[p.c];
+      h+='<div class="prow'+(isUsed?' used':'')+'"><span class="pcode">'+p.c+'</span><span class="pname">'+esc(p.n)+'</span><span class="pprice">'+p.p+' ₽</span>'
+        +(isUsed?'':'<button class="btn small" onclick="addPoint(\''+p.c+'\')">＋</button>')+'</div>';
+    });
+  });
+  if(!h) h='<p class="small">Ничего не найдено</p>';
+  document.getElementById('pointsPickList').innerHTML=h;
+}
+function addPoint(code){
+  if(cur.points.some(p=>p.c===code)){ alert('Этот пункт уже добавлен — каждый пункт ставится один раз.'); return; }
+  cur.points.push({c:code}); save(); renderPointsPick();
+}
+function delPoint(code){ cur.points=cur.points.filter(p=>p.c!==code); save(); renderClaim(); }
+
+// ===== Запчасти, км, приостановки =====
+function addPart(){ const n=prompt('Название запчасти:'); if(!n) return; const q=parseInt(prompt('Количество:','1')||'1',10)||1; cur.parts.push({n:n,q:q}); save(); renderClaim(); }
+function delPart(i){ cur.parts.splice(i,1); save(); renderClaim(); }
+function addKm(){ const km=parseFloat(prompt('Километраж за город (в одну сторону):','0')||'0'); if(!km) return; cur.km=km; save(); renderClaim(); }
+function addSusp(){ const r=prompt('Причина приостановки:'); if(!r) return; const t=new Date(); cur.susp.push({reason:r,time:t.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}); save(); renderClaim(); }
+function clientAway(){ const t=new Date(); const until=new Date(t.getTime()+20*60000);
+  cur.susp.push({reason:'Клиент недоступен (таймер до '+until.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+')',time:t.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});
+  save(); renderClaim(); }
+
+// ===== Завершение =====
+function closeClaim(){
+  if(!cur.photosAfter.length || !cur.checked){ return; }
+  cur.status='done'; cur.closedAt=new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  save(); show('vClaims'); renderClaims();
+}
+
+// ===== Карта =====
+function showMap(){
+  const url='https://yandex.ru/maps/?text='+encodeURIComponent(cur.addr);
+  window.open(url,'_blank');
+}
+
+// ===== Координатор =====
+function renderCoord(){
+  const b=document.getElementById('coordBoard');
+  b.innerHTML=db.claims.map(c=>{
+    let act='';
+    if(c.status==='new') act='<button class="btn small" onclick="assign('+c.id+')">Назначить технику</button>';
+    if(c.status==='inwork') act='<span class="badge inwork">🔧 '+esc(c.tech)+'</span>';
+    if(c.status==='done') act='<span class="badge done">✅ '+esc(c.closedAt)+'</span>';
+    return '<div class="card" style="box-shadow:none;border:1px solid #dbe6f3"><h3>'+esc(c.num)+' '+statusBadge(c)+'</h3>'
+      +'<p class="kv"><b>Адрес:</b> '+esc(c.addr)+'</p>'
+      +'<p class="kv"><b>Серийник:</b> '+esc(c.serial)+'</p>'
+      +'<p class="kv"><b>Проблема:</b> '+esc(c.problem)+'</p>'
+      +'<p class="kv">'+act+'</p></div>';
+  }).join('')+'<p class="small">Последний раз в сети — техники: '+db.log.slice(0,3).map(l=>esc(l.who)+' ('+esc(l.ts)+')').join(', ')+'</p>';
+
+  const done=db.claims.filter(c=>c.status==='done');
+  document.getElementById('coordReport').innerHTML= done.length?
+    '<table><tr><th>Заявка</th><th>Запись пунктов</th><th>Итого</th></tr>'
+    +done.map(c=>'<tr><td>'+esc(c.num)+'</td><td>'+esc(reportString(c))+'</td><td>'+pointsSum(c)+' ₽</td></tr>').join('')+'</table>'
+    :'<p class="small">Закрытых заявок пока нет</p>';
+}
+function assign(id){
+  const c=claim(id);
+  const t=prompt('Назначить технику: '+TECHS.join(', '),TECHS[0]); if(!t) return;
+  c.tech=t; c.status='inwork'; save(); renderCoord();
+}
+function submitClaim(){
+  const a=document.getElementById('cAddr').value.trim();
+  const s=document.getElementById('cSerial').value.trim();
+  const p=document.getElementById('cProblem').value.trim();
+  if(!a||!s||!p){ alert('Заполните адрес, серийник и проблему.'); return; }
+  const num='Т-'+(2108+db.claims.filter(c=>/^\d+$/.test(c.num.replace('Т-',''))).length+1);
+  db.claims.push({id:Date.now(),num:num,addr:a,serial:s,problem:p,date:new Date().toLocaleDateString('ru-RU'),status:'new',tech:'',photosBefore:[],photosAfter:[],points:[],parts:[],km:0,susp:[],fixok:false,checked:false,closedAt:'',note:''});
+  document.getElementById('cAddr').value='';document.getElementById('cSerial').value='';document.getElementById('cProblem').value='';
+  save(); renderCoord();
+}
+
+// ===== Старт =====
+load();
+if(db && db.role==='tech'){ show('vScanner'); } else { show('vLogin'); }
+</script>
+</body>
+</html>
