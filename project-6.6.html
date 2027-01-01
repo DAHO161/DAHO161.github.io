@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Проект 6.6 • ТЕХНИКА</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+body{background:#e8ebf3;min-height:100vh;color:#1a2340}
+.hdr{background:#fff;padding:14px 16px 12px;border-bottom:3px solid #1e3a8a;position:sticky;top:0;z-index:40}
+.hdr .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hdr h1{font-size:20px;color:#1e3a8a;font-weight:800;line-height:1.2}
+.hdr .sub{font-size:12px;color:#64748b;margin-top:2px}
+.badge66{display:inline-block;background:#dbeafe;color:#1e3a8a;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;vertical-align:middle;margin-left:4px}
+.btn{border:none;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:600;cursor:pointer;background:#1d4ed8;color:#fff}
+.btn:active{opacity:.85}
+.btn.gray{background:#fff;color:#334155;border:1px solid #cbd5e1}
+.btn.green{background:#15803d}
+.btn.orange{background:#c2610c}
+.btn.red{background:#b91c1c}
+.btn.small{padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.syncbar{background:#fff;padding:8px 16px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#475569}
+.syncbar .warn{background:#fef3c7;color:#92400e;border-radius:8px;padding:4px 10px;font-weight:700;font-size:12px}
+.syncbar .ok{background:#dcfce7;color:#166534;border-radius:8px;padding:4px 10px;font-weight:700;font-size:12px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px rgba(15,23,42,.08);margin-bottom:14px}
+.card h3{font-size:17px;color:#1e3a8a;margin-bottom:8px}
+.line{font-size:14.5px;line-height:1.5;color:#1a2340;margin-bottom:3px}
+.line b{color:#0f172a}
+.tag{display:inline-block;border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:700;margin-left:8px;vertical-align:middle}
+.t-free{background:#dcfce7;color:#166534}
+.t-mine{background:#fef9c3;color:#854d0e}
+.t-susp{background:#ffedd5;color:#c2610c}
+.t-susp-old{background:#fee2e2;color:#b91c1c}
+.t-done{background:#e2e8f0;color:#475569}
+.rowbtn{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.itemchip{display:inline-flex;align-items:center;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:6px 10px;font-size:13px;margin:0 6px 6px 0}
+.itemchip.done{background:#dcfce7;border-color:#86efac;color:#166534;font-weight:700}
+.itemchip.new{background:#fef9c3;border-color:#fde047}
+.modalbg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:88vh;overflow:auto}
+.modal h2{font-size:17px;color:#0f172a;margin-bottom:10px}
+.modal input[type=text],.modal input[type=number],.modal select,.modal textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px;font-size:15px;margin-bottom:10px}
+.videoBox{background:#000;border-radius:14px;width:100%;height:300px;position:relative;overflow:hidden}
+.videoBox video{width:100%;height:100%;object-fit:cover}
+.scanMsg{font-size:14px;color:#475569;margin-top:10px;line-height:1.45}
+.scanOk{color:#15803d;font-weight:700}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;z-index:50}
+.nav button{flex:1;border:none;background:none;padding:12px 4px;font-size:14.5px;font-weight:700;color:#475569;cursor:pointer}
+.nav button.on{color:#1d4ed8}
+.chp{position:fixed;right:16px;bottom:76px;width:64px;height:64px;border-radius:50%;background:#dc2626;color:#fff;font-size:20px;font-weight:900;border:3px solid #fff;box-shadow:0 4px 14px rgba(220,38,38,.5);z-index:60;cursor:pointer}
+.chp.alarm{animation:blink 1s infinite}
+@keyframes blink{0%,49%{background:#dc2626}50%,100%{background:#7f1d1d}}
+.menu-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:90;display:none}
+.menu-panel{position:absolute;top:0;left:0;bottom:0;width:78%;max-width:320px;background:#fff;padding:18px;border-radius:0 16px 16px 0}
+.menu-panel a{display:block;padding:13px 10px;font-size:16px;font-weight:600;color:#1a2340;border-radius:10px;text-decoration:none;cursor:pointer}
+.menu-panel a:active{background:#eef2ff}
+.timerBox{background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700;color:#92400e;margin-bottom:10px}
+label.fld{display:block;font-size:13px;color:#475569;margin-bottom:4px}
+.filelbl{display:inline-block;background:#f1f5f9;border:1px dashed #94a3b8;border-radius:10px;padding:9px 12px;font-size:13px;cursor:pointer;margin:0 6px 6px 0}
+.oknote{color:#15803d;font-weight:700;font-size:13px}
+h4.sec{font-size:15px;color:#1e3a8a;margin:14px 0 8px}
+</style>
+</head>
+<body>
+
+<div id="hdr" style="display:none">
+  <div class="hdr">
+    <div class="top">
+      <div>
+        <h1 id="hdrTitle">Проект 6.6 • ТЕХНИКА <span class="badge66">v1.8</span></h1>
+        <div class="sub" id="hdrSub">Проект 6.6</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn gray small" onclick="syncNow()">🔄 Обновить</button>
+        <button class="btn gray small" onclick="logout()">Выход</button>
+      </div>
+    </div>
+  </div>
+  <div class="syncbar"><span id="syncTxt">Синхронизация…</span><span id="syncBadge"></span></div>
+</div>
+
+<!-- ВХОД -->
+<div id="scr-login" class="wrap" style="padding-top:60px">
+  <div class="card" style="text-align:center;padding:28px 18px">
+    <div style="font-size:40px">🧰</div>
+    <h3 style="font-size:22px;margin:10px 0 2px">Проект 6.6 • ТЕХНИКА</h3>
+    <div style="font-size:13px;color:#64748b;margin-bottom:20px">Версия v1.8 • сборка 6.6</div>
+    <button class="btn" style="width:100%;margin-bottom:10px" onclick="login('tech')">Вход: ТЕХНИК</button>
+    <button class="btn gray" style="width:100%;margin-bottom:16px" onclick="login('coord')">Вход: КООРДИНАТОР</button>
+    <button class="btn gray small" onclick="resetDemo()">Сброс демо-данных</button>
+  </div>
+</div>
+
+<!-- СКАНЕР (главный экран техника) -->
+<div id="scr-scan" class="wrap" style="display:none">
+  <div class="card">
+    <h3>📷 Сканер серийного номера (п. 2.3)</h3>
+    <div class="videoBox"><video id="vid" autoplay playsinline muted></video></div>
+    <div class="scanMsg" id="scanMsg">Запускаю камеру…</div>
+    <div class="rowbtn">
+      <button class="btn gray" onclick="manualSerial()">Ручной ввод серийника</button>
+      <button class="btn" onclick="manualSerial()">Найти</button>
+    </div>
+    <div class="rowbtn">
+      <button class="btn gray" onclick="cantScan()">Не удаётся сканировать</button>
+      <button class="btn gray" onclick="plateTorn()">Шильдик сорван</button>
+      <button class="btn gray" onclick="startCamera()">↻ Повторить включение камеры</button>
+    </div>
+    <div style="font-size:12.5px;color:#64748b;margin-top:10px">Каждый скан фиксирует GPS-координаты. Скан находит заявку по серийнику: подходит и полный код (RU…), и одни цифры.</div>
+  </div>
+</div>
+
+<!-- СПИСОК ЗАЯВОК -->
+<div id="scr-list" class="wrap" style="display:none">
+  <div class="rowbtn" style="margin-bottom:12px">
+    <button class="btn gray small" id="tabFree" onclick="setTab('free')">Свободные</button>
+    <button class="btn gray small" id="tabMine" onclick="setTab('mine')">Мои</button>
+    <button class="btn gray small" id="tabDone" onclick="setTab('done')">Закрытые</button>
+  </div>
+  <div id="listBox"></div>
+</div>
+
+<!-- КАРТОЧКА ЗАЯВКИ (техник) -->
+<div id="scr-detail" class="wrap" style="display:none"><div id="detailBox"></div></div>
+
+<!-- КООРДИНАТОР -->
+<div id="scr-coord" class="wrap" style="display:none">
+  <div class="card">
+    <h3>Доска заявок</h3>
+    <div class="rowbtn" style="margin-bottom:10px">
+      <button class="btn" onclick="newReqModal()">+ Новая заявка</button>
+      <button class="btn gray" onclick="exportCSV()">Сформировать отчёт сейчас</button>
+    </div>
+    <input type="text" id="coordSearch" placeholder="Поиск: номер, клиент, адрес" oninput="renderBoard()" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px;font-size:15px;margin-bottom:6px">
+  </div>
+  <div id="boardBox"></div>
+</div>
+
+<div id="chpBtn" class="chp" style="display:none" onclick="chpOpen()">ЧП</div>
+
+<div class="nav" id="techNav" style="display:none">
+  <button id="navScan" onclick="gotoScan()">📷 Сканер</button>
+  <button id="navList" onclick="gotoList()">📋 Заявки</button>
+</div>
+
+<div class="menu-overlay" id="menuOv" onclick="if(event.target===this)closeMenu()">
+  <div class="menu-panel">
+    <div style="font-weight:800;color:#1e3a8a;font-size:17px;margin-bottom:12px">Меню • Проект 6.6</div>
+    <a onclick="menuGo('scan')">📷 Сканер серийника</a>
+    <a onclick="menuGo('list')">📋 Заявки</a>
+    <a onclick="menuGo('coord')" id="menuCoord">🗂 Доска координатора</a>
+    <a onclick="resetDemo()">♻️ Сброс демо-данных</a>
+    <a onclick="logout()" style="color:#b91c1c">🚪 Выход</a>
+  </div>
+</div>
+
+<button class="btn gray small" id="menuBtn" style="display:none;position:fixed;top:70px;left:12px;z-index:55" onclick="openMenu()">☰ Меню</button>
+
+<div id="modalHost"></div>
+
+<script>
+// ===== БАЗА =====
+const LS='tech_app_v66';
+const SEED=[
+ {id:'Т-2101',status:'free',tech:'',client:'Маг. «Каспий»',phone:'+7 (931) 200-11-01',hours:'',addr:'г. Грозный, ул. Дубаева, 12',problem:'Не морозит верхняя полка',model:'Polair SM107',inv:'RU6892760001',serial:'SN-1001',date:'28.12.2026',items:[],parts:[],susp:[],calls:[],coords:null},
+ {id:'Т-2102',status:'free',tech:'',client:'Маг. «Орбита»',phone:'+7 (931) 200-11-02',hours:'',addr:'г. Грозный, ул. Байдена, 5',problem:'Течёт под витриной',model:'Polair SM107',inv:'RU6892760002',serial:'SN-1002',date:'29.12.2026',items:[],parts:[],susp:[],calls:[],coords:null},
+ {id:'Т-2103',status:'free',tech:'',client:'Кафе «Терек»',phone:'+7 (931) 200-11-03',hours:'',addr:'г. Грозный, пр. Путина, 40',problem:'Ларь не включается',model:'MAX-500 [R290]C',inv:'RU6892760003',serial:'SN-1003',date:'29.12.2026',items:[],parts:[],susp:[],calls:[],coords:null},
+ {id:'Т-2104',status:'free',tech:'',client:'Маг. «Сатурн»',phone:'+7 (931) 200-11-04',hours:'',addr:'г. Грозный, ул. Мамакаева, 9',problem:'Слабый холод',model:'Polair SM107',inv:'RU6892760004',serial:'SN-1004',date:'30.12.2026',items:[],parts:[],susp:[],calls:[],coords:null},
+ {id:'Т-2105',status:'free',tech:'',client:'Пекарня «Женука»',phone:'+7 (931) 200-11-05',hours:'',addr:'с. Чермен, ул. Гагарина, 2',problem:'Не морозит морозилка',model:'MAX-500 [R290]C',inv:'RU6892760005',serial:'SN-1005',date:'30.12.2026',items:[],parts:[],susp:[],calls:[],coords:null},
+ {id:'Т-2106',status:'free',tech:'',client:'Маг. «Сакта»',phone:'+7 (931) 200-11-06',hours:'',addr:'г. Грозный, ул. Аслана Алиева, 21',problem:'Наледь в камере',model:'Polair SM107',inv:'RU6892760006',serial:'SN-1006',date:'31.12.2026',items:[],parts:[],susp:[],calls:[],coords:null},
+ {id:'Т-2107',status:'free',tech:'М-071 Сергей',client:'Маг. «Продукты» (Бузоева Диана)',phone:'+7 (936) 001-18-18',hours:'с 9 до 18',addr:'с. Чермен, ул. Ленина, 19, Маг. «Продукты»',problem:'Не включается холодильник',model:'MAX-500 [R290]C',inv:'RU6892760034',serial:'',techPhone:'89390998006',dispatcher:'+7 963 987-39-39',date:'30.11.2026',items:[],parts:[],susp:[],calls:[],coords:null},
+ {id:'Т-2108',status:'free',tech:'',client:'Маг. «Асхан»',phone:'+7 (931) 200-11-08',hours:'с 9 до 18',addr:'г. Грозный, ул. Исаева, 25, Маг. «Асхан»',problem:'Не морозит камера',model:'',inv:'RU6892760035',serial:'RU3291759476',date:'01.01.2027',items:[],parts:[],susp:[],calls:[],coords:null}
+];
+let DB=null,role=null,curReq=null,tab='free',camStream=null,detector=null,scanTimer=null,chpBeep=null,chpMuteUntil=0;
+function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
+function load(){const raw=localStorage.getItem(LS);if(raw){try{DB=JSON.parse(raw);return}catch(e){}}
+ DB={requests:JSON.parse(JSON.stringify(SEED)),nextNum:2109,sync:Date.now()-30*3600*1000};save()}
+function req(id){return DB.requests.find(r=>r.id===id)}
+function resetDemo(){if(confirm('Пересоздать демо-базу? Текущие записи будут заменены.')){localStorage.removeItem(LS);location.reload()}}
+function login(r){role=r;DB.role=r;DB.who=r==='tech'?'Дадаев А.Ш.':'Координатор';save();if(r==='tech'){DB.who='Дадаев А.Ш.';save();showScan()}else{showCoord()}}
+function logout(){stopCamera();role=null;curReq=null;save();renderAll();document.getElementById('hdr').style.display='none';document.getElementById('techNav').style.display='none';document.getElementById('menuBtn').style.display='none';document.getElementById('chpBtn').style.display='none';document.getElementById('scr-login').style.display='block';hideAllBut('scr-login')}
+function hideAllBut(id){['scr-login','scr-scan','scr-list','scr-detail','scr-coord'].forEach(s=>document.getElementById(s).style.display=(s===id?'block':'none'))}
+function renderAll(){document.getElementById('hdr').style.display='block';document.getElementById('hdrSub').textContent=(role==='tech'?'Дадаев А.Ш. • Техник':'Координатор')+' • Проект 6.6';document.getElementById('hdrTitle').innerHTML='Проект 6.6 • ТЕХНИКА <span class="badge66">v1.8</span>'}
+// ===== МЕНЮ =====
+function openMenu(){document.getElementById('menuOv').style.display='block';document.getElementById('menuCoord').style.display=role==='coord'?'block':'none'}
+function closeMenu(){document.getElementById('menuOv').style.display='none'}
+function menuGo(s){closeMenu();if(s==='scan')showScan();else if(s==='list')gotoList();else showCoord()}
+// ===== СИНХРОНИЗАЦИЯ =====
+function syncNow(){DB.sync=Date.now();save();renderSync();toast('Синхронизация выполнена')}
+function renderSync(){const t=new Date(DB.sync).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});const old=Date.now()-DB.sync>24*3600*1000;document.getElementById('syncTxt').textContent='Синхронизация: '+t+' (авто 9:00–18:00 пн–пт)';const b=document.getElementById('syncBadge');b.className=old?'warn':'ok';b.textContent=old?'Тест >24ч':'✓';}
+setInterval(()=>{const h=new Date().getHours(),d=new Date().getDay();if(d>=1&&d<=5&&h>=9&&h<18){DB.sync=Date.now();save();renderSync()}},3600*1000);
+function toast(t){const m=document.createElement('div');m.className='modalbg';m.innerHTML='<div class="modal" style="max-width:280px;text-align:center"><div style="font-size:34px">✅</div><div style="font-weight:700;margin:8px 0">'+t+'</div><button class="btn" style="width:100%" onclick="this.closest(\'.modalbg\').remove()">Ок</button></div>';document.getElementById('modalHost').appendChild(m)}
+// ===== СКАНЕР =====
+function showScan(){renderAll();hideAllBut('scr-scan');document.getElementById('techNav').style.display='flex';document.getElementById('menuBtn').style.display='inline-block';document.getElementById('navScan').className='on';document.getElementById('navList').className='';curReq=null;startCamera()}
+function gotoScan(){showScan()}
+function gotoList(){renderAll();stopCamera();hideAllBut('scr-list');document.getElementById('techNav').style.display='flex';document.getElementById('menuBtn').style.display='inline-block';document.getElementById('navList').className='on';document.getElementById('navScan').className='';renderList()}
+function setTab(t){tab=t;renderList()}
+async function startCamera(){stopCamera();const msg=document.getElementById('scanMsg');msg.className='scanMsg';msg.textContent='Запускаю камеру…';
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{__m:'Камера недоступна в этом браузере. Откройте страницу по ссылке https в Chrome.'};
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e1){stream=await navigator.mediaDevices.getUserMedia({video:true})}
+  camStream=stream;const v=document.getElementById('vid');v.srcObject=stream;await v.play().catch(()=>{});
+  msg.className='scanMsg scanOk';msg.textContent='✅ Камера включена. Наведите камеру на QR/штрихкод или введите вручную.';
+  if('BarcodeDetector' in window){detector=new window.BarcodeDetector();scanTimer=setInterval(scanTick,400)}else{msg.textContent='✅ Камера включена. Автораспознавание недоступно в этом браузере — наведите и нажмите «Найти», либо введите серийник вручную.'}
+ }catch(e){let m='Не удалось включить камеру: '+(e.__m||e.message||e);
+  if(e&&(e.name==='NotAllowedError'))m='Браузер запретил камеру. Нажмите значок 🔒 в адресной строке → Разрешения → Камера → Разрешить, затем «↻ Повторить включение камеры».';
+  if(e&&(e.name==='NotFoundError'||e.name==='NotReadableError'||e.name==='OverconstrainedError'))m='Камера занята другим приложением. Закройте его (смахните из недавних) и нажмите «↻ Повторить включение камеры».';
+  msg.className='scanMsg';msg.textContent=m}}
+function stopCamera(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}const v=document.getElementById('vid');if(v)v.srcObject=null}
+async function scanTick(){if(!detector||!camStream)return;try{const codes=await detector.detect(document.getElementById('vid'));if(codes&&codes.length){handleCode(codes[0].rawValue);}}catch(e){}}
+function handleCode(code){const digits=String(code).replace(/\D/g,'');const r=DB.requests.find(x=>(x.serial&&x.serial.toUpperCase()===String(code).toUpperCase())||(x.serial&&x.serial.replace(/\D/g,'')===digits&&digits.length>=6));
+ if(!r){stopCamera();toast('Серийник '+code+' не найден ни в одной заявке. Проверьте ввод.');return}
+ if(r.status==='free'){r.status='mine';r.tech='Дадаев А.Ш.';save();toast('Заявка '+r.id+' взята в работу — открываю')}
+ if(r.status==='mine'){stopCamera();openReq(r.id)}else{stopCamera();toast('Заявка '+r.id+' уже у другого техника: '+r.tech)}}
+function manualSerial(){const c=prompt('Введите или отсканируйте серийник:');if(c)handleCode(c.trim())}
+function findReq(){const c=prompt('Введите серийник:');if(c)handleCode(c.trim())}
+function cantScan(){modal('<h2>Не удаётся сканировать</h2><div class="line">Зона проверки — квадрат <b>30×30</b> от шильдика. Наведите камеру так, чтобы код попал в центр рамки, держите 10–15 см, без бликов.</div><button class="btn" style="width:100%" onclick="closeModal()">Понятно</button>')}
+function plateTorn(){modal('<h2>Шильдик сорван</h2><div class="line">Сфотографируйте место, где был шильдик, и внесите серийник вручную. Заявка примет скан как «открыто вручную».</div><button class="btn" style="width:100%" onclick="closeModal()">Понятно</button>')}
+// ===== СПИСОК =====
+function statusTag(r){if(r.status==='susp')return '<span class="tag t-susp">⏸ Приостановлена</span>';if(r.status==='mine')return '<span class="tag t-mine">🟡 В работе</span>';if(r.status==='done')return '<span class="tag t-done">Закрыта</span>';return '<span class="tag t-free">Свободна</span>'}
+function renderList(){['free','mine','done'].forEach(t=>{const b=document.getElementById('tab'+t[0].toUpperCase()+t.slice(1));if(b)b.className='btn small'+(tab===t?'':' gray')});
+ const box=document.getElementById('listBox');let rs=DB.requests.filter(r=>r.status===tab);if(tab==='free')rs=rs.filter(r=>r.status==='free');
+ if(!rs.length){box.innerHTML='<div class="card" style="text-align:center;color:#64748b">Пока пусто</div>';return}
+ box.innerHTML=rs.map(r=>{
+  const susp=r.status==='susp'?(Date.now()-r.susp[r.susp.length-1].at>3*24*3600*1000?'<span class="tag t-susp-old">⏸ дольше 3 дней</span>':'<span class="tag t-susp">⏸ Приостановлена</span>'):'';
+  return '<div class="card"><b style="font-size:17px;color:#1e3a8a">'+r.id+'</b>'+statusTag(r)+'<div style="margin-top:6px">'+
+  '<div class="line"><b>Клиент:</b> '+r.client+' • '+r.phone+(r.hours?' ('+r.hours+')':'')+'</div>'+
+  '<div class="line"><b>Адрес:</b> '+r.addr+'</div>'+
+  '<div class="line"><b>Оборудование:</b> '+r.model+' • серийник '+(r.serial||'нет — открыть вручную')+'</div>'+
+  '<div class="line"><b>Проблема:</b> '+r.problem+' • дата: '+r.date+'</div></div>'+
+  '<div class="rowbtn">'+(r.status==='free'?'<button class="btn" onclick="takeWork(\''+r.id+'\')">Взять в работу</button>':'')+
+  (r.status!=='done'?'<button class="btn gray" onclick="openReq(\''+r.id+'\')">Открыть</button>':'<button class="btn gray" onclick="openReq(\''+r.id+'\')">Просмотр</button>')+
+  '<button class="btn gray" onclick="showMap(\''+r.id+'\')">🗺 Показать на карте</button></div></div>'}).join('')}
+function takeWork(id){const r=req(id);r.status='mine';r.tech='Дадаев А.Ш.';save();renderList();toast('Заявка '+id+' взята в работу')}
+// ===== КАРТА =====
+function showMap(id){const r=req(id);const q=encodeURIComponent(r.addr+', '+r.client);
+ navigator.geolocation.getCurrentPosition(p=>{window.open('https://yandex.ru/maps/?rtext='+p.coords.longitude.toFixed(5)+','+p.coords.latitude.toFixed(5)+'~&text='+q,'_blank')},()=>{window.open('https://yandex.ru/maps/?text='+q,'_blank')},{timeout:4000})}
+// ===== КАРТОЧКА ЗАЯВКИ =====
+function openReq(id){const r=req(id);if(r.status==='free'){r.status='mine';r.tech='Дадаев А.Ш.';save()}curReq=id;stopCamera();renderAll();hideAllBut('scr-detail');document.getElementById('techNav').style.display='flex';document.getElementById('menuBtn').style.display='inline-block';renderDetail()}
+function suspBadge(){const r=req(curReq);if(!r.susp.length)return '';const last=r.susp[r.susp.length-1];const old=Date.now()-last.at>3*24*3600*1000;return '<div style="margin-top:8px">'+(old?'<span class="tag t-susp-old">⏸ Приостановлена: '+last.reason+' — дольше 3 дней</span>':'<span class="tag t-susp">⏸ Приостановлена: '+last.reason+'</span>')+'</div>'}
+function renderDetail(){const r=req(curReq);
+ let items=r.items.map((it,i)=>it.done?'<span class="itemchip done">✅ П.'+(i+1)+' — фото есть</span>':'<span class="itemchip new" onclick="editItem('+i+')">⏳ П.'+(i+1)+' — '+it.name+'</span>').join('');
+ let parts=r.parts.map((p,i)=>'<span class="itemchip">🔧 '+p.name+' ×'+p.qty+' <b style="cursor:pointer;color:#b91c1c" onclick="delPart('+i+')">✕</b></span>').join('');
+ document.getElementById('detailBox').innerHTML=
+ '<div class="card"><b style="font-size:18px;color:#1e3a8a">'+r.id+'</b>'+statusTag(r)+suspBadge()+
+ '<div class="line" style="margin-top:8px"><b>Клиент:</b> '+r.client+' • <a href="tel:'+r.phone.replace(/[^+\d]/g,'')+'" style="color:#1d4ed8">'+r.phone+'</a>'+(r.hours?' ('+r.hours+')':'')+'</div>'+
+ '<div class="line"><b>Адрес:</b> '+r.addr+'</div>'+
+ (r.serial?'<div class="line"><b>Серийник:</b> '+r.serial+'</div>':'<div class="line"><b>Серийник:</b> нет — отсканируйте или введите вручную <button class="btn small" onclick="manualSerial()">Скан/ввод</button></div>')+
+ '<div class="line"><b>Оборудование:</b> '+r.model+'</div>'+
+ '<div class="line"><b>Проблема:</b> '+r.problem+' • дата: '+r.date+'</div>'+
+ '<div class="rowbtn"><button class="btn gray" onclick="showMap(\''+r.id+'\')">🗺 Показать на карте</button></div></div>'+
+ '<div class="card"><h4 class="sec">2.4 Пункты работы</h4><div id="itemsRow">'+(items||'<div style="font-size:13px;color:#64748b;margin-bottom:6px">Пунктов пока нет</div>')+'</div>'+
+ '<div class="rowbtn"><button class="btn" onclick="addItemModal()">+ Добавить пункт</button></div></div>'+
+ '<div class="card"><h4 class="sec">2.5 Запчасти (без цен)</h4><div>'+(parts||'<div style="font-size:13px;color:#64748b;margin-bottom:6px">Запчастей пока нет</div>')+'</div>'+
+ '<div class="rowbtn"><button class="btn" onclick="addPartModal()">+ Добавить запчасть</button><button class="btn gray" onclick="mileageModal()">🚗 Километраж из навигатора</button></div></div>'+
+ '<div class="card"><h4 class="sec">2.6 Управление заявкой</h4><div class="rowbtn">'+
+ '<button class="btn orange" onclick="suspendModal()">⏸ Приостановить</button>'+
+ '<button class="btn gray" onclick="unavailModal()">📵 Клиент недоступен</button>'+
+ '<button class="btn green" onclick="closeReq()">✅ Завершить заявку</button></div></div>'}
+// пункты работы
+function addItemModal(){modal('<h2>Новый пункт работы</h2><label class="fld">Что делаем (название пункта)</label><input type="text" id="itName" placeholder="Например: чистка конденсатора"><button class="btn" style="width:100%" onclick="addItem()">Создать пункт</button>')}
+function addItem(){const n=document.getElementById('itName').value.trim();if(!n){toast('Введите название пункта');return}const r=req(curReq);r.items.push({name:n,photoBefore:null,photoAfter:null,done:false});save();closeModal();renderDetail()}
+function editItem(i){const r=req(curReq);const it=r.items[i];if(it.done){renderDetail();return}
+ modal('<h2>Пункт '+(i+1)+': '+it.name+'</h2>'+
+ '<label class="fld">Фото ДО (камера или галерея)</label><label class="filelbl">📷 Сделать фото до<input type="file" accept="image/*" style="display:none" onchange="pickPhoto('+i+',\'before\',this)"></label><label class="filelbl">🖼 Из галереи<input type="file" accept="image/*" style="display:none" onchange="pickPhoto('+i+',\'before\',this)"></label><div class="oknote" id="phBefore">'+(it.photoBefore?'✅ фото прикреплено':'нет фото')+'</div>'+
+ '<label class="fld">Фото ПОСЛЕ — только камера</label><label class="filelbl">📷 Сделать фото после<input type="file" accept="image/*" capture="environment" style="display:none" onchange="pickPhoto('+i+',\'after\',this)"></label><div class="oknote" id="phAfter">'+(it.photoAfter?'✅ фото прикреплено':'нет фото')+'</div>'+
+ '<div class="rowbtn"><button class="btn green" id="btnDoneItem" onclick="finishItem('+i+')" '+(it.photoBefore&&it.photoAfter?'':'disabled')+'>Готово — закрыть пункт</button><button class="btn gray" onclick="closeModal()">Позже</button></div>')}
+function pickPhoto(i,kind,inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=e=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const k=Math.min(1,800/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const r=req(curReq);r.items[i][kind==='before'?'photoBefore':'photoAfter']=c.toDataURL('image/jpeg',0.6);save();closeModal();editItem(i);renderDetail()};img.src=e.target.result};rd.readAsDataURL(f)}
+function finishItem(i){const r=req(curReq);r.items[i].done=true;save();closeModal();renderDetail();toast('Пункт П.'+(i+1)+' закрыт: фото есть')}
+// запчасти
+function addPartModal(){modal('<h2>Запчасть</h2><label class="fld">Название</label><input type="text" id="pName" placeholder="Например: термостат"><label class="fld">Количество</label><input type="number" id="pQty" value="1" min="1"><button class="btn" style="width:100%" onclick="addPart()">Добавить</button>')}
+function addPart(){const n=document.getElementById('pName').value.trim();const q=parseInt(document.getElementById('pQty').value)||1;if(!n){toast('Введите название');return}req(curReq).parts.push({name:n,qty:q});save();closeModal();renderDetail()}
+function delPart(i){req(curReq).parts.splice(i,1);save();renderDetail()}
+function mileageModal(){modal('<h2>Километраж из навигатора</h2><label class="fld">Километры по навигатору (в одну сторону)</label><input type="number" id="km" placeholder="Например: 12"><div class="line" style="font-size:13px;color:#64748b">Запишется как «×2 туда-обратно».</div><button class="btn" style="width:100%" onclick="saveKm()">Записать</button>')}
+function saveKm(){const km=parseFloat(document.getElementById('km').value);if(!km){toast('Введите километраж');return}const r=req(curReq);r.km=km;r.kmX2=true;save();closeModal();renderDetail();toast('Записано: '+km+' км ×2 туда-обратно')}
+// приостановка
+function suspendModal(){modal('<h2>Приостановка заявки</h2><label class="fld">Причина</label><select id="suspR"><option>Нет запчасти на складе</option><option>Клиент просит перенести</option><option>Ожидание решения координатора</option><option>Другое</option></select><button class="btn orange" style="width:100%" onclick="suspendGo()">Приостановить</button>')}
+function suspendGo(){const r=req(curReq);r.status='susp';r.susp.push({reason:document.getElementById('suspR').value,at:Date.now()});save();closeModal();gotoList();toast('Заявка приостановлена — метка оранжевая, дольше 3 дней станет красной')}
+function resumeReq(){const r=req(curReq);r.status='mine';save();manualSerial()}
+// клиент недоступен
+let unavTimer=null;
+function unavailModal(){const r=req(curReq);modal('<h2>Клиент недоступен</h2><div class="timerBox" id="unavT">⏱ 20:00 — идёт отсчёт</div>'+
+ '<div class="rowbtn" style="margin-bottom:8px"><a class="btn gray" href="tel:'+r.phone.replace(/[^+\d]/g,'')+'">📞 Позвонить</a><a class="btn green" target="_blank" href="https://wa.me/'+r.phone.replace(/[^\d]/g,'')+'">💬 WhatsApp</a></div>'+
+ '<label class="fld">Журнал звонков (что ответили)</label><input type="text" id="callNote" placeholder="Например: не взял трубку в 16:30">'+
+ '<label class="fld">Скриншот звонков — обязателен</label><label class="filelbl">📎 Приложить скриншот<input type="file" accept="image/*" style="display:none" onchange="document.getElementById(\'unavShot\').textContent=\'✅ скриншот прикреплён\'"></label><div class="oknote" id="unavShot">нет скриншота</div>'+
+ '<button class="btn red" style="width:100%;margin-top:8px" onclick="unavSend()">Подать заявку координатору</button>');let s=1200;clearInterval(unavTimer);unavTimer=setInterval(()=>{s--;if(s<=0){clearInterval(unavTimer);const t=document.getElementById('unavT');if(t)t.textContent='⏱ Время истекло — подайте заявку координатору';return}const m=Math.floor(s/60),ss=s%60;const t=document.getElementById('unavT');if(t)t.textContent='⏱ '+m+':'+String(ss).padStart(2,'0')+' — идёт отсчёт'},1000)}
+function unavSend(){const shot=document.getElementById('unavShot').textContent.indexOf('✅')===0;if(!shot){toast('Сначала приложите скриншот звонков — без него заявка не уйдёт');return}const r=req(curReq);r.calls.push({note:document.getElementById('callNote').value,at:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});r.status='susp';r.susp.push({reason:'Клиент недоступен — на решении координатора',at:Date.now()});save();clearInterval(unavTimer);closeModal();gotoList();toast('Заявка передана координатору')}
+function closeReq(){const r=req(curReq);if(r.items.length&&!r.items.every(i=>i.done)){if(!confirm('Не все пункты закрыты фото. Всё равно завершить?'))return}r.status='done';r.closedAt=new Date().toLocaleDateString('ru-RU');save();gotoList();toast('Заявка '+r.id+' закрыта')}
+// ===== КООРДИНАТОР =====
+function showCoord(){renderAll();stopCamera();hideAllBut('scr-coord');document.getElementById('techNav').style.display='none';document.getElementById('menuBtn').style.display='inline-block';renderBoard()}
+function renderBoard(){const q=(document.getElementById('coordSearch').value||'').toLowerCase();const rs=DB.requests.filter(r=>!q||(r.id+r.client+r.addr).toLowerCase().includes(q));
+ document.getElementById('boardBox').innerHTML=rs.map(r=>'<div class="card"><b style="font-size:16px;color:#1e3a8a">'+r.id+'</b>'+statusTag(r)+
+ '<div class="line" style="margin-top:6px"><b>Клиент:</b> '+r.client+' • '+r.phone+'</div><div class="line"><b>Адрес:</b> '+r.addr+'</div><div class="line"><b>Техник:</b> '+(r.tech||'— не назначен —')+'</div>'+
+ '<div class="rowbtn">'+(r.status==='free'?'<button class="btn" onclick="assignModal(\''+r.id+'\')">Назначить техника</button><button class="btn red" onclick="cancelReq(\''+r.id+'\')">Отменить</button>':'')+
+ (r.status==='susp'?'<button class="btn gray" onclick="coordResolve(\''+r.id+'\')">Решение по приостановке</button>':'')+'</div></div>').join('')||'<div class="card" style="text-align:center;color:#64748b">Ничего не найдено</div>'}
+function assignModal(id){modal('<h2>Назначить техника — '+id+'</h2><select id="techSel"><option>Дадаев А.Ш.</option><option>М-071 Сергей</option><option>Исаев М.</option></select><button class="btn" style="width:100%" onclick="assignGo(\''+id+'\')">Назначить</button>')}
+function assignGo(id){req(id).tech=document.getElementById('techSel').value;req(id).status='mine';save();closeModal();renderBoard();toast('Назначено: '+req(id).tech)}
+function cancelReq(id){const reason=prompt('Причина отмены (до выезда):');if(!reason)return;const r=req(id);r.status='done';r.cancelReason=reason;save();renderBoard();toast('Заявка отменена: '+reason)}
+function coordResolve(id){const r=req(id);const c=prompt('Решение: 1 — уточнить адрес и переподать, 2 — закрыть «точка отсутствует», 3 — вернуть технику');if(!c)return;if(c==='1'){r.susp.push({reason:'Координатор: уточнение адреса',at:Date.now()});toast('Адрес уточняется, заявка переподана')}else if(c==='2'){r.status='done';r.cancelReason='Точка отсутствует';toast('Закрыта: точка отсутствует')}else{r.status='mine';toast('Возвращена технику')}{save();renderBoard()}}
+function newReqModal(){modal('<h2>Новая заявка</h2><label class="fld">Клиент</label><input type="text" id="nClient"><label class="fld">Телефон</label><input type="text" id="nPhone" value="+7 (931) "><label class="fld">Адрес</label><input type="text" id="nAddr"><label class="fld">Проблема</label><input type="text" id="nProb"><label class="fld">Серийник (если известен)</label><input type="text" id="nSerial"><button class="btn" style="width:100%" onclick="newReqGo()">Подать заявку</button>')}
+function newReqGo(){const id='Т-'+DB.nextNum++;DB.requests.unshift({id:id,status:'free',tech:'',client:document.getElementById('nClient').value||'Без имени',phone:document.getElementById('nPhone').value,hours:'',addr:document.getElementById('nAddr').value||'—',problem:document.getElementById('nProb').value||'—',model:'',inv:'',serial:document.getElementById('nSerial').value,date:new Date().toLocaleDateString('ru-RU'),items:[],parts:[],susp:[],calls:[],coords:null});save();closeModal();renderBoard();toast('Заявка '+id+' создана — свободна')}
+function exportCSV(){let csv='Номер;Статус;Клиент;Адрес;Серийник;Техник;Дата\n';DB.requests.forEach(r=>{csv+=[r.id,r.status,r.client,r.addr,r.serial,r.tech,r.date].join(';')+'\n'});const blob=new Blob(['\ufeff'+csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='otchet_'+Date.now()+'.csv';a.click();toast('Отчёт сформирован')}
+// ===== ЧП =====
+function chpOpen(){modal('<h2 style="color:#b91c1c">🚨 Кнопка ЧП</h2><div class="line" style="font-weight:800;font-size:17px;color:#b91c1c">При угрозе жизни — 112</div>'+
+ '<div class="line" style="margin-top:6px">Нажатие отправляет тревогу координатору с меткой GPS. Звук будет повторяться, пока тревогу не примут.</div>'+
+ '<div class="rowbtn"><a class="btn red" href="tel:112">📞 Позвонить 112</a><button class="btn red alarm2" onclick="chpGo()">Отправить тревогу</button><button class="btn gray" onclick="closeModal()">Отмена</button></div>')}
+function chpGo(){closeModal();const b=document.getElementById('chpBtn');b.classList.add('alarm');startBeep();if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{DB.gpsChp=[p.coords.latitude.toFixed(5),p.coords.longitude.toFixed(5)];save()});modal('<h2>🚨 Тревога отправлена</h2><div class="line">Координатору ушла метка GPS. Звук повторяется каждые 30 секунд.</div><div class="rowbtn"><button class="btn gray" onclick="chpMute()">🔇 Заглушить на 5 минут</button><button class="btn green" onclick="chpAck()">Принял (координатор)</button></div>')}
+function startBeep(){if(chpBeep)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)();function tone(){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.12;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.25)}tone();chpBeep=setInterval(()=>{if(Date.now()<chpMuteUntil)return;tone()},30000)}catch(e){}}
+function chpMute(){chpMuteUntil=Date.now()+5*60*1000;closeModal();toast('Заглушено на 5 минут — тревога активна')}
+function chpAck(){clearInterval(chpBeep);chpBeep=null;document.getElementById('chpBtn').classList.remove('alarm');closeModal();toast('Тревога принята')}
+// ===== МОДАЛКИ =====
+function modal(html){const w=document.createElement('div');w.className='modalbg';w.innerHTML='<div class="modal">'+html+'</div>';w.addEventListener('click',e=>{if(e.target===w)w.remove()});document.getElementById('modalHost').appendChild(w)}
+function closeModal(){const h=document.getElementById('modalHost');if(h.lastChild)h.lastChild.remove()}
+// ===== СТАРТ =====
+load();role=DB.role||null;
+if(role){if(role==='tech'){showScan()}else{showCoord()}}else{document.getElementById('scr-login').style.display='block'}
+</script>
+</body>
+</html>
